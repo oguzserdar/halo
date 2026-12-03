@@ -11,7 +11,13 @@ from halo.data.chat_render import resolve_final_turn_closers
 from halo.data.pipeline.coordinated_map import coordinated_pack, resolve_map_num_proc
 from halo.data.preprocessed.metadata import PreprocessedDatasetMetadata, PreprocessingConfig, is_chat_bake
 from halo.data.preprocessed.shard_index import SHARD_INDEX_FILE, ShardIndex, ShardInfo, write_stamped_sidecar
-from halo.data.preprocessed.tokenization import resolve_label_eos_token_ids, tokenize_dataset, tokenize_vlm_dataset
+from halo.data.preprocessed.tokenization import (
+    resolve_label_eos_token_ids,
+    resolve_one_pass_pack_refusal,
+    tokenize_and_pack_text_dataset,
+    tokenize_dataset,
+    tokenize_vlm_dataset,
+)
 from halo.data.sources.paths import METADATA_FILE, eval_split_name
 from halo.data.vlm_detection import carried_image_columns
 from halo.model_loading.tokenizer_setup import resolve_tokenizer
@@ -129,6 +135,12 @@ def _tokenize_splits(
     for split, split_data in splits.items():
         if split_data is None:
             continue
+        refusal = None if config.is_vlm else resolve_one_pass_pack_refusal(split_data, tokenizer_or_processor, config)
+        if refusal is None:
+            tokenized[split] = tokenize_and_pack_text_dataset(split_data, tokenizer_or_processor, config, split)
+            continue
+        if config.pack_sequences:
+            logger.info(f"Baking the {split} split in separate passes: {refusal}")
         rows = tokenize(split_data, tokenizer_or_processor, config, split, eos_token_ids=eos_token_ids)
         if config.pack_sequences:
             rows = coordinated_pack(

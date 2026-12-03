@@ -13,11 +13,13 @@ from collections.abc import Callable
 from typing import Any
 
 import datasets
+import multiprocess
 import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
 from datasets import Dataset, DatasetDict, load_from_disk
 from datasets import fingerprint as hf_fingerprint
+from datasets.table import InMemoryTable
 from multiprocess.reduction import ForkingPickler
 from trl.data_utils import _pack_bfd, _pack_wrapped
 
@@ -40,6 +42,8 @@ logger = logging.getLogger(__name__)
 
 # Where :func:`scratch_dataset_maps` redirects coordinated operations, for its block.
 _scratch_cache_dir: str | None = None
+# The tokenizer and kept texts :func:`coordinated_tokenize_and_pack_texts`'s forked workers inherit, for its pool's life.
+_fused_pack_inputs: dict[str, Any] = {}
 
 # The rows TRL's ``pack_dataset`` packs as one unit: its batched map leaves ``batch_size`` at the datasets default.
 _PACK_BATCH_ROWS = inspect.signature(Dataset.map).parameters["batch_size"].default
@@ -475,3 +479,61 @@ def coordinated_pack(
         output_all_columns=source_format["output_all_columns"],
         **source_format["format_kwargs"],
     )
+
+
+def _encode_and_pack_batch(bounds: tuple[int, int], seq_length: int, strategy: str) -> pa.Table:
+    """The packed rows of one ``_PACK_BATCH_ROWS`` batch of kept texts, each encoded and closed with EOS, packed alone
+    as :func:`coordinated_pack` packs it. ``int32`` ids, the width ``datasets`` stores a mapped ``input_ids`` at."""
+    tokenizer, texts = _fused_pack_inputs["tokenizer"], _fused_pack_inputs["texts"]
+    start, stop = bounds
+    encodings = tokenizer.backend_tokenizer.encode_batch_fast(texts[start:stop].to_pylist(), add_special_tokens=False)
+    lengths = np.fromiter((len(encoding.ids) + 1 for encoding in encodings), dtype=np.int32, count=len(encodings))
+    offsets = np.zeros(len(encodings) + 1, dtype=np.int32)
+    np.cumsum(lengths, out=offsets[1:])
+    ids = np.empty(offsets[-1], dtype=np.int32)
+    for index, encoding in enumerate(encodings):
+        ids[offsets[index] : offsets[index + 1] - 1] = encoding.ids
+    ids[offsets[1:] - 1] = tokenizer.eos_token_id
+    documents = pa.table({"input_ids": pa.ListArray.from_arrays(pa.array(offsets), pa.array(ids))})
+    return _TRL_PACKERS[strategy](documents, seq_length)
+
+
+def _disable_tokenizer_threads() -> None:
+    """A forked worker encodes on its own core: a Rust thread pool per worker would oversubscribe the CPUs."""
+    os.environ["TOKENIZERS_PARALLELISM"] = "false"
+
+
+def coordinated_tokenize_and_pack_texts(
+    texts: pa.ChunkedArray,
+    tokenizer: Any,
+    seq_length: int,
+    strategy: str,
+    split: str,
+    num_proc: int,
+) -> Dataset:
+    """COLLECTIVE, for a single-process bake: the packed rows :func:`coordinated_pack` writes for these texts once
+    encoded with EOS, in one pass. ``texts`` are the kept rows in order, so the batches match the pack's. Forked
+    workers inherit the tokenizer and texts, encode and pack whole batches, and only packed rows return."""
+    if strategy not in _TRL_PACKERS:
+        raise ValueError(f"Invalid packing strategy {strategy!r}: TRL packs with one of {sorted(_TRL_PACKERS)}.")
+    bounds = [(start, min(start + _PACK_BATCH_ROWS, len(texts))) for start in range(0, len(texts), _PACK_BATCH_ROWS)]
+    num_proc = max(1, min(num_proc, len(bounds)))
+    task = functools.partial(_encode_and_pack_batch, seq_length=seq_length, strategy=strategy)
+
+    def pack_texts() -> Dataset:
+        if not len(texts):
+            raise ValueError(f"Cannot pack the {split} split: it has no rows.")
+        _fused_pack_inputs.update(tokenizer=tokenizer, texts=texts)
+        try:
+            if _maps_in_workers(num_proc):
+                with multiprocess.get_context("fork").Pool(num_proc, initializer=_disable_tokenizer_threads) as pool:
+                    packed = pa.concat_tables(pool.imap(task, bounds, chunksize=1))
+            else:
+                packed = pa.concat_tables(map(task, bounds))
+        finally:
+            _fused_pack_inputs.clear()
+        # The format coordinated_pack restores over its documents' input_ids, so the saved state matches it too.
+        columns = ["input_ids", *(name for name in packed.column_names if name != "input_ids")]
+        return Dataset(InMemoryTable(packed)).with_format(None, columns=columns)
+
+    return run_load_rank_first(pack_texts, f"tokenizing and packing the {split} split")

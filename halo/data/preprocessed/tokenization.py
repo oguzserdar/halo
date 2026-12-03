@@ -2,9 +2,12 @@
 
 import functools
 import logging
+import multiprocessing
 from collections.abc import Callable
 from typing import Any
 
+import pyarrow as pa
+import pyarrow.compute as pc
 import torch
 from datasets import Dataset, Features
 from jinja2 import TemplateError
@@ -21,7 +24,12 @@ from halo.data.completion_spans import (
     resolve_span_bounds,
 )
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS, reject_unsupported_media_parts, resolve_json_value
-from halo.data.pipeline.coordinated_map import coordinated_filter, coordinated_map, resolve_map_num_proc
+from halo.data.pipeline.coordinated_map import (
+    coordinated_filter,
+    coordinated_map,
+    coordinated_tokenize_and_pack_texts,
+    resolve_map_num_proc,
+)
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
 from halo.data.pipeline.vlm_rows import build_vlm_history
@@ -42,6 +50,7 @@ from halo.model_loading.tokenizer_setup import (
     reject_unrendered_reasoning_effort,
     resolve_tokenizer,
 )
+from halo.runtime.ranks import is_multi_rank_run
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +65,9 @@ _VLM_ROW_DATA_ERRORS = (
     DecompressionBombError,
     TemplateError,
 )
+
+# Kept texts the one-pass bake encodes both ways before it trusts the backend's batch encode to give the row map's ids.
+_ONE_PASS_PROBE_ROWS = 32
 
 # Rows the fully-masked-labels refusal probes at each end of a baked split.
 _LABEL_PROBE_ROWS = 64
@@ -103,6 +115,26 @@ def resolve_label_eos_token_ids(config: PreprocessingConfig, tokenizer: PreTrain
     return resolve_eos_token_ids(tokenizer, hf_config, generation_config)
 
 
+def _require_kept_rows(
+    original_len: int,
+    kept_len: int,
+    config: PreprocessingConfig,
+    split_name: str,
+    *,
+    stage: str,
+    cause: str,
+    context: str,
+) -> None:
+    """Refuses a split that lost every row: a config error, and ``cause`` names the ones that apply to ``stage``."""
+    if original_len > 0 and kept_len == 0:
+        raise ValueError(
+            f"Every example in the '{split_name}' split was dropped during {stage} "
+            f"({original_len} → 0). The usual cause is {cause}, not max_length={config.max_length}. "
+            f"Inspect one raw example against the config."
+        )
+    report_rejected_rows(original_len, kept_len, context)
+
+
 def _drop_rejected_rows(
     tokenized: Dataset,
     config: PreprocessingConfig,
@@ -112,7 +144,7 @@ def _drop_rejected_rows(
     cause: str,
     context: str,
 ) -> Dataset:
-    """Refuses a split that lost every row: a config error, and ``cause`` names the ones that apply to ``stage``."""
+    """:func:`_require_kept_rows` over the rows the rejection filter keeps."""
     original_len = len(tokenized)
     tokenized = coordinated_filter(
         tokenized,
@@ -120,16 +152,7 @@ def _drop_rejected_rows(
         desc=f"filtering {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
     )
-    filtered_len = len(tokenized)
-
-    if original_len > 0 and filtered_len == 0:
-        raise ValueError(
-            f"Every example in the '{split_name}' split was dropped during {stage} "
-            f"({original_len} → 0). The usual cause is {cause}, not max_length={config.max_length}. "
-            f"Inspect one raw example against the config."
-        )
-
-    report_rejected_rows(original_len, filtered_len, context)
+    _require_kept_rows(original_len, len(tokenized), config, split_name, stage=stage, cause=cause, context=context)
     return tokenized
 
 
@@ -214,6 +237,18 @@ def _bake_labels(
     )
 
 
+def _tokenization_rejection(config: PreprocessingConfig, split_name: str) -> dict[str, str]:
+    """The stage, cause and report context a tokenization pass names its rejected rows by."""
+    return {
+        "stage": "tokenization",
+        "cause": (
+            "a wrong field name (check conversation_field / text_field) or an "
+            "assistant_message_template that does not match the rendered assistant turn"
+        ),
+        "context": f"tokenization of '{split_name}' (rows over max_length={config.max_length})",
+    }
+
+
 def tokenize_dataset(
     dataset: Dataset,
     tokenizer: PreTrainedTokenizer,
@@ -239,20 +274,68 @@ def tokenize_dataset(
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
     )
-    tokenized = _drop_rejected_rows(
-        tokenized,
-        config,
-        split_name,
-        stage="tokenization",
-        cause=(
-            "a wrong field name (check conversation_field / text_field) or an "
-            "assistant_message_template that does not match the rendered assistant turn"
-        ),
-        context=f"tokenization of '{split_name}' (rows over max_length={config.max_length})",
-    )
+    tokenized = _drop_rejected_rows(tokenized, config, split_name, **_tokenization_rejection(config, split_name))
     tokenized = _bake_labels(tokenized, tokenizer, config, split_name, eos_token_ids)
     _reject_fully_masked_labels(tokenized, split_name)
     return tokenized
+
+
+def _kept_texts(dataset: Dataset, text_field: str) -> pa.ChunkedArray:
+    """The split's texts the text row map keeps, in order: a non-empty string (``build_text_row_processor``)."""
+    texts = dataset.with_format("arrow", columns=[text_field])[:].column(text_field)
+    return texts.filter(pc.and_(pc.is_valid(texts), pc.greater(pc.utf8_length(texts), 0)))
+
+
+def resolve_one_pass_pack_refusal(
+    dataset: Dataset, tokenizer: PreTrainedTokenizer, config: PreprocessingConfig
+) -> str | None:
+    """Why :func:`tokenize_and_pack_text_dataset` could write other rows than :func:`tokenize_dataset` then
+    ``coordinated_pack`` for this split, or None when it writes the same ones."""
+    if config.mode != "text" or config.is_vlm or not config.pack_sequences or config.train_on_completions_only:
+        return "only a packed raw-text bake without completion labels runs in one pass"
+    if not config.append_eos or tokenizer.eos_token_id is None:
+        return "with no EOS closing each document, a kept text can encode to no ids, which the rejection filter drops"
+    if config.tokenizer_backend != "hf":
+        return f"tokenizer_backend={config.tokenizer_backend!r} encodes through its own proxy"
+    backend = getattr(tokenizer, "backend_tokenizer", None)
+    if backend is None or backend.truncation is not None or backend.padding is not None:
+        return "the tokenizer has no fast backend that encodes without truncation or padding"
+    if is_multi_rank_run():
+        return "ranks share a coordinated bake through its cache files"
+    if "fork" not in multiprocessing.get_all_start_methods():
+        return "workers inherit the tokenizer and texts by fork"
+    if not len(dataset) or config.text_field not in dataset.column_names:
+        return "the split has no rows or no text column"
+    if not (
+        pa.types.is_string(dataset.features[config.text_field].pa_type)
+        or pa.types.is_large_string(dataset.features[config.text_field].pa_type)
+    ):
+        return f"the {config.text_field!r} column does not hold strings"
+    probe = _kept_texts(dataset, config.text_field)[:_ONE_PASS_PROBE_ROWS].to_pylist()
+    batched = [encoding.ids for encoding in backend.encode_batch_fast(probe, add_special_tokens=False)]
+    per_row = [tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"] for text in probe]
+    if batched != per_row:
+        return "the backend's batch encode gave other ids than the tokenizer's own call"
+    return None
+
+
+def tokenize_and_pack_text_dataset(
+    dataset: Dataset, tokenizer: PreTrainedTokenizer, config: PreprocessingConfig, split_name: str = "train"
+) -> Dataset:
+    """The packed rows :func:`tokenize_dataset` then ``coordinated_pack`` write for a raw-text split, in one pass and
+    with no tokenized split between them; only where :func:`resolve_one_pass_pack_refusal` returns None."""
+    reject_unrendered_reasoning_effort(tokenizer, config.reasoning_effort_field)
+    logger.info(f"Tokenizing and packing {split_name} split ({len(dataset)} examples) in one pass...")
+    kept = _kept_texts(dataset, config.text_field)
+    _require_kept_rows(len(dataset), len(kept), config, split_name, **_tokenization_rejection(config, split_name))
+    return coordinated_tokenize_and_pack_texts(
+        kept,
+        tokenizer,
+        seq_length=config.max_length,
+        strategy=config.packing_strategy,
+        split=split_name,
+        num_proc=resolve_map_num_proc(config.num_proc),
+    )
 
 
 def _vision_columns(result: Any) -> dict[str, Any]:
