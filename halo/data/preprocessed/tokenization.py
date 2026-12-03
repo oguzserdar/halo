@@ -33,6 +33,7 @@ from halo.data.pipeline.coordinated_map import (
     coordinated_tokenize_and_pack_texts,
     is_scratch_dataset_maps_active,
     resolve_map_num_proc,
+    texts_at,
 )
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
@@ -341,9 +342,10 @@ def resolve_one_pass_pack_refusal(
         return "the tokenizer's backend truncates or pads"
     if tokenizer.split_special_tokens or backend.encode_special_tokens:
         return "the tokenizer splits special tokens, a mode its own call sets on the backend"
-    if getattr(backend.model, "dropout", None):
-        return "the tokenizer's model drops merges at random, so no two encodes need agree"
-    if max(backend.get_vocab(with_added_tokens=True).values(), default=0) > np.iinfo(np.int32).max:
+    if getattr(backend.model, "dropout", None) or getattr(backend.model, "alpha", None):
+        return "the tokenizer's model samples its segmentation, so no two encodes need agree"
+    widest = max(tokenizer.eos_token_id, max(backend.get_vocab(with_added_tokens=True).values(), default=0))
+    if widest > np.iinfo(np.int32).max:
         return "a token id past int32 would make the row map write int64 ids"
     if is_multi_rank_run():
         return "ranks share a coordinated bake through its cache files"
@@ -363,12 +365,11 @@ def resolve_one_pass_pack_refusal(
     if not is_scratch_dataset_maps_active():
         return "the one pass streams its rows into the bake's scratch directory, and none is active"
     texts = _text_column(dataset, config.text_field)
-    probe = texts.take(pa.array(_kept_rows(texts)[:_ONE_PASS_PROBE_ROWS])).to_pylist()
-    # One text at a time: a batch encode here would start the backend's thread pool before the workers fork.
-    encoded = [backend.encode(text, add_special_tokens=False).ids for text in probe]
+    probe = texts_at(texts, _kept_rows(texts)[:_ONE_PASS_PROBE_ROWS])
+    batched = [encoding.ids for encoding in backend.encode_batch_fast(probe, add_special_tokens=False)]
     per_row = [tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"] for text in probe]
-    if encoded != per_row:
-        return "the backend's encode gave other ids than the tokenizer's own call"
+    if batched != per_row:
+        return "the backend's batch encode gave other ids than the tokenizer's own call"
     return None
 
 

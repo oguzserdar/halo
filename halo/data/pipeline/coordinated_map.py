@@ -485,15 +485,43 @@ def coordinated_pack(
     )
 
 
+def texts_at(texts: pa.ChunkedArray, positions: np.ndarray) -> list[str]:
+    """The texts at the ascending ``positions``, taken chunk by chunk: ``ChunkedArray.take`` joins every chunk first,
+    a copy of the whole column per call."""
+    ends = np.cumsum([len(chunk) for chunk in texts.chunks])
+    chunk_of = np.searchsorted(ends, positions, side="right")
+    rows = []
+    for chunk_index in np.unique(chunk_of):
+        start = ends[chunk_index] - len(texts.chunk(chunk_index))
+        local = positions[chunk_of == chunk_index] - start
+        rows += texts.chunk(chunk_index).take(pa.array(local)).to_pylist()
+    return rows
+
+
+def _packed_digest(packed: pa.Table) -> bytes:
+    """A digest of the packed rows' values, row boundaries and types, independent of how Arrow frames them."""
+    digest = hashlib.md5()
+    for name in packed.column_names:
+        column = packed.column(name).combine_chunks()
+        digest.update(f"{name}:{column.type};".encode())
+        if pa.types.is_list(column.type):
+            offsets = np.asarray(column.offsets, dtype=np.int64)
+            digest.update((offsets - offsets[0]).astype("<i8").tobytes())
+            column = column.flatten()
+        digest.update(column.to_numpy(zero_copy_only=False).astype("<i8").tobytes())
+    return digest.digest()
+
+
 def _encode_and_pack_batch(
     tokenizer: Any, texts: pa.ChunkedArray, kept: np.ndarray, bounds: tuple[int, int], seq_length: int, strategy: str
 ) -> tuple[pa.Table, bytes]:
     """The packed rows of one ``_PACK_BATCH_ROWS`` batch of kept texts, each encoded and closed with EOS, packed alone
-    as :func:`coordinated_pack` packs it, with the digest of their Arrow stream. ``int32`` ids, the width ``datasets``
-    stores a mapped ``input_ids`` at."""
+    as :func:`coordinated_pack` packs it, with their digest. ``int32`` ids, the width ``datasets`` stores a mapped
+    ``input_ids`` at."""
     start, stop = bounds
-    batch = texts.take(pa.array(kept[start:stop])).to_pylist()
-    encodings = tokenizer.backend_tokenizer.encode_batch_fast(batch, add_special_tokens=False)
+    encodings = tokenizer.backend_tokenizer.encode_batch_fast(
+        texts_at(texts, kept[start:stop]), add_special_tokens=False
+    )
     lengths = np.fromiter((len(encoding.ids) + 1 for encoding in encodings), dtype=np.int32, count=len(encodings))
     offsets = np.zeros(len(encodings) + 1, dtype=np.int32)
     np.cumsum(lengths, out=offsets[1:])
@@ -503,10 +531,7 @@ def _encode_and_pack_batch(
     ids[offsets[1:] - 1] = tokenizer.eos_token_id
     documents = pa.table({"input_ids": pa.ListArray.from_arrays(pa.array(offsets), pa.array(ids))})
     packed = _TRL_PACKERS[strategy](documents, seq_length)
-    sink = pa.BufferOutputStream()
-    with pa.ipc.new_stream(sink, packed.schema) as stream:
-        stream.write_table(packed)
-    return packed, hashlib.md5(sink.getvalue()).digest()
+    return packed, _packed_digest(packed)
 
 
 def _install_pack_worker_inputs(tokenizer: Any, texts: pa.ChunkedArray, kept: np.ndarray) -> None:
@@ -594,13 +619,15 @@ def coordinated_tokenize_and_pack_texts(
                 writer = writer or pa.ipc.new_stream(cache_file, packed.schema)
                 writer.write_table(packed)
                 digest.update(batch_digest)
+            writer.close()  # writes the stream's end marker, so a full disk raises here
         except BaseException:
+            # The first error stands: a close that fails again must not mask it, nor keep the partial file.
             if writer is not None:
-                writer.close()
+                with contextlib.suppress(Exception):
+                    writer.close()
             with contextlib.suppress(FileNotFoundError):
                 os.remove(cache_file)
             raise
-        writer.close()
         dataset = Dataset(MemoryMappedTable.from_file(cache_file), fingerprint=digest.hexdigest())
         # The format coordinated_pack restores over its documents' input_ids, so the saved state matches it too.
         columns = ["input_ids", *(name for name in dataset.column_names if name != "input_ids")]
