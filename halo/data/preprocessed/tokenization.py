@@ -15,6 +15,7 @@ from datasets import Dataset, Features, Value
 from jinja2 import TemplateError
 from PIL import UnidentifiedImageError
 from PIL.Image import DecompressionBombError
+from tokenizers import Tokenizer
 from transformers import AutoConfig, PreTrainedTokenizer
 from transformers.tokenization_utils_tokenizers import TokenizersBackend
 
@@ -33,7 +34,6 @@ from halo.data.pipeline.coordinated_map import (
     coordinated_tokenize_and_pack_texts,
     is_scratch_dataset_maps_active,
     resolve_map_num_proc,
-    texts_at,
 )
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
@@ -74,7 +74,13 @@ _VLM_ROW_DATA_ERRORS = (
 # Kept texts the one-pass bake encodes both ways before it trusts the backend's batch encode to give the row map's ids.
 _ONE_PASS_PROBE_ROWS = 32
 # What a tokenizer's own call runs on its way to its backend's batch encode; a class replacing one encodes otherwise.
-_BACKEND_ENCODE_PATH = ("__call__", "_encode_plus", "set_truncation_and_padding", "_convert_encoding")
+_BACKEND_ENCODE_PATH = (
+    "__call__",
+    "_encode_plus",
+    "set_truncation_and_padding",
+    "_convert_encoding",
+    "backend_tokenizer",
+)
 # The columns a packed raw-text bake writes: a source column of one of these names types the row map's output.
 _PACKED_TEXT_COLUMNS = frozenset({"input_ids", "attention_mask", "seq_lengths", "position_ids"})
 
@@ -292,10 +298,24 @@ def _text_column(dataset: Dataset, text_field: str) -> pa.ChunkedArray:
     return dataset.with_format("arrow", columns=[text_field])[:].column(text_field)
 
 
+def _is_kept(texts: pa.Array | pa.ChunkedArray) -> pa.Array | pa.ChunkedArray:
+    """Which texts the text row map keeps: a non-empty string (``build_text_row_processor``)."""
+    return pc.and_(pc.is_valid(texts), pc.greater(pc.utf8_length(texts), 0))
+
+
 def _kept_rows(texts: pa.ChunkedArray) -> np.ndarray:
-    """The positions of the texts the text row map keeps, in order: a non-empty string (``build_text_row_processor``)."""
-    keep = pc.and_(pc.is_valid(texts), pc.greater(pc.utf8_length(texts), 0))
-    return np.flatnonzero(keep.to_numpy(zero_copy_only=False))
+    """The positions of the kept texts, in order."""
+    return np.flatnonzero(_is_kept(texts).to_numpy(zero_copy_only=False))
+
+
+def _first_kept_texts(texts: pa.ChunkedArray, count: int) -> list[str]:
+    """The first ``count`` kept texts, scanning chunks only until it has them."""
+    found = []
+    for chunk in texts.chunks:
+        found += chunk.filter(_is_kept(chunk))[: count - len(found)].to_pylist()
+        if len(found) == count:
+            break
+    return found
 
 
 def _overridden_encode_path(tokenizer: PreTrainedTokenizer) -> list[str]:
@@ -342,11 +362,14 @@ def resolve_one_pass_pack_refusal(
         return "the tokenizer's backend truncates or pads"
     if tokenizer.split_special_tokens or backend.encode_special_tokens:
         return "the tokenizer splits special tokens, a mode its own call sets on the backend"
-    if getattr(backend.model, "dropout", None) or getattr(backend.model, "alpha", None):
+    if type(backend) is not Tokenizer:
+        return f"the tokenizer's backend is a {type(backend).__name__}, not the tokenizers library's own"
+    model = backend.model
+    if getattr(model, "dropout", None) or (getattr(model, "alpha", None) and getattr(model, "nbest_size", 1) != 1):
         return "the tokenizer's model samples its segmentation, so no two encodes need agree"
-    widest = max(tokenizer.eos_token_id, max(backend.get_vocab(with_added_tokens=True).values(), default=0))
-    if widest > np.iinfo(np.int32).max:
-        return "a token id past int32 would make the row map write int64 ids"
+    ids = [tokenizer.eos_token_id, *backend.get_vocab(with_added_tokens=True).values()]
+    if not np.iinfo(np.int32).min <= min(ids) <= max(ids) <= np.iinfo(np.int32).max:
+        return "a token id outside int32 would make the row map write int64 ids"
     if is_multi_rank_run():
         return "ranks share a coordinated bake through its cache files"
     starts = (multiprocessing.get_start_method(allow_none=True), multiprocess.get_start_method(allow_none=True))
@@ -364,8 +387,7 @@ def resolve_one_pass_pack_refusal(
         return f"the {config.text_field!r} column is {dataset.features[config.text_field]}, not plain strings"
     if not is_scratch_dataset_maps_active():
         return "the one pass streams its rows into the bake's scratch directory, and none is active"
-    texts = _text_column(dataset, config.text_field)
-    probe = texts_at(texts, _kept_rows(texts)[:_ONE_PASS_PROBE_ROWS])
+    probe = _first_kept_texts(_text_column(dataset, config.text_field), _ONE_PASS_PROBE_ROWS)
     batched = [encoding.ids for encoding in backend.encode_batch_fast(probe, add_special_tokens=False)]
     per_row = [tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"] for text in probe]
     if batched != per_row:

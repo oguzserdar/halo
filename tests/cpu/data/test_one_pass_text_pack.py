@@ -52,9 +52,8 @@ def _texts(rows: int = _ROWS, seed: int = 0) -> list[str | None]:
     rng = np.random.default_rng(seed)
     words = ["alpha", "beta", "gamma", "δέλτα", "数据", "token", "\n", "  ", "end."]
     texts = [" ".join(rng.choice(words, size=int(rng.integers(1, 120)))) for _ in range(rows)]
-    texts[17] = "   "  # whitespace only: kept, as the row map keeps it
-    texts[400] = "word " * 500  # far past the pack length: the strategy truncates or splits it
-    for index, text in _REJECTED.items():
+    fixed = {17: "   ", 400: "word " * 500} | _REJECTED  # whitespace only, kept; far past the pack length
+    for index, text in fixed.items():
         if index < rows:
             texts[index] = text
     return texts
@@ -241,6 +240,25 @@ def test_a_spawning_multiprocess_takes_the_two_passes(forking) -> None:
 def test_a_bake_without_a_scratch_directory_takes_the_two_passes(forking) -> None:
     refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}))
     assert refusal is not None and "scratch" in refusal, refusal
+
+
+@forks
+def test_a_tokenizer_call_the_probe_finds_different_takes_the_two_passes(tmp_path: Path) -> None:
+    """Patched on the instance, so the class checks pass and only the batch-encode probe can see the difference."""
+    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
+    encode = tokenizer._encode_plus
+
+    def shifted(*args, **kwargs):
+        encoding = encode(*args, **kwargs)
+        ids = encoding["input_ids"]
+        nested = bool(ids) and isinstance(ids[0], list)
+        encoding["input_ids"] = [[t + 1 for t in row] for row in ids] if nested else [t + 1 for t in ids]
+        return encoding
+
+    tokenizer._encode_plus = shifted
+    with scratch_dataset_maps(str(tmp_path / "maps")):
+        refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
+    assert refusal is not None and "batch encode" in refusal, refusal
 
 
 if __name__ == "__main__":
