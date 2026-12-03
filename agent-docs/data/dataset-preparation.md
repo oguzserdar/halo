@@ -270,14 +270,18 @@ scratch directory under `HF_DATASETS_CACHE`, removed when the bake ends, so peak
 copies, plus the baked dataset for an S3 or Hub output.
 
 A packed raw-text bake (`--mode text --pack_sequences`, `append_eos`, `tokenizer_backend: hf`) runs those steps
-as one pass in a single process. Each of `--num_proc` forked workers encodes a 1000-row batch of kept texts, closes
-each document with EOS and packs the batch. The packed rows stream in order into one scratch file, so peak disk is
-the packed rows alone, and the artifact holds the rows, features and format the separate passes write.
+as one pass in a single process. Up to `--num_proc` forked workers, never more than the batches, each encode a
+1000-row batch of kept texts, close each document with EOS and pack the batch; one worker runs in the process
+itself. The packed rows stream in order into one file in the scratch directory, so scratch holds the packed rows
+alone, beside the staged output while it is written. The artifact holds the rows, features and format the separate
+passes write, and its fingerprint is a digest of the packed rows, so an identical bake keeps the cache keys
+training derives from it.
 
 `resolve_one_pass_pack_refusal` (`halo/data/preprocessed/tokenization.py`) keeps every other bake on the separate
-passes. That covers a tokenizer class that replaces part of its call into the backend or splits special tokens, a
-split with a format or transform, a non-string text column and a source column named like an output column. It also
-covers a multi-rank run and a process whose workers would not start by fork. The directory is named after `--output`, so a rerun to the same
+passes. That covers a tokenizer class that replaces part of its call into the backend, splits special tokens or drops
+merges at random, and a split with a format, transform, search index, decoded text feature or a source column named
+like an output column. It also covers a multi-rank run, a process whose workers would not start by fork, and a call
+outside the bake's scratch directory. The directory is named after `--output`, so a rerun to the same
 output first removes the copies a killed bake left there. Completion-only labels are stored at the integer
 width of `input_ids` (`int32`).
 

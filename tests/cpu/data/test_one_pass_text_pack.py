@@ -9,6 +9,7 @@ import multiprocessing
 from pathlib import Path
 from typing import get_args
 
+import multiprocess
 import numpy as np
 import pytest
 from datasets import Dataset, DatasetDict, Features, List, Value, load_from_disk
@@ -24,16 +25,16 @@ from halo.data.preprocessed.tokenization import (
 from tests.common.models import QWEN3_0_6B
 from tests.common.tokenizers import load_cached_tokenizer
 
-# The reference row's tokenizer, the one the bake is measured with, beside the suite's default.
-_GPT_OSS = "openai/gpt-oss-20b"
-_TOKENIZERS = [QWEN3_0_6B, _GPT_OSS]
+# The reference row's tokenizer at the row's revision, the one the bake is measured with, beside the suite's default.
+_GPT_OSS = ("openai/gpt-oss-20b", "6cee5e81ee83917806bbde320786a8fb61efebee")
+_TOKENIZERS = [(QWEN3_0_6B, None), _GPT_OSS]
 # Past two 1,000-row pack batches and not a multiple of one, so the last batch is partial.
 _ROWS = 2_503
 _SEQ_LENGTH = 64
 # Rejected rows on both sides of each batch boundary: dropping them must move every later boundary alike.
 _REJECTED = {0: "", 999: "", 1_000: None, 1_001: "", 1_999: None, 2_502: ""}
 
-pytestmark = pytest.mark.skipif(
+forks = pytest.mark.skipif(
     (multiprocessing.get_start_method(allow_none=True) or multiprocessing.get_all_start_methods()[0]) != "fork",
     reason="the one-pass bake runs where workers fork, as on Linux",
 )
@@ -83,33 +84,48 @@ def _first_difference(actual: Dataset, expected: Dataset) -> str | None:
     return None
 
 
+@forks
 @pytest.mark.parametrize("num_proc", [1, 3])
 @pytest.mark.parametrize("strategy", get_args(_PackingStrategy))
-@pytest.mark.parametrize("model", _TOKENIZERS)
-def test_one_pass_writes_the_two_pass_rows(model: str, strategy: str, num_proc: int, tmp_path: Path) -> None:
-    tokenizer = load_cached_tokenizer(model)
+@pytest.mark.parametrize(("model", "revision"), _TOKENIZERS)
+def test_one_pass_writes_the_two_pass_rows(
+    model: str, revision: str | None, strategy: str, num_proc: int, tmp_path: Path
+) -> None:
+    tokenizer = load_cached_tokenizer(model, **({"revision": revision} if revision else {}))
     dataset = Dataset.from_dict({"text": _texts()})
     config = _config(strategy, num_proc, model_name_or_path=model)
-    assert resolve_one_pass_pack_refusal(dataset, tokenizer, config) is None
     with scratch_dataset_maps(str(tmp_path / "maps")):
+        assert resolve_one_pass_pack_refusal(dataset, tokenizer, config) is None
         difference = _first_difference(
             tokenize_and_pack_text_dataset(dataset, tokenizer, config), _two_pass(dataset, tokenizer, config)
         )
     assert difference is None, f"{model}, {strategy}, {num_proc} workers: {difference}"
 
 
+@forks
 def test_the_bake_saves_what_the_two_pass_bake_saves(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Through preprocess_dataset's own dispatch, saved and read back: rows, features, format and the metadata."""
+    """Through preprocess_dataset's own dispatch, saved and read back: rows, features, format and the metadata; and
+    an identical one-pass bake saves the same fingerprint, which keys the training loader's caches."""
     tokenizer = load_cached_tokenizer(QWEN3_0_6B)
     dataset = DatasetDict({"train": Dataset.from_dict({"text": _texts()})})
     config = _config("bfd", 3)
-    with scratch_dataset_maps(str(tmp_path / "one-maps")):
-        preparation.preprocess_dataset(dataset, tokenizer, config, output_dir=str(tmp_path / "one"))
+    one_pass_calls = []
+    one_pass = preparation.tokenize_and_pack_text_dataset
+    monkeypatch.setattr(
+        preparation, "tokenize_and_pack_text_dataset", lambda *a, **k: one_pass_calls.append(1) or one_pass(*a, **k)
+    )
+    for side in ("one", "again"):
+        with scratch_dataset_maps(str(tmp_path / f"{side}-maps")):
+            preparation.preprocess_dataset(dataset, tokenizer, config, output_dir=str(tmp_path / side))
+    assert len(one_pass_calls) == 2, "the dispatch did not take the one-pass bake"
     monkeypatch.setattr(preparation, "resolve_one_pass_pack_refusal", lambda *_: "forced two passes")
     with scratch_dataset_maps(str(tmp_path / "two-maps")):
         preparation.preprocess_dataset(dataset, tokenizer, config, output_dir=str(tmp_path / "two"))
+    assert len(one_pass_calls) == 2, "the forced two-pass bake ran the one-pass bake"
     one, two = load_from_disk(str(tmp_path / "one"))["train"], load_from_disk(str(tmp_path / "two"))["train"]
     assert (difference := _first_difference(one, two)) is None, difference
+    again = load_from_disk(str(tmp_path / "again"))["train"]
+    assert one._fingerprint == again._fingerprint, f"{one._fingerprint} vs {again._fingerprint}"
     stamps = [load_preprocessed_metadata(str(tmp_path / side)) for side in ("one", "two")]
     for stamp in stamps:
         stamp.created_at = None
@@ -186,6 +202,30 @@ def test_a_tokenizer_splitting_special_tokens_takes_the_two_passes() -> None:
     tokenizer.split_special_tokens = True
     refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
     assert refusal is not None and "special tokens" in refusal, refusal
+
+
+def test_a_tokenizer_that_rewrites_its_encodings_takes_the_two_passes() -> None:
+    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
+
+    class RewritingTokenizer(type(tokenizer)):
+        def _convert_encoding(self, *args, **kwargs):
+            return super()._convert_encoding(*args, **kwargs)
+
+    tokenizer.__class__ = RewritingTokenizer
+    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
+    assert refusal is not None and "_convert_encoding" in refusal, refusal
+
+
+def test_a_spawn_start_method_takes_the_two_passes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(multiprocess, "get_start_method", lambda allow_none=False: "spawn")
+    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}))
+    assert refusal is not None and "fork" in refusal, refusal
+
+
+@forks
+def test_a_bake_without_a_scratch_directory_takes_the_two_passes() -> None:
+    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}))
+    assert refusal is not None and "scratch" in refusal, refusal
 
 
 if __name__ == "__main__":

@@ -6,10 +6,12 @@ import multiprocessing
 from collections.abc import Callable
 from typing import Any
 
+import multiprocess
+import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
 import torch
-from datasets import Dataset, Features
+from datasets import Dataset, Features, Value
 from jinja2 import TemplateError
 from PIL import UnidentifiedImageError
 from PIL.Image import DecompressionBombError
@@ -29,6 +31,7 @@ from halo.data.pipeline.coordinated_map import (
     coordinated_filter,
     coordinated_map,
     coordinated_tokenize_and_pack_texts,
+    is_scratch_dataset_maps_active,
     resolve_map_num_proc,
 )
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
@@ -70,7 +73,7 @@ _VLM_ROW_DATA_ERRORS = (
 # Kept texts the one-pass bake encodes both ways before it trusts the backend's batch encode to give the row map's ids.
 _ONE_PASS_PROBE_ROWS = 32
 # What a tokenizer's own call runs on its way to its backend's batch encode; a class replacing one encodes otherwise.
-_BACKEND_ENCODE_PATH = ("__call__", "_encode_plus", "set_truncation_and_padding")
+_BACKEND_ENCODE_PATH = ("__call__", "_encode_plus", "set_truncation_and_padding", "_convert_encoding")
 # The columns a packed raw-text bake writes: a source column of one of these names types the row map's output.
 _PACKED_TEXT_COLUMNS = frozenset({"input_ids", "attention_mask", "seq_lengths", "position_ids"})
 
@@ -128,10 +131,8 @@ def _reject_fully_dropped_split(
     *,
     stage: str,
     cause: str,
-    context: str,
 ) -> None:
-    """Refuses a split that lost every row: a config error, and ``cause`` names the ones that apply to ``stage``.
-    ``context`` is the rejected-row report's, which the caller emits once the split is built."""
+    """Refuses a split that lost every row: a config error, and ``cause`` names the ones that apply to ``stage``."""
     if original_len > 0 and kept_len == 0:
         raise ValueError(
             f"Every example in the '{split_name}' split was dropped during {stage} "
@@ -157,9 +158,7 @@ def _drop_rejected_rows(
         desc=f"filtering {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
     )
-    _reject_fully_dropped_split(
-        original_len, len(tokenized), config, split_name, stage=stage, cause=cause, context=context
-    )
+    _reject_fully_dropped_split(original_len, len(tokenized), config, split_name, stage=stage, cause=cause)
     report_rejected_rows(original_len, len(tokenized), context)
     return tokenized
 
@@ -288,10 +287,14 @@ def tokenize_dataset(
     return tokenized
 
 
-def _kept_texts(dataset: Dataset, text_field: str) -> pa.ChunkedArray:
-    """The split's texts the text row map keeps, in order: a non-empty string (``build_text_row_processor``)."""
-    texts = dataset.with_format("arrow", columns=[text_field])[:].column(text_field)
-    return texts.filter(pc.and_(pc.is_valid(texts), pc.greater(pc.utf8_length(texts), 0)))
+def _text_column(dataset: Dataset, text_field: str) -> pa.ChunkedArray:
+    return dataset.with_format("arrow", columns=[text_field])[:].column(text_field)
+
+
+def _kept_rows(texts: pa.ChunkedArray) -> np.ndarray:
+    """The positions of the texts the text row map keeps, in order: a non-empty string (``build_text_row_processor``)."""
+    keep = pc.and_(pc.is_valid(texts), pc.greater(pc.utf8_length(texts), 0))
+    return np.flatnonzero(keep.to_numpy(zero_copy_only=False))
 
 
 def _overridden_encode_path(tokenizer: PreTrainedTokenizer) -> list[str]:
@@ -300,6 +303,22 @@ def _overridden_encode_path(tokenizer: PreTrainedTokenizer) -> list[str]:
     return [
         name for name in _BACKEND_ENCODE_PATH if getattr(type(tokenizer), name) is not getattr(TokenizersBackend, name)
     ]
+
+
+def _is_default_format(dataset: Dataset) -> bool:
+    """Rows read as plain Python values of every column, with no transform, as a freshly loaded split reads them."""
+    form = dataset.format
+    return (
+        form["type"] is None
+        and not form["format_kwargs"]
+        and not form["output_all_columns"]
+        and form["columns"] == dataset.column_names
+    )
+
+
+def _is_plain_string_feature(feature: Any) -> bool:
+    """A string column the row map reads as stored: a registered feature could decode it into other text."""
+    return type(feature) is Value and feature.dtype in ("string", "large_string")
 
 
 def resolve_one_pass_pack_refusal(
@@ -322,36 +341,35 @@ def resolve_one_pass_pack_refusal(
         return "the tokenizer's backend truncates or pads"
     if tokenizer.split_special_tokens or backend.encode_special_tokens:
         return "the tokenizer splits special tokens, a mode its own call sets on the backend"
+    if getattr(backend.model, "dropout", None):
+        return "the tokenizer's model drops merges at random, so no two encodes need agree"
+    if max(backend.get_vocab(with_added_tokens=True).values(), default=0) > np.iinfo(np.int32).max:
+        return "a token id past int32 would make the row map write int64 ids"
     if is_multi_rank_run():
         return "ranks share a coordinated bake through its cache files"
-    if (multiprocessing.get_start_method(allow_none=True) or multiprocessing.get_all_start_methods()[0]) != "fork":
+    starts = (multiprocessing.get_start_method(allow_none=True), multiprocess.get_start_method(allow_none=True))
+    if (starts[0] or multiprocessing.get_all_start_methods()[0]) != "fork" or starts[1] not in (None, "fork"):
         return "workers inherit the tokenizer and texts by fork, and this process starts them otherwise"
     if not len(dataset) or config.text_field not in dataset.column_names:
         return "the split has no rows or no text column"
     if not _is_default_format(dataset):
         return "the split carries a format or transform that the row map would read its text through"
+    if dataset.list_indexes():
+        return "the split carries a search index, which refuses the row map's sharding"
     if clashing := sorted(set(dataset.column_names) & _PACKED_TEXT_COLUMNS):
         return f"the source columns {clashing} would set the width the row map writes its ids at"
-    text_type = dataset.data.schema.field(config.text_field).type
-    if not (pa.types.is_string(text_type) or pa.types.is_large_string(text_type)):
-        return f"the {config.text_field!r} column holds {text_type}, not strings"
-    probe = _kept_texts(dataset, config.text_field)[:_ONE_PASS_PROBE_ROWS].to_pylist()
-    batched = [encoding.ids for encoding in backend.encode_batch_fast(probe, add_special_tokens=False)]
+    if not _is_plain_string_feature(dataset.features[config.text_field]):
+        return f"the {config.text_field!r} column is {dataset.features[config.text_field]}, not plain strings"
+    if not is_scratch_dataset_maps_active():
+        return "the one pass streams its rows into the bake's scratch directory, and none is active"
+    texts = _text_column(dataset, config.text_field)
+    probe = texts.take(pa.array(_kept_rows(texts)[:_ONE_PASS_PROBE_ROWS])).to_pylist()
+    # One text at a time: a batch encode here would start the backend's thread pool before the workers fork.
+    encoded = [backend.encode(text, add_special_tokens=False).ids for text in probe]
     per_row = [tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"] for text in probe]
-    if batched != per_row:
-        return "the backend's batch encode gave other ids than the tokenizer's own call"
+    if encoded != per_row:
+        return "the backend's encode gave other ids than the tokenizer's own call"
     return None
-
-
-def _is_default_format(dataset: Dataset) -> bool:
-    """Rows read as plain Python values of every column, with no transform, as a freshly loaded split reads them."""
-    form = dataset.format
-    return (
-        form["type"] is None
-        and not form["format_kwargs"]
-        and not form["output_all_columns"]
-        and form["columns"] == dataset.column_names
-    )
 
 
 def tokenize_and_pack_text_dataset(
@@ -361,10 +379,14 @@ def tokenize_and_pack_text_dataset(
     with no tokenized split between them; only where :func:`resolve_one_pass_pack_refusal` returns None."""
     reject_unrendered_reasoning_effort(tokenizer, config.reasoning_effort_field)
     logger.info(f"Tokenizing and packing {split_name} split ({len(dataset)} examples) in one pass...")
-    kept = _kept_texts(dataset, config.text_field)
+    texts = _text_column(dataset, config.text_field)
+    kept = _kept_rows(texts)
     rejection = _tokenization_rejection(config, split_name)
-    _reject_fully_dropped_split(len(dataset), len(kept), config, split_name, **rejection)
+    _reject_fully_dropped_split(
+        len(dataset), len(kept), config, split_name, stage=rejection["stage"], cause=rejection["cause"]
+    )
     packed = coordinated_tokenize_and_pack_texts(
+        texts,
         kept,
         tokenizer,
         seq_length=config.max_length,
