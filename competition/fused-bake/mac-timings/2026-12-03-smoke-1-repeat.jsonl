@@ -1,0 +1,4 @@
+{"arm": "A", "wall_s": 165.391, "cpu_s": 331.192, "rows": 21652, "tokens": 88351955, "sha256": "01d7292bd633fd92", "schema": "{'input_ids': List(Value('int32')), 'seq_lengths': List(Value('int32'))}", "repeat": 0}
+{"arm": "B", "wall_s": 105.236, "cpu_s": 228.83, "rows": 21652, "tokens": 88351955, "sha256": "01d7292bd633fd92", "schema": "{'input_ids': List(Value('int32')), 'seq_lengths': List(Value('int32'))}", "repeat": 0}
+{"arm": "C", "wall_s": 52.758, "cpu_s": 181.644, "rows": 21652, "tokens": 88351955, "sha256": "01d7292bd633fd92", "schema": "{'input_ids': List(Value('int32')), 'seq_lengths': List(Value('int32'))}", "repeat": 0}
+{"arm": "D", "wall_s": 49.021, "cpu_s": 178.428, "rows": 21652, "tokens": 88351955, "sha256": "01d7292bd633fd92", "schema": "{'input_ids': List(Value('int32')), 'seq_lengths': List(Value('int32'))}", "repeat": 0}
