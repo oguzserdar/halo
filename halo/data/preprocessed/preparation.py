@@ -135,7 +135,7 @@ def _tokenize_splits(
     for split, split_data in splits.items():
         if split_data is None:
             continue
-        refusal = None if config.is_vlm else resolve_one_pass_pack_refusal(split_data, tokenizer_or_processor, config)
+        refusal = resolve_one_pass_pack_refusal(split_data, tokenizer_or_processor, config)
         if refusal is None:
             tokenized[split] = tokenize_and_pack_text_dataset(split_data, tokenizer_or_processor, config, split)
             continue
