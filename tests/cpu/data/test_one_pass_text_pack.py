@@ -242,23 +242,15 @@ def test_a_bake_without_a_scratch_directory_takes_the_two_passes(forking) -> Non
     assert refusal is not None and "scratch" in refusal, refusal
 
 
-@forks
-def test_a_tokenizer_call_the_probe_finds_different_takes_the_two_passes(tmp_path: Path) -> None:
-    """Patched on the instance, so the class checks pass and only the batch-encode probe can see the difference."""
+@pytest.mark.parametrize("on_backend", [False, True])
+def test_a_tokenizer_patched_on_its_instance_takes_the_two_passes(forking, on_backend: bool) -> None:
+    """A patch on the instance, which no class check sees: on the wrapper's _encode_plus or the backend's batch
+    encode."""
     tokenizer = load_cached_tokenizer(QWEN3_0_6B)
-    encode = tokenizer._encode_plus
-
-    def shifted(*args, **kwargs):
-        encoding = encode(*args, **kwargs)
-        ids = encoding["input_ids"]
-        nested = bool(ids) and isinstance(ids[0], list)
-        encoding["input_ids"] = [[t + 1 for t in row] for row in ids] if nested else [t + 1 for t in ids]
-        return encoding
-
-    tokenizer._encode_plus = shifted
-    with scratch_dataset_maps(str(tmp_path / "maps")):
-        refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
-    assert refusal is not None and "batch encode" in refusal, refusal
+    target, name = (tokenizer.backend_tokenizer, "encode_batch_fast") if on_backend else (tokenizer, "_encode_plus")
+    setattr(target, name, getattr(target, name))
+    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
+    assert refusal is not None and name in refusal and "on itself" in refusal, refusal
 
 
 if __name__ == "__main__":

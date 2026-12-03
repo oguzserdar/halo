@@ -312,9 +312,11 @@ def _first_kept_texts(texts: pa.ChunkedArray, count: int) -> list[str]:
     """The first ``count`` kept texts, scanning chunks only until it has them."""
     found = []
     for chunk in texts.chunks:
-        found += chunk.filter(_is_kept(chunk))[: count - len(found)].to_pylist()
-        if len(found) == count:
-            break
+        for start in range(0, len(chunk), 1024):  # a bounded slice, so the filter copies no whole chunk
+            piece = chunk.slice(start, 1024)
+            found += piece.filter(_is_kept(piece))[: count - len(found)].to_pylist()
+            if len(found) == count:
+                return found
     return found
 
 
@@ -357,6 +359,8 @@ def resolve_one_pass_pack_refusal(
         return f"{type(tokenizer).__name__} has no fast backend to batch encode with"
     if overridden := _overridden_encode_path(tokenizer):
         return f"{type(tokenizer).__name__} replaces {overridden} on its way to the backend's batch encode"
+    if shadowed := sorted(set(vars(tokenizer)) & set(_BACKEND_ENCODE_PATH)):
+        return f"the tokenizer replaces {shadowed} on itself, on its way to the backend's batch encode"
     backend = tokenizer.backend_tokenizer
     if backend.truncation is not None or backend.padding is not None:
         return "the tokenizer's backend truncates or pads"
@@ -364,11 +368,14 @@ def resolve_one_pass_pack_refusal(
         return "the tokenizer splits special tokens, a mode its own call sets on the backend"
     if type(backend) is not Tokenizer:
         return f"the tokenizer's backend is a {type(backend).__name__}, not the tokenizers library's own"
+    if "encode_batch_fast" in vars(backend):
+        return "the tokenizer's backend replaces encode_batch_fast on itself"
     model = backend.model
     if getattr(model, "dropout", None) or (getattr(model, "alpha", None) and getattr(model, "nbest_size", 1) != 1):
         return "the tokenizer's model samples its segmentation, so no two encodes need agree"
-    ids = [tokenizer.eos_token_id, *backend.get_vocab(with_added_tokens=True).values()]
-    if not np.iinfo(np.int32).min <= min(ids) <= max(ids) <= np.iinfo(np.int32).max:
+    widest = max(backend.get_vocab(with_added_tokens=True).values(), default=0)
+    int32 = np.iinfo(np.int32)
+    if widest > int32.max or not int32.min <= tokenizer.eos_token_id <= int32.max:
         return "a token id outside int32 would make the row map write int64 ids"
     if is_multi_rank_run():
         return "ranks share a coordinated bake through its cache files"

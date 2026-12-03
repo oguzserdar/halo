@@ -646,6 +646,9 @@ def coordinated_tokenize_and_pack_texts(
                 digest.update(batch_digest)
             writer.close()  # writes the stream's end marker, so a full disk raises here
             dataset = Dataset(MemoryMappedTable.from_file(cache_file), fingerprint=digest.hexdigest())
+            # The format coordinated_pack restores over its documents' input_ids, so the saved state matches it too.
+            columns = ["input_ids", *(name for name in dataset.column_names if name != "input_ids")]
+            return dataset.with_format(None, columns=columns)
         except BaseException:
             # The first error stands: a close or removal that fails again must not mask it.
             if writer is not None:
@@ -654,8 +657,5 @@ def coordinated_tokenize_and_pack_texts(
             with contextlib.suppress(OSError):
                 os.remove(cache_file)
             raise
-        # The format coordinated_pack restores over its documents' input_ids, so the saved state matches it too.
-        columns = ["input_ids", *(name for name in dataset.column_names if name != "input_ids")]
-        return dataset.with_format(None, columns=columns)
 
     return run_load_rank_first(pack_texts, f"tokenizing and packing the {split} split")
