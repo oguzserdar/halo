@@ -5,21 +5,21 @@ import contextlib
 import functools
 import inspect
 import logging
+import multiprocessing
 import os
 import shutil
 import types
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import datasets
-import multiprocess
 import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
 from datasets import Dataset, DatasetDict, load_from_disk
 from datasets import fingerprint as hf_fingerprint
-from datasets.table import InMemoryTable
 from multiprocess.reduction import ForkingPickler
 from trl.data_utils import _pack_bfd, _pack_wrapped
 
@@ -42,8 +42,8 @@ logger = logging.getLogger(__name__)
 
 # Where :func:`scratch_dataset_maps` redirects coordinated operations, for its block.
 _scratch_cache_dir: str | None = None
-# The tokenizer and kept texts :func:`coordinated_tokenize_and_pack_texts`'s forked workers inherit, for its pool's life.
-_fused_pack_inputs: dict[str, Any] = {}
+# A pack worker's tokenizer and texts, set by its pool initializer in the worker alone.
+_pack_worker_inputs: dict[str, Any] = {}
 
 # The rows TRL's ``pack_dataset`` packs as one unit: its batched map leaves ``batch_size`` at the datasets default.
 _PACK_BATCH_ROWS = inspect.signature(Dataset.map).parameters["batch_size"].default
@@ -481,10 +481,11 @@ def coordinated_pack(
     )
 
 
-def _encode_and_pack_batch(bounds: tuple[int, int], seq_length: int, strategy: str) -> pa.Table:
+def _encode_and_pack_batch(
+    tokenizer: Any, texts: pa.ChunkedArray, bounds: tuple[int, int], seq_length: int, strategy: str
+) -> pa.Table:
     """The packed rows of one ``_PACK_BATCH_ROWS`` batch of kept texts, each encoded and closed with EOS, packed alone
     as :func:`coordinated_pack` packs it. ``int32`` ids, the width ``datasets`` stores a mapped ``input_ids`` at."""
-    tokenizer, texts = _fused_pack_inputs["tokenizer"], _fused_pack_inputs["texts"]
     start, stop = bounds
     encodings = tokenizer.backend_tokenizer.encode_batch_fast(texts[start:stop].to_pylist(), add_special_tokens=False)
     lengths = np.fromiter((len(encoding.ids) + 1 for encoding in encodings), dtype=np.int32, count=len(encodings))
@@ -498,9 +499,40 @@ def _encode_and_pack_batch(bounds: tuple[int, int], seq_length: int, strategy: s
     return _TRL_PACKERS[strategy](documents, seq_length)
 
 
-def _disable_tokenizer_threads() -> None:
-    """A forked worker encodes on its own core: a Rust thread pool per worker would oversubscribe the CPUs."""
+def _install_pack_worker_inputs(tokenizer: Any, texts: pa.ChunkedArray) -> None:
+    """Pool initializer: the worker's tokenizer and texts, inherited by fork rather than pickled. Its encoder runs on
+    the worker's own core, since a Rust thread pool per worker would oversubscribe the CPUs."""
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
+    _pack_worker_inputs.update(tokenizer=tokenizer, texts=texts)
+
+
+def _encode_and_pack_in_worker(bounds: tuple[int, int], seq_length: int, strategy: str) -> pa.Table:
+    return _encode_and_pack_batch(
+        _pack_worker_inputs["tokenizer"], _pack_worker_inputs["texts"], bounds, seq_length, strategy
+    )
+
+
+def _packed_batches(
+    texts: pa.ChunkedArray, tokenizer: Any, bounds: list[tuple[int, int]], seq_length: int, strategy: str, workers: int
+) -> Iterator[pa.Table]:
+    """Each batch's packed rows, in batch order. A worker that dies raises ``BrokenProcessPool`` instead of leaving
+    its batch unanswered."""
+    if workers == 1:
+        for batch in bounds:
+            yield _encode_and_pack_batch(tokenizer, texts, batch, seq_length, strategy)
+        return
+    executor = ProcessPoolExecutor(
+        max_workers=workers,
+        mp_context=multiprocessing.get_context("fork"),
+        initializer=_install_pack_worker_inputs,
+        initargs=(tokenizer, texts),
+    )
+    try:
+        yield from executor.map(
+            functools.partial(_encode_and_pack_in_worker, seq_length=seq_length, strategy=strategy), bounds
+        )
+    finally:
+        executor.shutdown(wait=True, cancel_futures=True)
 
 
 def coordinated_tokenize_and_pack_texts(
@@ -512,28 +544,29 @@ def coordinated_tokenize_and_pack_texts(
     num_proc: int,
 ) -> Dataset:
     """COLLECTIVE, for a single-process bake: the packed rows :func:`coordinated_pack` writes for these texts once
-    encoded with EOS, in one pass. ``texts`` are the kept rows in order, so the batches match the pack's. Forked
-    workers inherit the tokenizer and texts, encode and pack whole batches, and only packed rows return."""
+    encoded with EOS, in one pass. ``texts`` are the kept rows in order, so the batches match the pack's. Workers
+    forked with the tokenizer and texts encode and pack whole batches; the packed rows stream, in order, into one
+    Arrow file under :func:`ensure_cache_dir`, which the returned dataset maps."""
     if strategy not in _TRL_PACKERS:
         raise ValueError(f"Invalid packing strategy {strategy!r}: TRL packs with one of {sorted(_TRL_PACKERS)}.")
     bounds = [(start, min(start + _PACK_BATCH_ROWS, len(texts))) for start in range(0, len(texts), _PACK_BATCH_ROWS)]
-    num_proc = max(1, min(num_proc, len(bounds)))
-    task = functools.partial(_encode_and_pack_batch, seq_length=seq_length, strategy=strategy)
+    workers = max(1, min(num_proc, len(bounds)))
+    cache_file = os.path.join(ensure_cache_dir(), f"packed-{split}-{uuid.uuid4().hex}.arrow")
 
     def pack_texts() -> Dataset:
         if not len(texts):
             raise ValueError(f"Cannot pack the {split} split: it has no rows.")
-        _fused_pack_inputs.update(tokenizer=tokenizer, texts=texts)
+        writer = None
         try:
-            if _maps_in_workers(num_proc):
-                with multiprocess.get_context("fork").Pool(num_proc, initializer=_disable_tokenizer_threads) as pool:
-                    packed = pa.concat_tables(pool.imap(task, bounds, chunksize=1))
-            else:
-                packed = pa.concat_tables(map(task, bounds))
+            for packed in _packed_batches(texts, tokenizer, bounds, seq_length, strategy, workers):
+                writer = writer or pa.ipc.new_stream(cache_file, packed.schema)
+                writer.write_table(packed)
         finally:
-            _fused_pack_inputs.clear()
+            if writer is not None:
+                writer.close()
         # The format coordinated_pack restores over its documents' input_ids, so the saved state matches it too.
-        columns = ["input_ids", *(name for name in packed.column_names if name != "input_ids")]
-        return Dataset(InMemoryTable(packed)).with_format(None, columns=columns)
+        dataset = Dataset.from_file(cache_file)
+        columns = ["input_ids", *(name for name in dataset.column_names if name != "input_ids")]
+        return dataset.with_format(None, columns=columns)
 
     return run_load_rank_first(pack_texts, f"tokenizing and packing the {split} split")

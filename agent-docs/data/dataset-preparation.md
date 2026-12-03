@@ -267,7 +267,17 @@ serialized.
 
 Each tokenize, filter, label and pack step writes a full copy of the corpus. The tool writes them to a
 scratch directory under `HF_DATASETS_CACHE`, removed when the bake ends, so peak disk there is those
-copies, plus the baked dataset for an S3 or Hub output. The directory is named after `--output`, so a rerun to the same
+copies, plus the baked dataset for an S3 or Hub output.
+
+A packed raw-text bake (`--mode text --pack_sequences`, `append_eos`, `tokenizer_backend: hf`) runs those steps
+as one pass in a single process. Each of `--num_proc` forked workers encodes a 1000-row batch of kept texts, closes
+each document with EOS and packs the batch. The packed rows stream in order into one scratch file, so peak disk is
+the packed rows alone, and the artifact holds the rows, features and format the separate passes write.
+
+`resolve_one_pass_pack_refusal` (`halo/data/preprocessed/tokenization.py`) keeps every other bake on the separate
+passes. That covers a tokenizer class that replaces part of its call into the backend or splits special tokens, a
+split with a format or transform, a non-string text column and a source column named like an output column. It also
+covers a multi-rank run and a process whose workers would not start by fork. The directory is named after `--output`, so a rerun to the same
 output first removes the copies a killed bake left there. Completion-only labels are stored at the integer
 width of `input_ids` (`int32`).
 

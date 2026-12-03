@@ -44,9 +44,10 @@ the intermediate token dataset, the rejected-row filter pass and the separate pa
 
 Fallback: any case outside the proven one takes today's path unchanged: chat or VLM mode, no packing, `append_eos`
 off or no EOS id, `tokenizer_backend` not `hf`, a slow tokenizer, a non-string text column, a start method other than
-fork. Step 1 is reachable only from `bake()` in `prepare_dataset_tool.py`, which `run_dataset_preparation`
-refuses under a multi-process launch, so it never replaces a coordinated cache other ranks would read.
-`scripts/benchmarks/reference/data.py:103` (the other `preprocess_dataset` caller) keeps the old path.
+fork. The gate is `resolve_one_pass_pack_refusal`, by conditions rather than by caller: it also refuses a multi-rank
+run (ranks share a coordinated bake through its cache files), a tokenizer class that replaces part of its call into
+the backend (Code Llama's infilling), special-token splitting, a split with a format or transform, a source column
+named like an output column, and it encodes 32 kept texts both ways before trusting the batch encode.
 
 Step 2 sits earlier: `load_input_dataset` runs in `run_dataset_preparation` before `bake()`, with
 `require_declared_columns` between them. A streamed source must keep that check and needs its own eligibility: a
