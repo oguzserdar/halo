@@ -20,9 +20,10 @@ update this file in the same commit as the manifest, and state no number here th
 ## Result
 
 Reference row `gpt-oss-20b-data-processing-cpu16`, CPU only: 16 map workers pinned to CPUs 0-15, the whole pinned
-FineWeb-Edu sample cold per launch, 3 interleaved repeats per side, base `2e91de0e3aab`.
+FineWeb-Edu sample cold per launch, 3 interleaved repeats per side, base `2e91de0e3aab`. Measured in the public
+halo:hopper-1.3.0 image on a machine with one H100, which the row leaves idle.
 
-- whole sample: 3,025.4 rows/s without the change, 5,874.4 rows/s with it (1.942x). The kit's four CPU checks
+- whole sample: 3,654.4 rows/s without the change, 7,658.7 rows/s with it (2.096x). The kit's four CPU checks
   (inputs, batch_digests, cold_launches, whole_launch) passed on every repeat.
 
 ## How to reproduce
