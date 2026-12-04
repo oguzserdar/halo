@@ -4,6 +4,7 @@ speedup of the three kit runs. PNGs carry no text metadata (no Software or date 
     python competition/fused-bake/charts/make_charts.py
 """
 
+import math
 import re
 from pathlib import Path
 
@@ -17,9 +18,9 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "kit-results"
 SURFACE, INK, INK2, BLUE, GRID = "#ffffff", "#191919", "#666666", "#257de0", "#e5e5e5"
 RUNS = [
-    ("2026-12-03-modal-24cpu", "Modal CPU container\n24 CPUs, checkout\nflagged modified"),
-    ("2026-12-03-modal-clean-clone", "Modal CPU container\nclean clone"),
-    ("2026-12-03-modal-h100-idle", "Modal container,\none idle H100, clean\nclone (reported)"),
+    ("2026-12-04-b200-final", "B200 node, head 504b643a\n(reported)"),
+    ("2026-12-04-h100-087f7290", "H100 node, head 087f7290\n(before the review fixes)"),
+    ("2026-12-03-modal-h100-idle", "H100 node, head 69918a4c\n(first H100 run)"),
 ]
 NO_METADATA = {"Software": None}
 KEEP_CHUNKS = {b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND"}
@@ -52,7 +53,7 @@ def bar_chart(path: Path) -> None:
     ax.axhline(1.0, color=INK2, linewidth=1, linestyle=(0, (4, 3)), zorder=2)
     ax.text(0.5, 1.03, "base = 1.0x", color=INK2, fontsize=9, ha="center", va="bottom")
     for x, (base, head, speedup) in zip(xs, rows, strict=True):
-        ax.text(x, speedup + 0.05, f"{speedup:.2f}x", ha="center", va="bottom", fontsize=13, fontweight="bold")
+        ax.text(x, speedup + 0.05, f"{math.floor(speedup * 100) / 100:.2f}x", ha="center", va="bottom", fontsize=13, fontweight="bold")
         ax.text(
             x,
             0.08,
@@ -72,12 +73,12 @@ def bar_chart(path: Path) -> None:
     ax.spines["bottom"].set_color(GRID)
     ax.tick_params(axis="y", length=0)
     ax.set_title(
-        "gpt-oss-20b-data-processing-cpu16: three kit runs, 3 repeats per side", loc="left", fontsize=12, pad=14
+        "gpt-oss-20b-data-processing-cpu16: kit runs, 3 repeats per side, GPU idle", loc="left", fontsize=12, pad=14
     )
     fig.text(
         0.01,
         0.01,
-        "compare.py run vs base 2e91de0e, halo:hopper-1.3.0 image; all four CPU checks passed in every run",
+        "compare.py run vs base 2e91de0e (Halo 1.3.0 images); all four CPU checks passed in every run; gains cut, not rounded",
         fontsize=8,
         color=INK2,
     )
@@ -165,7 +166,7 @@ def strip_png(path: Path) -> None:
 
 
 if __name__ == "__main__":
-    bar_chart(HERE / "speedup-three-runs.png")
+    bar_chart(HERE / "speedup-kit-runs.png")
     pipeline_diagram(HERE / "pipeline-before-after.png")
     for png in HERE.glob("*.png"):
         strip_png(png)
