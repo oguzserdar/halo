@@ -21,7 +21,7 @@ from halo.data.pipeline.coordinated_map import (
     coordinated_tokenize_and_pack_texts,
     scratch_dataset_maps,
 )
-from halo.data.preprocessed import preparation
+from halo.data.preprocessed import preparation, tokenization
 from halo.data.preprocessed.metadata import PreprocessingConfig, _PackingStrategy, load_preprocessed_metadata
 from halo.data.preprocessed.tokenization import (
     resolve_one_pass_pack_refusal,
@@ -246,17 +246,20 @@ def test_a_tokenizer_instance_replacing_its_encode_path_takes_the_two_passes() -
     assert refusal is not None and "_encode_plus" in refusal, refusal
 
 
-def test_a_tokenizer_whose_call_differs_from_its_batch_encode_takes_the_two_passes(tmp_path: Path) -> None:
-    """A change off the named encode path: the probe compares both encodes and refuses."""
+def test_a_tokenizer_whose_call_differs_from_its_batch_encode_takes_the_two_passes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The probe alone: with the named-path check emptied, a changed encode is still refused by comparing both."""
+    monkeypatch.setattr(tokenization, "_BACKEND_ENCODE_PATH", ())
     tokenizer = load_cached_tokenizer(QWEN3_0_6B)
-    parent = type(tokenizer)
+    encode = tokenizer._encode_plus
 
-    def adding_a_token(self, *args, **kwargs):
-        encoding = parent._call_one(self, *args, **kwargs)
+    def adding_a_token(*args, **kwargs):
+        encoding = encode(*args, **kwargs)
         encoding["input_ids"] = [*encoding["input_ids"], 0]
         return encoding
 
-    tokenizer.__class__ = type("AddingTokenizer", (parent,), {"_call_one": adding_a_token})
+    tokenizer._encode_plus = adding_a_token
     with scratch_dataset_maps(str(tmp_path / "maps")):
         refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
     assert refusal is not None and "other ids" in refusal, refusal
