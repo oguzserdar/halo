@@ -213,15 +213,34 @@ def test_a_bake_without_a_scratch_directory_takes_the_two_passes() -> None:
     assert refusal is not None and "scratch" in refusal, refusal
 
 
-def test_a_tokenizer_whose_call_differs_from_its_batch_encode_takes_the_two_passes(tmp_path: Path) -> None:
-    """The probe compares both encodes, so a call that adds a token, as Code Llama's infilling split can, refuses."""
+def test_a_tokenizer_class_replacing_its_encode_path_takes_the_two_passes() -> None:
+    """Code Llama's class replaces _encode_plus to split infilling text, which the batch encode would skip."""
     tokenizer = load_cached_tokenizer(QWEN3_0_6B)
-    call = type(tokenizer).__call__
+    parent = type(tokenizer)
     tokenizer.__class__ = type(
-        "AddingTokenizer",
-        (type(tokenizer),),
-        {"__call__": lambda self, *a, **k: {"input_ids": call(self, *a, **k)["input_ids"] + [0]}},
+        "InfillingTokenizer", (parent,), {"_encode_plus": lambda self, *a, **k: parent._encode_plus(self, *a, **k)}
     )
+    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
+    assert refusal is not None and "_encode_plus" in refusal, refusal
+
+
+def test_an_index_mapped_split_takes_the_two_passes() -> None:
+    """A --test_size split selects rows through an indices mapping; reading its text whole would gather every row."""
+    refusal = _refusal(Dataset.from_dict({"text": ["one", "two", "three"]}).select([2, 0]))
+    assert refusal is not None and "index-mapped" in refusal, refusal
+
+
+def test_a_tokenizer_whose_call_differs_from_its_batch_encode_takes_the_two_passes(tmp_path: Path) -> None:
+    """A patch on the instance, which the class check cannot see: the probe compares both encodes and refuses."""
+    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
+    encode = tokenizer._encode_plus
+
+    def adding_a_token(*args, **kwargs):
+        encoding = encode(*args, **kwargs)
+        encoding["input_ids"] = [*encoding["input_ids"], 0]
+        return encoding
+
+    tokenizer._encode_plus = adding_a_token
     with scratch_dataset_maps(str(tmp_path / "maps")):
         refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
     assert refusal is not None and "other ids" in refusal, refusal

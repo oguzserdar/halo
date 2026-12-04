@@ -270,16 +270,22 @@ scratch directory under `HF_DATASETS_CACHE`, removed when the bake ends, so peak
 copies, plus the baked dataset for an S3 or Hub output.
 
 A packed raw-text bake (`--mode text --pack_sequences`, `append_eos`, `tokenizer_backend: hf`) runs those steps
-as one pass in a single process. Forked workers, up to `--num_proc`, each take a 1000-row batch of kept texts, encode
-each text, close it with EOS and pack the batch. The packed rows stream in order into one file in the scratch
-directory, so scratch holds the packed rows alone. The artifact holds the rows, features and format the separate passes
-write, and its fingerprint is a digest of the packed rows, so an identical bake keeps the cache keys training derives
-from it.
+as one pass: the main process hands 1000-row batches of kept texts to up to `--num_proc` forked workers (none at
+`--num_proc 1`), and each worker encodes its texts, closes each with EOS and packs the batch. The packed rows stream in
+order into one file in the scratch directory, so scratch holds the packed rows alone. The artifact holds the rows,
+features and format the separate passes write. Its fingerprint is a digest of the packed rows, so an identical bake
+keeps the cache keys training derives from it; it is not the separate passes' fingerprint, which differs run to run.
 
 `resolve_one_pass_pack_refusal` (`halo/data/preprocessed/tokenization.py`) keeps every other bake on the separate
-passes: a backend that truncates, pads or splits special tokens, a batch encode that gives other ids than the
-tokenizer's call on a probe of the split's first texts, a split with a format, transform, decoded text feature, no kept
-text or a source column named like an output column, a multi-rank run, and a call outside the bake's scratch directory.
+passes:
+
+- a tokenizer class that replaces part of its call into the backend, such as Code Llama's infilling split;
+- a backend that truncates, pads, splits special tokens or samples its segmentation, or token ids past int32;
+- a batch encode that gives other ids than the tokenizer's call on a probe of the split's first texts;
+- a multi-rank run, or workers that would not start by fork;
+- a split that is an index-mapped view (`--test_size`), carries a search index, format, transform or decoded text
+  feature, has no kept text, or has a source column named like an output column.
+
 The directory is named after `--output`, so a rerun to the same
 output first removes the copies a killed bake left there. Completion-only labels are stored at the integer
 width of `input_ids` (`int32`).

@@ -502,7 +502,8 @@ def _packed_digest(packed: pa.Table) -> bytes:
     stored width, little-endian."""
     digest = hashlib.md5()
     for name in packed.column_names:
-        column = packed.column(name).combine_chunks()
+        chunks = packed.column(name)
+        column = chunks.chunk(0) if chunks.num_chunks == 1 else chunks.combine_chunks()
         digest.update(f"{name}:{column.type};".encode())
         if pa.types.is_list(column.type):
             offsets = column.offsets.to_numpy()
@@ -521,7 +522,7 @@ def _encode_and_pack_batch(bounds: tuple[int, int], seq_length: int, strategy: s
     texts = _texts_at(inputs["texts"], inputs["ends"], kept[bounds[0] : bounds[1]])
     encodings = tokenizer.backend_tokenizer.encode_batch_fast(texts, add_special_tokens=False)
     offsets = np.zeros(len(encodings) + 1, dtype=np.int32)
-    np.cumsum([len(encoding.ids) + 1 for encoding in encodings], out=offsets[1:])
+    np.cumsum([len(encoding) + 1 for encoding in encodings], out=offsets[1:])
     ids = np.full(offsets[-1], tokenizer.eos_token_id, dtype=np.int32)
     for index, encoding in enumerate(encodings):
         ids[offsets[index] : offsets[index + 1] - 1] = encoding.ids
@@ -531,8 +532,8 @@ def _encode_and_pack_batch(bounds: tuple[int, int], seq_length: int, strategy: s
 
 
 def _install_pack_worker_inputs(**inputs: Any) -> None:
-    """Pool initializer: the inputs arrive by fork, not pickled. The encoder stays on the worker's own core, since a
-    Rust thread pool per worker would oversubscribe the CPUs."""
+    """Pool initializer: the inputs arrive by fork, not pickled. Tokenizer parallelism is off, since a Rust thread pool
+    per worker would oversubscribe the CPUs."""
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
     _pack_worker_inputs.update(inputs)
 
@@ -543,6 +544,10 @@ def _packed_batches(
     """Each batch's packed rows and digest, in batch order, with at most two batches per worker in flight. A worker
     that dies raises ``BrokenProcessPool``."""
     task = functools.partial(_encode_and_pack_batch, seq_length=seq_length, strategy=strategy)
+    if workers == 1:  # num_proc 1 means no worker process, as in every other coordinated map
+        _install_pack_worker_inputs(**inputs)
+        yield from map(task, bounds)
+        return
     executor = ProcessPoolExecutor(
         max_workers=workers,
         mp_context=multiprocessing.get_context("fork"),

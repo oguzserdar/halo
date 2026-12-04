@@ -2,6 +2,7 @@
 
 import functools
 import logging
+import multiprocessing
 from collections.abc import Callable
 from typing import Any
 
@@ -70,6 +71,9 @@ _VLM_ROW_DATA_ERRORS = (
 
 # Kept texts the one-pass bake encodes both ways before it trusts the batch encode to give the row map's ids.
 _ONE_PASS_PROBE_ROWS = 32
+# A tokenizer's own call on its way to the backend's batch encode; a class replacing one, such as Code Llama's
+# infilling split, encodes otherwise.
+_BACKEND_ENCODE_PATH = ("__call__", "_encode_plus", "set_truncation_and_padding", "_convert_encoding")
 # Columns a packed raw-text bake writes: a source column of one of these names sets the width the row map writes.
 _PACKED_TEXT_COLUMNS = frozenset({"input_ids", "attention_mask", "seq_lengths", "position_ids"})
 
@@ -313,15 +317,32 @@ def resolve_one_pass_pack_refusal(
         return "with no EOS closing each document, a kept text can encode to no ids, which the rejection filter drops"
     if config.tokenizer_backend != "hf" or not isinstance(tokenizer, TokenizersBackend):
         return f"tokenizer_backend={config.tokenizer_backend!r} with {type(tokenizer).__name__}: the one pass needs hf's fast backend"
+    if replaced := [
+        n for n in _BACKEND_ENCODE_PATH if getattr(type(tokenizer), n) is not getattr(TokenizersBackend, n)
+    ]:
+        return f"{type(tokenizer).__name__} replaces {replaced} on its way to the backend's batch encode"
     backend = tokenizer.backend_tokenizer
     if backend.truncation is not None or backend.padding is not None:
         return "the tokenizer's backend truncates or pads"
     if tokenizer.split_special_tokens or backend.encode_special_tokens:
         return "the tokenizer splits special tokens, a mode its own call sets on the backend"
+    model = backend.model
+    if getattr(model, "dropout", None) or (getattr(model, "alpha", None) and getattr(model, "nbest_size", 1) != 1):
+        return "the tokenizer's model samples its segmentation, so no two encodes need agree"
+    if max(backend.get_vocab(with_added_tokens=True).values(), default=0) > np.iinfo(np.int32).max:
+        return "a token id past int32 would make the row map write int64 ids"
     if is_multi_rank_run():
         return "ranks share a coordinated bake through its cache files"
+    if resolve_map_num_proc(config.num_proc) > 1 and multiprocessing.get_start_method(allow_none=True) not in (
+        None,
+        "fork",
+    ):
+        return "the one pass forks its workers, and this process starts them another way"
     if config.text_field not in dataset.column_names:
         return "the split has no text column"
+    # A --test_size split is an index-mapped view: reading its text column whole would gather every row at once.
+    if dataset._indices is not None or dataset.list_indexes():
+        return "the split is an index-mapped view or carries a search index"
     if not _is_default_format(dataset):
         return "the split carries a format or transform that the row map would read its text through"
     if clashing := sorted(set(dataset.column_names) & _PACKED_TEXT_COLUMNS):
