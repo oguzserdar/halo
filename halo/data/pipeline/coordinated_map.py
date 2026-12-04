@@ -46,7 +46,7 @@ logger = logging.getLogger(__name__)
 
 # Where :func:`scratch_dataset_maps` redirects coordinated operations, for its block.
 _scratch_cache_dir: str | None = None
-# A pack worker's tokenizer and texts, set by its pool initializer in the worker alone.
+# A pack worker's tokenizer, texts and kept rows, set by its pool initializer in that worker alone.
 _pack_worker_inputs: dict[str, Any] = {}
 
 # The rows TRL's ``pack_dataset`` packs as one unit: its batched map leaves ``batch_size`` at the datasets default.
@@ -485,36 +485,24 @@ def coordinated_pack(
     )
 
 
-def chunk_ends(texts: pa.ChunkedArray) -> np.ndarray:
-    """Each chunk's end row, for :func:`texts_at`."""
-    return np.cumsum([len(chunk) for chunk in texts.chunks])
-
-
-def texts_at(texts: pa.ChunkedArray, ends: np.ndarray, positions: np.ndarray) -> list[str]:
-    """The texts at the ascending ``positions``, taken from each chunk that holds a run of them (``ends`` from
-    :func:`chunk_ends`): ``ChunkedArray.take`` joins every chunk first, a copy of the whole column per call."""
-    if not len(positions):
-        return []
+def _texts_at(texts: pa.ChunkedArray, ends: np.ndarray, positions: np.ndarray) -> list[str]:
+    """The texts at the ascending ``positions``, taken per chunk (``ends``: each chunk's end row), since
+    ``ChunkedArray.take`` joins every chunk first, a copy of the whole column per call."""
     chunk_of = np.searchsorted(ends, positions, side="right")
-    runs = np.flatnonzero(np.diff(chunk_of)) + 1
     rows = []
-    for run in np.split(np.arange(len(positions)), runs):
-        chunk_index = chunk_of[run[0]]
-        start = ends[chunk_index] - len(texts.chunk(chunk_index))
-        rows += texts.chunk(chunk_index).take(pa.array(positions[run] - start)).to_pylist()
+    for run in np.split(np.arange(len(positions)), np.flatnonzero(np.diff(chunk_of)) + 1):
+        chunk = texts.chunk(chunk_of[run[0]])
+        start = ends[chunk_of[run[0]]] - len(chunk)
+        rows += chunk.take(pa.array(positions[run] - start)).to_pylist()
     return rows
 
 
 def _packed_digest(packed: pa.Table) -> bytes:
-    """A digest of the packed rows' values, row boundaries and types, independent of how Arrow frames them. Values are
-    hashed at their stored width, little-endian, with no widened copy."""
+    """A digest of the packed rows' values, row boundaries and types, whatever their Arrow framing: values at their
+    stored width, little-endian."""
     digest = hashlib.md5()
     for name in packed.column_names:
-        column = (
-            packed.column(name).combine_chunks()
-            if packed.column(name).num_chunks != 1
-            else packed.column(name).chunk(0)
-        )
+        column = packed.column(name).combine_chunks()
         digest.update(f"{name}:{column.type};".encode())
         if pa.types.is_list(column.type):
             offsets = column.offsets.to_numpy()
@@ -525,70 +513,40 @@ def _packed_digest(packed: pa.Table) -> bytes:
     return digest.digest()
 
 
-def _encode_and_pack_batch(
-    tokenizer: Any,
-    texts: pa.ChunkedArray,
-    ends: np.ndarray,
-    kept: np.ndarray,
-    bounds: tuple[int, int],
-    seq_length: int,
-    strategy: str,
-) -> tuple[pa.Table, bytes]:
-    """The packed rows of one ``_PACK_BATCH_ROWS`` batch of kept texts, each encoded and closed with EOS, packed alone
-    as :func:`coordinated_pack` packs it, with their digest. ``int32`` ids, the width ``datasets`` stores a mapped
-    ``input_ids`` at."""
-    start, stop = bounds
-    encodings = tokenizer.backend_tokenizer.encode_batch_fast(
-        texts_at(texts, ends, kept[start:stop]), add_special_tokens=False
-    )
-    lengths = np.fromiter((len(encoding.ids) + 1 for encoding in encodings), dtype=np.int32, count=len(encodings))
+def _encode_and_pack_batch(bounds: tuple[int, int], seq_length: int, strategy: str) -> tuple[pa.Table, bytes]:
+    """One batch of kept texts, each encoded and closed with EOS, packed alone as :func:`coordinated_pack` packs a
+    ``_PACK_BATCH_ROWS`` batch, with its digest. Ids are ``int32``, the width ``datasets`` stores mapped ids at."""
+    inputs = _pack_worker_inputs
+    tokenizer, kept = inputs["tokenizer"], inputs["kept"]
+    texts = _texts_at(inputs["texts"], inputs["ends"], kept[bounds[0] : bounds[1]])
+    encodings = tokenizer.backend_tokenizer.encode_batch_fast(texts, add_special_tokens=False)
     offsets = np.zeros(len(encodings) + 1, dtype=np.int32)
-    np.cumsum(lengths, out=offsets[1:])
-    ids = np.empty(offsets[-1], dtype=np.int32)
+    np.cumsum([len(encoding.ids) + 1 for encoding in encodings], out=offsets[1:])
+    ids = np.full(offsets[-1], tokenizer.eos_token_id, dtype=np.int32)
     for index, encoding in enumerate(encodings):
         ids[offsets[index] : offsets[index + 1] - 1] = encoding.ids
-    ids[offsets[1:] - 1] = tokenizer.eos_token_id
     documents = pa.table({"input_ids": pa.ListArray.from_arrays(pa.array(offsets), pa.array(ids))})
     packed = _TRL_PACKERS[strategy](documents, seq_length)
     return packed, _packed_digest(packed)
 
 
-def _install_pack_worker_inputs(tokenizer: Any, texts: pa.ChunkedArray, ends: np.ndarray, kept: np.ndarray) -> None:
-    """Pool initializer: the worker's tokenizer, texts and kept rows, inherited by fork rather than pickled. Its encoder
-    runs on the worker's own core, since a Rust thread pool per worker would oversubscribe the CPUs."""
+def _install_pack_worker_inputs(**inputs: Any) -> None:
+    """Pool initializer: the inputs arrive by fork, not pickled. The encoder stays on the worker's own core, since a
+    Rust thread pool per worker would oversubscribe the CPUs."""
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
-    _pack_worker_inputs.update(tokenizer=tokenizer, texts=texts, ends=ends, kept=kept)
-
-
-def _encode_and_pack_in_worker(bounds: tuple[int, int], seq_length: int, strategy: str) -> tuple[pa.Table, bytes]:
-    inputs = _pack_worker_inputs
-    return _encode_and_pack_batch(
-        inputs["tokenizer"], inputs["texts"], inputs["ends"], inputs["kept"], bounds, seq_length, strategy
-    )
+    _pack_worker_inputs.update(inputs)
 
 
 def _packed_batches(
-    texts: pa.ChunkedArray,
-    ends: np.ndarray,
-    kept: np.ndarray,
-    tokenizer: Any,
-    bounds: list[tuple[int, int]],
-    seq_length: int,
-    strategy: str,
-    workers: int,
+    inputs: dict[str, Any], bounds: list[tuple[int, int]], seq_length: int, strategy: str, workers: int
 ) -> Iterator[tuple[pa.Table, bytes]]:
-    """Each batch's packed rows and digest, in batch order. At most two batches per worker are in flight, so a slow
-    batch holds back a bounded number of finished ones; a worker that dies raises ``BrokenProcessPool``."""
-    if workers == 1:
-        for batch in bounds:
-            yield _encode_and_pack_batch(tokenizer, texts, ends, kept, batch, seq_length, strategy)
-        return
-    task = functools.partial(_encode_and_pack_in_worker, seq_length=seq_length, strategy=strategy)
+    """Each batch's packed rows and digest, in batch order, with at most two batches per worker in flight. A worker
+    that dies raises ``BrokenProcessPool``."""
+    task = functools.partial(_encode_and_pack_batch, seq_length=seq_length, strategy=strategy)
     executor = ProcessPoolExecutor(
         max_workers=workers,
         mp_context=multiprocessing.get_context("fork"),
-        initializer=_install_pack_worker_inputs,
-        initargs=(tokenizer, texts, ends, kept),
+        initializer=functools.partial(_install_pack_worker_inputs, **inputs),
     )
     try:
         waiting = iter(bounds)
@@ -615,40 +573,39 @@ def coordinated_tokenize_and_pack_texts(
     split: str,
     num_proc: int,
 ) -> Dataset:
-    """COLLECTIVE, for a single-process bake inside :func:`scratch_dataset_maps`: the packed rows
-    :func:`coordinated_pack` writes for the ``kept`` rows of ``texts`` once encoded with EOS, in one pass. Workers
-    forked with the inputs encode and pack whole batches; the packed rows stream, in order, into one Arrow file in the
-    scratch directory, which the returned dataset maps. Its fingerprint is the packed rows' digest, so an identical
-    bake keeps the cache keys it feeds."""
-    if strategy not in _TRL_PACKERS:
-        raise ValueError(f"Invalid packing strategy {strategy!r}: TRL packs with one of {sorted(_TRL_PACKERS)}.")
+    """COLLECTIVE, for a single-process bake inside :func:`scratch_dataset_maps`: the rows :func:`coordinated_pack`
+    writes for the ``kept`` rows of ``texts`` once encoded with EOS, in one pass. Forked workers encode and pack whole
+    batches, which stream in order into one Arrow file in the scratch directory. The fingerprint is the packed rows'
+    digest, so an identical bake keeps the cache keys it feeds."""
     if not is_scratch_dataset_maps_active():
         raise RuntimeError(
             "coordinated_tokenize_and_pack_texts streams its rows into the scratch directory of scratch_dataset_maps, "
             "and none is active: call it inside that block, as the dataset bake does."
         )
     bounds = [(start, min(start + _PACK_BATCH_ROWS, len(kept))) for start in range(0, len(kept), _PACK_BATCH_ROWS)]
-    workers = max(1, min(num_proc, len(bounds)))
     cache_file = os.path.join(ensure_cache_dir(), f"packed-{split}-{uuid.uuid4().hex}.arrow")
 
     def pack_texts() -> Dataset:
-        if not len(kept):
-            raise ValueError(f"Cannot pack the {split} split: it has no rows.")
-        ends = chunk_ends(texts)
+        inputs = {
+            "tokenizer": tokenizer,
+            "texts": texts,
+            "kept": kept,
+            "ends": np.cumsum([len(chunk) for chunk in texts.chunks]),
+        }
         digest = hashlib.md5(f"{strategy}-{seq_length}".encode())
         writer = None
         try:
-            for packed, batch_digest in _packed_batches(
-                texts, ends, kept, tokenizer, bounds, seq_length, strategy, workers
-            ):
+            workers = max(1, min(num_proc, len(bounds)))
+            for packed, batch_digest in _packed_batches(inputs, bounds, seq_length, strategy, workers):
                 writer = writer or pa.ipc.new_stream(cache_file, packed.schema)
                 writer.write_table(packed)
                 digest.update(batch_digest)
             writer.close()  # writes the stream's end marker, so a full disk raises here
             dataset = Dataset(MemoryMappedTable.from_file(cache_file), fingerprint=digest.hexdigest())
-            # The format coordinated_pack restores over its documents' input_ids, so the saved state matches it too.
-            columns = ["input_ids", *(name for name in dataset.column_names if name != "input_ids")]
-            return dataset.with_format(None, columns=columns)
+            # The format coordinated_pack restores over its documents' input_ids, so the saved state matches too.
+            return dataset.with_format(
+                None, columns=["input_ids", *(c for c in dataset.column_names if c != "input_ids")]
+            )
         except BaseException:
             # The first error stands: a close or removal that fails again must not mask it.
             if writer is not None:

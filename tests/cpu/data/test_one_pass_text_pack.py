@@ -9,7 +9,6 @@ import multiprocessing
 from pathlib import Path
 from typing import get_args
 
-import multiprocess
 import numpy as np
 import pytest
 from datasets import Dataset, DatasetDict, Features, List, Value, concatenate_datasets, load_from_disk
@@ -34,18 +33,8 @@ _SEQ_LENGTH = 64
 _REJECTED = {0: "", 999: "", 1_000: None, 1_001: "", 1_999: None, 2_502: ""}
 
 forks = pytest.mark.skipif(
-    (multiprocessing.get_start_method(allow_none=True) or multiprocessing.get_all_start_methods()[0]) != "fork"
-    or multiprocess.get_start_method(allow_none=True) not in (None, "fork"),
-    reason="the one-pass bake runs where workers fork, as on Linux",
+    "fork" not in multiprocessing.get_all_start_methods(), reason="the one-pass bake forks its workers, as on Linux"
 )
-
-
-@pytest.fixture
-def forking(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
-    """Both start-method settings read fork, so a refusal test reaches the check it names on any host."""
-    monkeypatch.setattr(multiprocessing, "get_start_method", lambda allow_none=False: "fork")
-    monkeypatch.setattr(multiprocess, "get_start_method", lambda allow_none=False: "fork")
-    return monkeypatch
 
 
 def _texts(rows: int = _ROWS, seed: int = 0) -> list[str | None]:
@@ -158,12 +147,13 @@ def test_the_bake_saves_what_the_two_pass_bake_saves(tmp_path: Path, monkeypatch
     assert stamps[0] == stamps[1]
 
 
-def test_every_row_rejected_raises_the_tokenization_error(tmp_path: Path) -> None:
+def test_every_row_rejected_takes_the_two_passes_and_their_error(tmp_path: Path) -> None:
     tokenizer = load_cached_tokenizer(QWEN3_0_6B)
     dataset = Dataset.from_dict({"text": ["", None, ""]})
     with scratch_dataset_maps(str(tmp_path / "maps")):
+        assert "no kept text" in _refusal(dataset)
         with pytest.raises(ValueError, match=r"Every example in the 'train' split was dropped during tokenization"):
-            tokenize_and_pack_text_dataset(dataset, tokenizer, _config())
+            tokenize_dataset(dataset, tokenizer, _config())
 
 
 def _refusal(dataset: Dataset, tokenizer=None, **overrides) -> str | None:
@@ -178,7 +168,7 @@ def _refusal(dataset: Dataset, tokenizer=None, **overrides) -> str | None:
         ({"tokenizer_backend": "gigatoken"}, "tokenizer_backend"),
     ],
 )
-def test_a_config_one_pass_could_change_takes_the_two_passes(forking, overrides: dict, fragment: str) -> None:
+def test_a_config_one_pass_could_change_takes_the_two_passes(overrides: dict, fragment: str) -> None:
     refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), **overrides)
     assert refusal is not None and fragment in refusal, refusal
 
@@ -199,58 +189,42 @@ def test_a_config_one_pass_could_change_takes_the_two_passes(forking, overrides:
         (Dataset.from_dict({"text": ["a", "b"]}).with_format("numpy"), "format or transform"),
     ],
 )
-def test_a_split_one_pass_could_read_otherwise_takes_the_two_passes(forking, dataset: Dataset, fragment: str) -> None:
+def test_a_split_one_pass_could_read_otherwise_takes_the_two_passes(dataset: Dataset, fragment: str) -> None:
     refusal = _refusal(dataset)
     assert refusal is not None and fragment in refusal, refusal
 
 
-def test_a_transformed_split_takes_the_two_passes(forking) -> None:
+def test_a_transformed_split_takes_the_two_passes() -> None:
     dataset = Dataset.from_dict({"text": ["hello", "there"]})
     dataset.set_transform(lambda batch: {"text": [text.upper() for text in batch["text"]]})
     refusal = _refusal(dataset)
     assert refusal is not None and "format or transform" in refusal, refusal
 
 
-@pytest.mark.parametrize("method", ["_encode_plus", "_convert_encoding"])
-def test_a_tokenizer_whose_call_differs_from_its_backend_takes_the_two_passes(forking, method: str) -> None:
-    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
-    parent = type(tokenizer)
-    replaced = type(
-        "ReplacingTokenizer", (parent,), {method: lambda self, *a, **k: getattr(parent, method)(self, *a, **k)}
-    )
-    tokenizer.__class__ = replaced
-    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
-    assert refusal is not None and method in refusal, refusal
-
-
-def test_a_tokenizer_splitting_special_tokens_takes_the_two_passes(forking) -> None:
+def test_a_tokenizer_splitting_special_tokens_takes_the_two_passes() -> None:
     tokenizer = load_cached_tokenizer(QWEN3_0_6B)
     tokenizer.split_special_tokens = True
     refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
     assert refusal is not None and "special tokens" in refusal, refusal
 
 
-def test_a_spawning_multiprocess_takes_the_two_passes(forking) -> None:
-    """The stdlib setting still reads fork here, so only the Hugging Face multiprocess check can refuse."""
-    forking.setattr(multiprocess, "get_start_method", lambda allow_none=False: "spawn")
-    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}))
-    assert refusal is not None and "fork" in refusal, refusal
-
-
-def test_a_bake_without_a_scratch_directory_takes_the_two_passes(forking) -> None:
+def test_a_bake_without_a_scratch_directory_takes_the_two_passes() -> None:
     refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}))
     assert refusal is not None and "scratch" in refusal, refusal
 
 
-@pytest.mark.parametrize("on_backend", [False, True])
-def test_a_tokenizer_patched_on_its_instance_takes_the_two_passes(forking, on_backend: bool) -> None:
-    """A patch on the instance, which no class check sees: on the wrapper's _encode_plus or the backend's batch
-    encode."""
+def test_a_tokenizer_whose_call_differs_from_its_batch_encode_takes_the_two_passes(tmp_path: Path) -> None:
+    """The probe compares both encodes, so a call that adds a token, as Code Llama's infilling split can, refuses."""
     tokenizer = load_cached_tokenizer(QWEN3_0_6B)
-    target, name = (tokenizer.backend_tokenizer, "encode_batch_fast") if on_backend else (tokenizer, "_encode_plus")
-    setattr(target, name, getattr(target, name))
-    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
-    assert refusal is not None and name in refusal and "on itself" in refusal, refusal
+    call = type(tokenizer).__call__
+    tokenizer.__class__ = type(
+        "AddingTokenizer",
+        (type(tokenizer),),
+        {"__call__": lambda self, *a, **k: {"input_ids": call(self, *a, **k)["input_ids"] + [0]}},
+    )
+    with scratch_dataset_maps(str(tmp_path / "maps")):
+        refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
+    assert refusal is not None and "other ids" in refusal, refusal
 
 
 if __name__ == "__main__":

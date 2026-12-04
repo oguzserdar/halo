@@ -270,18 +270,17 @@ scratch directory under `HF_DATASETS_CACHE`, removed when the bake ends, so peak
 copies, plus the baked dataset for an S3 or Hub output.
 
 A packed raw-text bake (`--mode text --pack_sequences`, `append_eos`, `tokenizer_backend: hf`) runs those steps
-as one pass in a single process. Up to `--num_proc` forked workers, never more than the batches, each take a
-1000-row batch of kept texts. A worker encodes each text, closes it with EOS and packs the batch, and at one worker
-the process does this itself. The packed rows stream in order into one file in the scratch directory, so scratch holds the packed rows
-alone, beside the staged output while it is written. The artifact holds the rows, features and format the separate
-passes write, and its fingerprint is a digest of the packed rows, so an identical bake keeps the cache keys
-training derives from it.
+as one pass in a single process. Forked workers, up to `--num_proc`, each take a 1000-row batch of kept texts, encode
+each text, close it with EOS and pack the batch. The packed rows stream in order into one file in the scratch
+directory, so scratch holds the packed rows alone. The artifact holds the rows, features and format the separate passes
+write, and its fingerprint is a digest of the packed rows, so an identical bake keeps the cache keys training derives
+from it.
 
 `resolve_one_pass_pack_refusal` (`halo/data/preprocessed/tokenization.py`) keeps every other bake on the separate
-passes. That covers a tokenizer class that replaces part of its call into the backend, splits special tokens or drops
-merges at random, and a split with a format, transform, search index, decoded text feature or a source column named
-like an output column. It also covers a multi-rank run, a process whose workers would not start by fork, and a call
-outside the bake's scratch directory. The directory is named after `--output`, so a rerun to the same
+passes: a backend that truncates, pads or splits special tokens, a batch encode that gives other ids than the
+tokenizer's call on a probe of the split's first texts, a split with a format, transform, decoded text feature, no kept
+text or a source column named like an output column, a multi-rank run, and a call outside the bake's scratch directory.
+The directory is named after `--output`, so a rerun to the same
 output first removes the copies a killed bake left there. Completion-only labels are stored at the integer
 width of `input_ids` (`int32`).
 
