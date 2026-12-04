@@ -22,8 +22,8 @@ those token rows into fixed-length rows. This change does both in one pass. The 
 the tokenizer's batched encoder, append EOS and pack it with the same TRL packer. The main process streams the packed
 batches in order into one Arrow file, so no intermediate token dataset is written and read back.
 
-The one-pass path runs only when it provably gives the same rows, a test made by `resolve_one_pass_pack_refusal` in
-`halo/data/preprocessed/tokenization.py`. Truncation, a custom tokenizer, more than one rank or a non-fork start
+The one-pass path runs only where `resolve_one_pass_pack_refusal` in `halo/data/preprocessed/tokenization.py` finds
+nothing that could make its rows differ. Truncation, a custom tokenizer, more than one rank or a non-fork start
 method all keep the two passes, and Halo logs why.
 
 ## Result
