@@ -19,8 +19,11 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Reference row `gpt-oss-20b-data-processing-cpu16`, CPU only: 16 map workers pinned to CPUs 0-15, the whole pinned
+FineWeb-Edu sample cold per launch, 3 interleaved repeats per side, base `2e91de0e3aab`.
+
+- whole sample: 3,025.4 rows/s without the change, 5,874.4 rows/s with it (1.942x). The kit's four CPU checks
+  (inputs, batch_digests, cold_launches, whole_launch) passed on every repeat.
 
 ## How to reproduce
 
@@ -32,7 +35,15 @@ count, model, sequence length, batch size, seed, repeats. Then one line per meas
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Batched tokenizer encoding in Halo's raw-text bake was published first by these entries on other models; the one-pass
+bake encodes each batch the same way and is credited for what it adds on top (one pass, no intermediate dataset):
+
+- ickma2311: https://github.com/ickma2311/halo/tree/opt-hf-data-processing and
+  https://github.com/ickma2311/halo/tree/opt-hf-tokenization
+- kangyishuai: https://github.com/kangyishuai/halo/tree/codex/halo-opt-mistral-preprocessing and
+  https://github.com/kangyishuai/halo/tree/codex/halo-opt-hf-qwen-tokenization
+- raunak2007: https://github.com/raunak2007/halo/tree/work
+- aymuos15: https://github.com/aymuos15/halo/tree/opt-gemma-tok
 
 ## Limits
 

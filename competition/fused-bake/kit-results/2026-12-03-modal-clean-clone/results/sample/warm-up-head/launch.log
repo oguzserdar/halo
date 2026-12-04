@@ -1,0 +1,290 @@
+/usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+  _cpu_device_warning()
+[INFO|configuration_utils.py:1035] 2026-12-04 03:42:12,497 >> loading configuration file /tmp/hf/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 03:42:12,499 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+2026-12-04 03:42:12,499 INFO ============================================================
+2026-12-04 03:42:12,499 INFO Dataset Preprocessing (Text SFT)
+2026-12-04 03:42:12,499 INFO ============================================================
+2026-12-04 03:42:12,499 INFO Input: /tmp/ref/results/gpt-oss-20b-data-processing-cpu16/sample/warm-up-head/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet
+2026-12-04 03:42:12,499 INFO Output: /tmp/ref/results/gpt-oss-20b-data-processing-cpu16/sample/warm-up-head/output/prepared (type: local)
+2026-12-04 03:42:12,499 INFO Model: /tmp/hf/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee
+2026-12-04 03:42:12,499 INFO Max length: 4096
+2026-12-04 03:42:12,499 INFO Pack sequences: True
+2026-12-04 03:42:12,499 INFO Num shards: 1
+2026-12-04 03:42:12,499 INFO ============================================================
+2026-12-04 03:42:12,500 INFO Loading tokenizer from /tmp/hf/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee
+[INFO|configuration_utils.py:1035] 2026-12-04 03:42:12,501 >> loading configuration file /tmp/hf/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 03:42:12,502 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+2026-12-04 03:42:14,433 INFO Tokenizer vocab size: 200019
+2026-12-04 03:42:14,434 INFO Pad token: <|endoftext|>
+2026-12-04 03:42:14,434 INFO EOS token: <|return|>
+2026-12-04 03:42:14,435 INFO Loading dataset from /tmp/ref/results/gpt-oss-20b-data-processing-cpu16/sample/warm-up-head/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet
+2026-12-04 03:42:14,435 INFO Loading dataset from local file: /tmp/ref/results/gpt-oss-20b-data-processing-cpu16/sample/warm-up-head/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 100000 examples [00:01, 86232.18 examples/s]
+Generating train split: 100000 examples [00:01, 86171.38 examples/s]
+2026-12-04 03:42:15,701 INFO   train: 100000 examples
+2026-12-04 03:42:15,701 INFO     columns: ['id', 'text']
+2026-12-04 03:42:15,701 INFO Processing dataset into /tmp/ref/results/gpt-oss-20b-data-processing-cpu16/sample/warm-up-head/output/prepared.halo-staging
+2026-12-04 03:42:15,930 INFO Tokenizing and packing train split (100000 examples) in one pass...
+2026-12-04 03:42:16,080 INFO [tokenizing and packing the train split] Main (rank 0)...
+2026-12-04 03:42:29,529 INFO [tokenizing and packing the train split] Main (rank 0) completed
+2026-12-04 03:42:29,534 INFO Filtered out 0/100000 examples (0.0%) rejected during tokenization of 'train' (rows over max_length=4096)
+
+Saving the dataset (0/1 shards):   0%|          | 0/21652 [00:00<?, ? examples/s]
+Saving the dataset (0/1 shards):  69%|██████▉   | 15000/21652 [00:00<00:00, 116824.30 examples/s]
+Saving the dataset (1/1 shards): 100%|██████████| 21652/21652 [00:00<00:00, 116824.30 examples/s]
+Saving the dataset (1/1 shards): 100%|██████████| 21652/21652 [00:00<00:00, 130220.79 examples/s]
+2026-12-04 03:42:29,795 INFO Saved metadata to /tmp/ref/results/gpt-oss-20b-data-processing-cpu16/sample/warm-up-head/output/prepared.halo-staging/metadata.json
+2026-12-04 03:42:29,806 INFO ============================================================
+2026-12-04 03:42:29,806 INFO Preprocessing Complete
+2026-12-04 03:42:29,806 INFO ============================================================
+2026-12-04 03:42:29,806 INFO Train examples: 21652
+2026-12-04 03:42:29,806 INFO Test examples: 0
+2026-12-04 03:42:29,806 INFO Num shards: 1
+2026-12-04 03:42:29,806 INFO Packed: True
+2026-12-04 03:42:29,806 INFO ============================================================
+2026-12-04 03:42:29,807 INFO Saved to /tmp/ref/results/gpt-oss-20b-data-processing-cpu16/sample/warm-up-head/output/prepared
+2026-12-04 03:42:29,807 INFO Done!
+2026-12-04 03:42:31,046 INFO Loading tokenizer from /tmp/hf/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee
+[INFO|configuration_utils.py:1035] 2026-12-04 03:42:31,048 >> loading configuration file /tmp/hf/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 03:42:31,054 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+2026-12-04 03:42:31,815 INFO Tokenizer vocab size: 200019
+2026-12-04 03:42:31,816 INFO Pad token: <|endoftext|>
+2026-12-04 03:42:31,816 INFO EOS token: <|return|>
+[preparation] RESULT {"input_rows_per_second": 5760.700501180943, "content_sha256": "9382032f05dafc72ba7ffa6eab679b73056873d8d2ef817dc4007985fd17982f", "workers": 16}
