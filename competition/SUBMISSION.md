@@ -34,6 +34,33 @@ halo:hopper-1.3.0 image on a machine with one H100, which the row leaves idle.
 
 - whole sample: 3,654.4 rows/s without the change, 7,658.7 rows/s with it (2.096x). The kit's four CPU checks
   (inputs, batch_digests, cold_launches, whole_launch) passed on every repeat.
+- The full launch, from start to exit, went from 44.7 s to 29.9 s (medians, base and change).
+
+## Ablation
+
+The credited tricks (batched encoding, rejecting rows on Arrow before the map, a fork-inherited tokenizer) were put
+into Halo's old two-pass flow on a side branch, `ablation-two-pass-tricks` at `bd6a366c`, which is never merged. Two
+kit runs, each 3 interleaved repeats per side on its own container with one idle H100, all four checks passing:
+
+| comparison | base rows/s | change rows/s | gain |
+|---|---|---|---|
+| Halo base `2e91de0e` -> tricks in two passes `bd6a366c` | 3,123.4 | 5,010.0 | 1.60x |
+| tricks in two passes `bd6a366c` -> one-pass fusion `69918a4c` | 3,076.1 | 3,735.9 | 1.21x |
+
+So the one pass itself adds 1.21x over the same tricks run in two passes. Absolute rates differ between containers
+(the second ran on a slower machine); each gain compares both sides on the same machine, interleaved. Results:
+`competition/fused-bake/kit-results/2026-12-04-ablation-*`.
+
+## Commits, for matching against logs
+
+| commit | when (UTC) | what |
+|---|---|---|
+| `b6dcd51b` | 2026-12-03 20:17 | design note |
+| `ef0ccd31` | 2026-12-03 21:02 | first code of the one-pass bake |
+| `41aaa829` | 2026-12-03 22:59 | the code as first measured |
+| `c486bc19` | 2026-12-04 03:16 | first kit measurement committed (1.80x) |
+| `69918a4c` | 2026-12-04 04:18 | the head measured for the reported result |
+| `bd6a366c` | 2026-12-04 06:27 | ablation arm, side branch only |
 
 ## How to reproduce
 

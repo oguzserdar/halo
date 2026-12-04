@@ -1,0 +1,7 @@
+ D .agents/skills
+ D .claude/skills
+---
+ delete mode 120000 .agents/skills
+ delete mode 120000 .claude/skills
+---
+ 2 files changed, 2 deletions(-)
