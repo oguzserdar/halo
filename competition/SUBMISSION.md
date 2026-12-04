@@ -36,6 +36,20 @@ halo:hopper-1.3.0 image on a machine with one H100, which the row leaves idle.
   (inputs, batch_digests, cold_launches, whole_launch) passed on every repeat.
 - The full launch, from start to exit, went from 44.7 s to 29.9 s (medians, base and change).
 
+The reported run is the median of three kit runs of the same commit, `69918a4c`, each on its own container with one
+idle H100. The manifest holds its result block unchanged.
+
+| run | base rows/s | change rows/s | gain |
+|---|---|---|---|
+| H100, first run (reported) | 3,654.4 | 7,658.7 | 2.10x |
+| H100, repeat | 3,277.9 | 6,246.5 | 1.91x |
+| H100, second repeat | 3,166.6 | 6,754.0 | 2.13x |
+
+Range 1.91x to 2.13x; all four checks passed in every run. One more repeat landed on an H200, because Modal may serve
+a plain H100 request with one; it gave 2.02x and is not counted. Two earlier runs on 24-CPU containers with no GPU gave
+1.80x, with the checkout flagged as modified by the upload, and 1.94x from a clean clone. Every run's output is in
+`competition/fused-bake/kit-results/`.
+
 ## Ablation
 
 The credited tricks (batched encoding, rejecting rows on Arrow before the map, a fork-inherited tokenizer) were put
@@ -107,8 +121,8 @@ adds on top (one pass with no intermediate dataset, dynamic batch tasks, the pac
 ## Platforms used
 
 - Modal: every in-image test and measurement ran on Modal, in CPU containers and in containers that held one idle
-  H100. That covers the CPU test suite, the parity tests, three kit runs and the cold `run.command` timing. The kit
-  run reported above is the one on the idle-H100 machine. Total: $1.22 of Modal compute.
+  H100. That covers the CPU test suite, the parity tests, every kit run listed above, the ablation and the cold `run.command` timing. The kit
+  run reported above is the one on the idle-H100 machine. Total so far: $5.36 of Modal compute, the ablation and repeat runs included.
 
 ## Acknowledgment
 
