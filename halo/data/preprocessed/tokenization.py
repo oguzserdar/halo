@@ -318,7 +318,9 @@ def resolve_one_pass_pack_refusal(
     if config.tokenizer_backend != "hf" or not isinstance(tokenizer, TokenizersBackend):
         return f"tokenizer_backend={config.tokenizer_backend!r} with {type(tokenizer).__name__}: the one pass needs hf's fast backend"
     if replaced := [
-        n for n in _BACKEND_ENCODE_PATH if getattr(type(tokenizer), n) is not getattr(TokenizersBackend, n)
+        n
+        for n in _BACKEND_ENCODE_PATH
+        if n in vars(tokenizer) or getattr(type(tokenizer), n, None) is not getattr(TokenizersBackend, n)
     ]:
         return f"{type(tokenizer).__name__} replaces {replaced} on its way to the backend's batch encode"
     backend = tokenizer.backend_tokenizer
@@ -329,14 +331,14 @@ def resolve_one_pass_pack_refusal(
     model = backend.model
     if getattr(model, "dropout", None) or (getattr(model, "alpha", None) and getattr(model, "nbest_size", 1) != 1):
         return "the tokenizer's model samples its segmentation, so no two encodes need agree"
-    if max(backend.get_vocab(with_added_tokens=True).values(), default=0) > np.iinfo(np.int32).max:
+    largest_id = max(backend.get_vocab(with_added_tokens=True).values(), default=0)
+    if max(largest_id, tokenizer.eos_token_id) > np.iinfo(np.int32).max or tokenizer.eos_token_id < 0:
         return "a token id past int32 would make the row map write int64 ids"
     if is_multi_rank_run():
         return "ranks share a coordinated bake through its cache files"
-    if resolve_map_num_proc(config.num_proc) > 1 and multiprocessing.get_start_method(allow_none=True) not in (
-        None,
-        "fork",
-    ):
+    # An unset start method means the platform default, the first one listed.
+    start_method = multiprocessing.get_start_method(allow_none=True) or multiprocessing.get_all_start_methods()[0]
+    if resolve_map_num_proc(config.num_proc) > 1 and start_method != "fork":
         return "the one pass forks its workers, and this process starts them another way"
     if config.text_field not in dataset.column_names:
         return "the split has no text column"

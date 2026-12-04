@@ -1,7 +1,8 @@
-# Fused raw-text bake: design note (draft, not pushed)
+# Fused raw-text bake: design note
 
 Row `gpt-oss-20b-data-processing-cpu16`, category data-processing, track opt-gpt-oss. Halo base `2e91de0e3aab`.
-Status: owner approved the row and method on 3 Dec. Designed only: nothing implemented, nothing measured on the kit.
+Written on 3 Dec before any code, kept as the plan it was. Steps 0a-1 are implemented and measured; step 2 was tried
+and dropped (see the writeup). The estimates below are the pre-code ones, not results.
 
 ## The idea in one line
 
@@ -33,7 +34,7 @@ the intermediate token dataset, the rejected-row filter pass and the separate pa
 
 | Step | What | Public before us? | State |
 |---|---|---|---|
-| 0a | Batched or offset-free encode | Public: ickma2311, kangyishuai, raunak2007, aymuos15, naatyu, others. ickma2311 reports 1.463x whole bake on this row (one run) | `builds_on` |
+| 0a | Batched or offset-free encode | Public: ickma2311, kangyishuai, raunak2007, aymuos15. ickma2311 reports 1.463x whole bake on this row (one run) | `builds_on` |
 | 0b | Arrow-side rejection instead of a Python filter | Public: aymuos15, ickma2311, aorfevre, brownzlee | `builds_on` |
 | 0c | Rejection inside the tokenize map, no filter pass | Public: kangyishuai, Anandb71, raunak2007 | `builds_on` |
 | 0d | Forked workers inherit the tokenizer instead of unpickling it | Public: aymuos15 | `builds_on` |

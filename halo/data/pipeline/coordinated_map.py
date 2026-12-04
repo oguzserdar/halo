@@ -514,15 +514,19 @@ def _packed_digest(packed: pa.Table) -> bytes:
     return digest.digest()
 
 
-def _encode_and_pack_batch(bounds: tuple[int, int], seq_length: int, strategy: str) -> tuple[pa.Table, bytes]:
+def _encode_and_pack_batch(
+    inputs: dict[str, Any], bounds: tuple[int, int], seq_length: int, strategy: str
+) -> tuple[pa.Table, bytes]:
     """One batch of kept texts, each encoded and closed with EOS, packed alone as :func:`coordinated_pack` packs a
     ``_PACK_BATCH_ROWS`` batch, with its digest. Ids are ``int32``, the width ``datasets`` stores mapped ids at."""
-    inputs = _pack_worker_inputs
     tokenizer, kept = inputs["tokenizer"], inputs["kept"]
     texts = _texts_at(inputs["texts"], inputs["ends"], kept[bounds[0] : bounds[1]])
     encodings = tokenizer.backend_tokenizer.encode_batch_fast(texts, add_special_tokens=False)
-    offsets = np.zeros(len(encodings) + 1, dtype=np.int32)
+    offsets = np.zeros(len(encodings) + 1, dtype=np.int64)
     np.cumsum([len(encoding) + 1 for encoding in encodings], out=offsets[1:])
+    if offsets[-1] > np.iinfo(np.int32).max:
+        raise OverflowError(f"A batch of {len(encodings)} texts holds {offsets[-1]} ids, past int32 list offsets.")
+    offsets = offsets.astype(np.int32)
     ids = np.full(offsets[-1], tokenizer.eos_token_id, dtype=np.int32)
     for index, encoding in enumerate(encodings):
         ids[offsets[index] : offsets[index + 1] - 1] = encoding.ids
@@ -538,16 +542,19 @@ def _install_pack_worker_inputs(**inputs: Any) -> None:
     _pack_worker_inputs.update(inputs)
 
 
+def _encode_and_pack_worker_batch(bounds: tuple[int, int], seq_length: int, strategy: str) -> tuple[pa.Table, bytes]:
+    return _encode_and_pack_batch(_pack_worker_inputs, bounds, seq_length, strategy)
+
+
 def _packed_batches(
     inputs: dict[str, Any], bounds: list[tuple[int, int]], seq_length: int, strategy: str, workers: int
 ) -> Iterator[tuple[pa.Table, bytes]]:
     """Each batch's packed rows and digest, in batch order, with at most two batches per worker in flight. A worker
     that dies raises ``BrokenProcessPool``."""
-    task = functools.partial(_encode_and_pack_batch, seq_length=seq_length, strategy=strategy)
     if workers == 1:  # num_proc 1 means no worker process, as in every other coordinated map
-        _install_pack_worker_inputs(**inputs)
-        yield from map(task, bounds)
+        yield from (_encode_and_pack_batch(inputs, batch, seq_length, strategy) for batch in bounds)
         return
+    task = functools.partial(_encode_and_pack_worker_batch, seq_length=seq_length, strategy=strategy)
     executor = ProcessPoolExecutor(
         max_workers=workers,
         mp_context=multiprocessing.get_context("fork"),
@@ -582,6 +589,8 @@ def coordinated_tokenize_and_pack_texts(
     writes for the ``kept`` rows of ``texts`` once encoded with EOS, in one pass. Forked workers encode and pack whole
     batches, which stream in order into one Arrow file in the scratch directory. The fingerprint is the packed rows'
     digest, so an identical bake keeps the cache keys it feeds."""
+    if strategy not in _TRL_PACKERS:
+        raise ValueError(f"Invalid packing strategy {strategy!r}: TRL packs with one of {sorted(_TRL_PACKERS)}.")
     if not is_scratch_dataset_maps_active():
         raise RuntimeError(
             "coordinated_tokenize_and_pack_texts streams its rows into the scratch directory of scratch_dataset_maps, "
@@ -591,6 +600,8 @@ def coordinated_tokenize_and_pack_texts(
     cache_file = os.path.join(ensure_cache_dir(), f"packed-{split}-{uuid.uuid4().hex}.arrow")
 
     def pack_texts() -> Dataset:
+        if not len(kept):  # inside the work, as coordinated_pack raises for an empty split
+            raise ValueError(f"Cannot pack the {split} split: it has no rows.")
         inputs = {
             "tokenizer": tokenizer,
             "texts": texts,

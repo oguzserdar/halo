@@ -6,14 +6,21 @@ passes wherever it could not."""
 from __future__ import annotations
 
 import multiprocessing
+import os
 from pathlib import Path
 from typing import get_args
 
 import numpy as np
+import pyarrow as pa
 import pytest
 from datasets import Dataset, DatasetDict, Features, List, Value, concatenate_datasets, load_from_disk
 
-from halo.data.pipeline.coordinated_map import coordinated_pack, scratch_dataset_maps
+from halo.data.pipeline import coordinated_map
+from halo.data.pipeline.coordinated_map import (
+    coordinated_pack,
+    coordinated_tokenize_and_pack_texts,
+    scratch_dataset_maps,
+)
 from halo.data.preprocessed import preparation
 from halo.data.preprocessed.metadata import PreprocessingConfig, _PackingStrategy, load_preprocessed_metadata
 from halo.data.preprocessed.tokenization import (
@@ -230,20 +237,58 @@ def test_an_index_mapped_split_takes_the_two_passes() -> None:
     assert refusal is not None and "index-mapped" in refusal, refusal
 
 
-def test_a_tokenizer_whose_call_differs_from_its_batch_encode_takes_the_two_passes(tmp_path: Path) -> None:
-    """A patch on the instance, which the class check cannot see: the probe compares both encodes and refuses."""
+def test_a_tokenizer_instance_replacing_its_encode_path_takes_the_two_passes() -> None:
+    """A patch on the instance, which the class comparison cannot see, refused by name before any probe."""
     tokenizer = load_cached_tokenizer(QWEN3_0_6B)
     encode = tokenizer._encode_plus
+    tokenizer._encode_plus = lambda *args, **kwargs: encode(*args, **kwargs)
+    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
+    assert refusal is not None and "_encode_plus" in refusal, refusal
 
-    def adding_a_token(*args, **kwargs):
-        encoding = encode(*args, **kwargs)
+
+def test_a_tokenizer_whose_call_differs_from_its_batch_encode_takes_the_two_passes(tmp_path: Path) -> None:
+    """A change off the named encode path: the probe compares both encodes and refuses."""
+    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
+    parent = type(tokenizer)
+
+    def adding_a_token(self, *args, **kwargs):
+        encoding = parent._call_one(self, *args, **kwargs)
         encoding["input_ids"] = [*encoding["input_ids"], 0]
         return encoding
 
-    tokenizer._encode_plus = adding_a_token
+    tokenizer.__class__ = type("AddingTokenizer", (parent,), {"_call_one": adding_a_token})
     with scratch_dataset_maps(str(tmp_path / "maps")):
         refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
     assert refusal is not None and "other ids" in refusal, refusal
+
+
+def test_an_unset_start_method_is_read_as_the_platform_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(multiprocessing, "get_start_method", lambda allow_none=False: None)
+    monkeypatch.setattr(multiprocessing, "get_all_start_methods", lambda: ["spawn", "fork"])
+    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), num_proc=3)
+    assert refusal is not None and "another way" in refusal, refusal
+
+
+def test_one_worker_leaves_no_state_in_the_process(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TOKENIZERS_PARALLELISM", "true")
+    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
+    with scratch_dataset_maps(str(tmp_path / "maps")):
+        tokenize_and_pack_text_dataset(Dataset.from_dict({"text": _texts(50)}), tokenizer, _config(num_proc=1))
+    assert os.environ["TOKENIZERS_PARALLELISM"] == "true"
+    assert not coordinated_map._pack_worker_inputs
+
+
+@pytest.mark.parametrize(
+    ("kept", "strategy", "message"), [([], "bfd", "has no rows"), ([0], "unknown", "Invalid packing strategy")]
+)
+def test_an_empty_split_or_unknown_strategy_raises_a_named_error(
+    kept: list[int], strategy: str, message: str, tmp_path: Path
+) -> None:
+    texts = pa.chunked_array([pa.array(["one"])])
+    with scratch_dataset_maps(str(tmp_path / "maps")), pytest.raises(ValueError, match=message):
+        coordinated_tokenize_and_pack_texts(
+            texts, np.array(kept, dtype=np.int64), load_cached_tokenizer(QWEN3_0_6B), 64, strategy, "train", 1
+        )
 
 
 if __name__ == "__main__":
