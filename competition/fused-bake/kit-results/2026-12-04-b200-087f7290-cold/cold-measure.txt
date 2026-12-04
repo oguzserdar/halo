@@ -1,0 +1,4 @@
+head 087f7290 Manifest: agents used; the one-pass eligibility described as checks, not a proof
+exit 0
+seconds 371.2
+minutes 6.19

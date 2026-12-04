@@ -1,0 +1,2 @@
+087f7290 Manifest: agents used; the one-pass eligibility described as checks, not a proof
+0

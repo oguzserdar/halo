@@ -1,0 +1,4 @@
+head 504b643a Probe test: empty the named-path list so only the probe can refuse
+exit 0
+seconds 65.6
+minutes 1.09

@@ -1,0 +1,2 @@
+504b643a Probe test: empty the named-path list so only the probe can refuse
+0
