@@ -35,15 +35,19 @@ FineWeb-Edu sample cold per launch, 3 interleaved repeats per side, base `2e91de
 
 ## What it builds on
 
-Batched tokenizer encoding in Halo's raw-text bake was published first by these entries on other models; the one-pass
-bake encodes each batch the same way and is credited for what it adds on top (one pass, no intermediate dataset):
+The one-pass bake reuses four ideas published first by entries on other models, and is credited only for what it
+adds on top (one pass with no intermediate dataset, dynamic batch tasks, the packed rows streamed in order):
 
-- ickma2311: https://github.com/ickma2311/halo/tree/opt-hf-data-processing and
-  https://github.com/ickma2311/halo/tree/opt-hf-tokenization
-- kangyishuai: https://github.com/kangyishuai/halo/tree/codex/halo-opt-mistral-preprocessing and
-  https://github.com/kangyishuai/halo/tree/codex/halo-opt-hf-qwen-tokenization
-- raunak2007: https://github.com/raunak2007/halo/tree/work
-- aymuos15: https://github.com/aymuos15/halo/tree/opt-gemma-tok
+- Batched tokenizer encoding: ickma2311 (https://github.com/ickma2311/halo/tree/opt-hf-data-processing,
+  https://github.com/ickma2311/halo/tree/opt-hf-tokenization), kangyishuai
+  (https://github.com/kangyishuai/halo/tree/codex/halo-opt-mistral-preprocessing,
+  https://github.com/kangyishuai/halo/tree/codex/halo-opt-hf-qwen-tokenization), raunak2007
+  (https://github.com/raunak2007/halo/tree/work), aymuos15 (https://github.com/aymuos15/halo/tree/opt-gemma-tok).
+- Rejecting empty rows on Arrow data instead of a Python filter: aymuos15, ickma2311, aorfevre
+  (https://github.com/aorfevre/halo/tree/work), brownzlee (https://github.com/brownzlee/halo/tree/work).
+- Dropping rejected rows without a separate filter pass: kangyishuai, raunak2007, Anandb71
+  (https://github.com/Anandb71/halo/tree/opt-inkling-cpu16).
+- Forked workers that inherit the tokenizer instead of unpickling it: aymuos15.
 
 ## Limits
 
