@@ -1,0 +1,4 @@
+head 4652f1d4 Kit run on an idle H100 machine: 2.096x; run.hardware H100
+exit 0
+seconds 132.1
+minutes 2.20
