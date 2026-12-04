@@ -9,13 +9,22 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: openai/gpt-oss-20b
 - Category (optimization tracks): data-processing
 - Reference row (optimization tracks): gpt-oss-20b-data-processing-cpu16
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Best-use tracks: modal
 - Team lead: @oguzserdar
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Branch of the public fork that holds the final code: opt-gpt-oss-fused-bake
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Halo bakes a raw-text dataset in two passes: one map tokenizes every row into a new dataset, and a second map packs
+those token rows into fixed-length rows. This change does both in one pass. The new function is
+`coordinated_tokenize_and_pack_texts` in `halo/data/pipeline/coordinated_map.py`, and
+`halo/data/preprocessed/preparation.py` chooses it. Forked workers each take a 1,000-row batch of text, encode it with
+the tokenizer's batched encoder, append EOS and pack it with the same TRL packer. The main process streams the packed
+batches in order into one Arrow file, so no intermediate token dataset is written and read back.
+
+The one-pass path runs only when it provably gives the same rows, a test made by `resolve_one_pass_pack_refusal` in
+`halo/data/preprocessed/tokenization.py`. Truncation, a custom tokenizer, more than one rank or a non-fork start
+method all keep the two passes, and Halo logs why.
 
 ## Result
 
@@ -29,10 +38,22 @@ halo:hopper-1.3.0 image on a machine with one H100, which the row leaves idle.
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python scripts/benchmarks/reference/compare.py measure gpt-oss-20b-data-processing-cpu16
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One GPU slot (the row runs on 16 pinned CPUs and leaves the GPU idle), measured on an H100 machine in
+`public.ecr.aws/whitecircle/halo:hopper-1.3.0`; 2.2 minutes from a cold cache, downloads included. The base-vs-change
+comparison above is the kit's own run and report, from a clean `git clone` of this branch:
+
+```bash
+python scripts/benchmarks/reference/compare.py run gpt-oss-20b-data-processing-cpu16 \
+    --base 2e91de0e3aab1387d608845ecc3ec119c7924775 --repeats 3 --root /tmp/ref
+python scripts/benchmarks/reference/compare.py report /tmp/ref/results/gpt-oss-20b-data-processing-cpu16
+```
+
+Its output is in `competition/fused-bake/kit-results/2026-12-03-modal-h100-idle/`. Row-for-row parity with the two
+passes (Qwen3 and gpt-oss tokenizers, three packing strategies, 1 and 3 workers) is
+`pytest tests/cpu/data/test_one_pass_text_pack.py`.
 
 ## What it builds on
 
@@ -52,7 +73,15 @@ adds on top (one pass with no intermediate dataset, dynamic batch tasks, the pac
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+- It helps only a raw-text bake that packs and is eligible as above; every other dataset path is unchanged.
+- One rank only: a multi-rank bake keeps the two passes. Not measured on any row but this one.
+- The source parquet is still loaded into a dataset before the pass; streaming it straight from parquet is not done.
+
+## Platforms used
+
+- Modal: every in-image test and measurement ran on Modal, in CPU containers and in containers that held one idle
+  H100. That covers the CPU test suite, the parity tests, three kit runs and the cold `run.command` timing. The kit
+  run reported above is the one on the idle-H100 machine. Total: $1.22 of Modal compute.
 
 ## Acknowledgment
 
