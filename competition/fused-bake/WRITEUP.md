@@ -143,7 +143,7 @@ Row-for-row parity with the two passes (Qwen3 and gpt-oss tokenizers, three pack
 
 - Modal: every in-image test and measurement ran on Modal: CPU containers for the test suites, A/B probes and chart
   rendering, and containers holding one idle H100, H200 or B200 for the kit runs, the ablation and the cold
-  `run.command` timings. Billed total: $15.56 by 22:00 UTC on 4 Dec, the failed and repeated runs included.
+  `run.command` timings. Billed total: $16.00 by 23:00 UTC on 4 Dec, the failed and repeated runs included.
 
 ## Agents
 
