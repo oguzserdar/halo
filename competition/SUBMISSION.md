@@ -62,7 +62,7 @@ The full list is in the manifest's `limitations`.
 ## Platforms used
 
 Modal: every in-image test and kit measurement, in CPU containers and in containers holding one idle H100, H200 or
-B200. $15.56 billed by 22:00 UTC on 4 Dec.
+B200. $16.00 billed by 23:00 UTC on 4 Dec.
 
 ## Acknowledgment
 
