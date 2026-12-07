@@ -569,7 +569,8 @@ def test_a_failed_batch_behind_a_blocked_one_stops_the_pool_and_reaps_it(
     lock = FileLock(str(tmp_path / "output.lock"))  # held as prepare_dataset holds its output's; forks inherit it
     with lock, scratch_dataset_maps(str(tmp_path / "maps")), pytest.raises(ValueError, match="second batch failed"):
         coordinated_tokenize_and_pack_texts(texts, kept, tokenizer, 64, "bfd", "train", 2, eos_token_id=0)
-    FileLock(str(tmp_path / "output.lock")).acquire(timeout=0).release()  # no surviving worker holds it
+    with FileLock(str(tmp_path / "output.lock")).acquire(timeout=0):  # no surviving worker holds it
+        pass
     assert time.monotonic() - started < _STALL_S / 2, "the failure waited behind the blocked first batch"
     assert set(multiprocessing.active_children()) <= before, "a pack worker outlived the failed bake"
     monkeypatch.undo()
