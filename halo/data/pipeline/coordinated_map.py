@@ -660,10 +660,12 @@ def coordinated_tokenize_and_pack_texts(
         writer = None
         try:
             workers = max(1, min(num_proc, len(bounds)))
-            for packed, batch_digest in _packed_batches(inputs, bounds, seq_length, strategy, workers):
-                writer = writer or pa.ipc.new_stream(cache_file, packed.schema)
-                writer.write_table(packed)
-                digest.update(batch_digest)
+            # closing: a failed write closes the stream at once, which ends its workers, whatever holds a reference.
+            with contextlib.closing(_packed_batches(inputs, bounds, seq_length, strategy, workers)) as stream:
+                for packed, batch_digest in stream:
+                    writer = writer or pa.ipc.new_stream(cache_file, packed.schema)
+                    writer.write_table(packed)
+                    digest.update(batch_digest)
             writer.close()  # writes the stream's end marker, so a full disk raises here
             dataset = Dataset(MemoryMappedTable.from_file(cache_file), fingerprint=digest.hexdigest())
             # The format coordinated_pack restores over its documents' input_ids, so the saved state matches too.

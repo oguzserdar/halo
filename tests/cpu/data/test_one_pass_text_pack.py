@@ -98,9 +98,9 @@ def _first_difference(actual: Dataset, expected: Dataset) -> str | None:
 def _compare_bakes(dataset: Dataset, model: str, strategy: str, num_proc: int, scratch: Path) -> str | None:
     tokenizer = load_cached_tokenizer(model)
     config = _config(strategy, num_proc, model_name_or_path=model)
-    eos = tokenizer.eos_token_id
     with scratch_dataset_maps(str(scratch)):
-        assert resolve_one_pass_pack_refusal(dataset, tokenizer, config, eos) is None
+        assert resolve_one_pass_pack_refusal(dataset, tokenizer, config) is None
+        eos = tokenizer.eos_token_id  # after the gate, as the dispatch reads it
         return _first_difference(
             tokenize_and_pack_text_dataset(dataset, tokenizer, config, eos), _two_pass(dataset, tokenizer, config)
         )
@@ -213,8 +213,7 @@ def test_every_row_rejected_takes_the_two_passes_and_their_error(tmp_path: Path)
 
 
 def _refusal(dataset: Dataset, tokenizer=None, **overrides) -> str | None:
-    tokenizer = tokenizer or load_cached_tokenizer(QWEN3_0_6B)
-    return resolve_one_pass_pack_refusal(dataset, tokenizer, _config(**overrides), tokenizer.eos_token_id)
+    return resolve_one_pass_pack_refusal(dataset, tokenizer or load_cached_tokenizer(QWEN3_0_6B), _config(**overrides))
 
 
 @pytest.mark.parametrize(

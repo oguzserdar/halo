@@ -282,8 +282,11 @@ keeps the cache keys training derives from it; it is not the separate passes' fi
 passes:
 
 - a tokenizer class that replaces part of its call into the backend (such as Code Llama's infilling split), an
-  input-mode hook that call runs first, or `backend_tokenizer` itself; these are refused before the tokenizer is
-  called;
+  input-mode or padding/truncation hook that call runs first, `backend_tokenizer` itself, or its EOS lookup; these are
+  refused before the tokenizer is called or its EOS read;
+- a backend that is not the tokenizers library's own `Tokenizer`, carries instance attributes, or holds a custom Python
+  component (normalizer, pre-tokenizer, decoder);
+- no active scratch directory for the bake;
 - a backend that truncates, pads, splits special tokens or samples its segmentation, or token ids past int32;
 - a batch encode that gives other ids than the tokenizer's call on a probe of the split's first texts, or a probe that
   raises;

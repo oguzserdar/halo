@@ -80,6 +80,7 @@ _ONE_PASS_PROBE_ROWS = 32
 # backend, its own EOS getter) encodes otherwise, so it is refused before its backend or EOS is read or its call made.
 _BACKEND_ENCODE_PATH = (
     "__call__",
+    "_get_padding_truncation_strategies",
     "_encode_plus",
     "set_truncation_and_padding",
     "_convert_encoding",
