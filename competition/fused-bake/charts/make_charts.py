@@ -18,9 +18,9 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "kit-results"
 SURFACE, INK, INK2, BLUE, GRID = "#ffffff", "#191919", "#666666", "#257de0", "#e5e5e5"
 RUNS = [
-    ("2026-12-04-b200-final", "B200 node, head 504b643a\n(reported)"),
-    ("2026-12-04-h100-087f7290", "H100 node, head 087f7290\n(before the review fixes)"),
-    ("2026-12-03-modal-h100-idle", "H100 node, head 69918a4c\n(first H100 run)"),
+    ("2026-12-07-b200-final", "B200 node, head 8bd8d47e\n(reported)"),
+    ("2026-12-04-b200-final", "B200 node, head 504b643a\n(4 Dec, another node)"),
+    ("2026-12-04-h100-087f7290", "H100 node, head 087f7290\n(before the first review fixes)"),
 ]
 NO_METADATA = {"Software": None}
 KEEP_CHUNKS = {b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND"}

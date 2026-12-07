@@ -2,7 +2,7 @@
 <modal run url>
 ✓ Created objects.
 ├── ✓ Uploaded <local path>
-├── ✓ Uploaded /private/tmp/claude-501/s/529858673642/scratchpad/frozen-b5e6
+├── ✓ Uploaded <local path>
 ├── ✓ Created Function tests.
 ├── ✓ Created Function parity.
 ├── ✓ Created Function kit_run.

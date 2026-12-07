@@ -5,12 +5,15 @@ branch `opt-gpt-oss-fused-bake`.
 
 ## Result
 
-On `gpt-oss-20b-data-processing-cpu16`, measured by the kit on a B200 node with the GPU idle: 6,061.3 rows/s without
-the change and 11,450.8 rows/s with it, a gain of 1.88x (1.8892), all four CPU checks passing on every repeat. Head
-`504b643a`, base `2e91de0e3aab`, 3 interleaved repeats per side. The full launch went from 29.5 s to 21.2 s (medians).
+On `gpt-oss-20b-data-processing-cpu16`, measured by the kit on a B200 node with the GPU idle: 4,120.7 rows/s without
+the change and 7,720.2 rows/s with it, a gain of 1.87x (1.8735), all four CPU checks passing on every repeat. Head
+`8bd8d47e`, base `2e91de0e3aab`, 3 interleaved repeats per side. The full launch went from 41.8 s to 30.6 s (medians),
+11.2 s saved per launch.
 
-Each launch of the row also spends less time preparing data: on an H100 kit run at `087f7290`, the head before the
-review fixes, the full launch from start to exit went from 49.5 s to 36.5 s (medians), 13 s saved per launch.
+The same comparison on 4 Dec, at `504b643a` on another B200 node, gave 6,061.3 and 11,450.8 rows/s, 1.88x (1.8892).
+That node ran both sides 1.47 to 1.48 times faster in absolute terms; the gain moved by 0.8%, well inside either run's
+noise margin (7.1% and 5.2%). The code between the two heads changed too (the final review's fixes), so the 0.8% is not split between node
+and code.
 
 Gains in this file are cut, never rounded up, to two decimals.
 
@@ -66,9 +69,10 @@ rows. Tokenizers: `openai/gpt-oss-20b` at `6cee5e81ee83917806bbde320786a8fb61efe
 
 | run | head | base rows/s | change rows/s | gain | folder |
 |---|---|---|---|---|---|
-| **B200, reported** | `504b643a` | 6,061.3 | 11,450.8 | **1.88x** | `2026-12-04-b200-final` |
-| B200, before the review fixes | `087f7290` | 5,256.2 | 10,193.7 | 1.93x | `2026-12-04-b200-087f7290` |
-| H100, before the review fixes | `087f7290` | 3,699.0 | 6,958.5 | 1.88x | `2026-12-04-h100-087f7290` |
+| **B200, reported** | `8bd8d47e` | 4,120.7 | 7,720.2 | **1.87x** | `2026-12-07-b200-final` |
+| B200, before the final review's fixes | `504b643a` | 6,061.3 | 11,450.8 | 1.88x | `2026-12-04-b200-final` |
+| B200, before the first review fixes | `087f7290` | 5,256.2 | 10,193.7 | 1.93x | `2026-12-04-b200-087f7290` |
+| H100, before the first review fixes | `087f7290` | 3,699.0 | 6,958.5 | 1.88x | `2026-12-04-h100-087f7290` |
 | H100, first run | `69918a4c` | 3,654.4 | 7,658.7 | 2.09x | `2026-12-03-modal-h100-idle` |
 | H100, repeat | `69918a4c` | 3,277.9 | 6,246.5 | 1.90x | `2026-12-04-modal-h100-repeat` |
 | H100, second repeat | `69918a4c` | 3,166.6 | 6,754.0 | 2.13x | `2026-12-04-modal-h100-repeat-2` |
@@ -77,11 +81,13 @@ rows. Tokenizers: `openai/gpt-oss-20b` at `6cee5e81ee83917806bbde320786a8fb61efe
 | 24-CPU container, clean clone | `c486bc19` (same code as `41aaa829`) | 3,025.4 | 5,874.4 | 1.94x | `2026-12-03-modal-clean-clone` |
 
 Absolute rates differ between machines; each gain compares both sides on the same machine, interleaved. The cold
-`run.command` took 1.1 minutes on the B200 node at `504b643a`, 6.2 minutes at `087f7290` on another B200 container
-and 2.20 minutes on the idle H100 machine at `4652f1d4`; the differences were not investigated.
+`run.command`, one launch with its downloads, took 1.14 minutes at `8bd8d47e` and 1.22 minutes at the base, each in
+its own fresh B200 container on 7 Dec (`2026-12-07-b200-final-cold-head`, `-cold-base`, identical batch digests).
+Earlier: 1.09 minutes on the B200 node at `504b643a`, 6.2 minutes at `087f7290` on another B200 container and 2.20
+minutes on the idle H100 machine at `4652f1d4`; those differences were not investigated.
 
-**Other models' rows** (H100, `087f7290`, the head before the review fixes; the final code was measured on the gpt-oss
-row only):
+**Other models' rows** (H100, `087f7290`, the head before the first review fixes; the final code was measured on the
+gpt-oss row only):
 
 | row | base rows/s | change rows/s | gain | folder |
 |---|---|---|---|---|
@@ -101,10 +107,14 @@ dynamically and writes in order), so it measures the one-pass design as a whole,
 
 ## Tests
 
-In `halo:hopper-1.3.0` at `504b643a` (`image-tests/`): ruff clean on the whole repository; the data-pipeline suites
-147 passed, 7 skipped (tokenizers those suites do not need here); the parity file 34 passed, none skipped, with both
-tokenizers cached; `tests/cpu/conventions` fails the same 24 tests and errors the same 19 at the head as at the base
-commit in the same container (host port range and `/proc` files the container lacks).
+In `halo:hopper-1.3.0` at `8bd8d47e` (`image-tests/2026-12-07-8bd8d47e-ruff-conventions-data-parity.txt`): ruff clean
+on the whole repository; the data-pipeline suites 162 passed, 7 skipped (tokenizers those suites do not need here);
+the one-pass file 49 passed, none skipped, with both tokenizers cached; `tests/cpu/conventions` fails the same 24 tests
+and errors the same 19 at the head as at the base commit in the same container (host port range and `/proc` files the
+container lacks). Modal preempted the container once and reran the job from the start; the log shows both starts.
+The run before it, at `a4372404`, failed one test on a test-only bug (filelock's acquire proxy has no `release()`),
+fixed in `8bd8d47e` (`image-tests/2026-12-07-a4372404-one-test-failed.txt`). The same suites at `504b643a` are in
+`image-tests/` too.
 
 ## Commits, for matching against logs
 
@@ -115,8 +125,11 @@ commit in the same container (host port range and `/proc` files the container la
 | `41aaa829` | 2026-12-03 22:59 | the code as first measured |
 | `69918a4c` | 2026-12-04 04:18 | the head of the H100 runs |
 | `bd6a366c` | 2026-12-04 06:27 | ablation arm, side branch only |
-| `087f7290` | 2026-12-04 | head before the review fixes |
-| `504b643a` | 2026-12-04 | review fixes; the head of the reported result |
+| `087f7290` | 2026-12-04 | head before the first review fixes |
+| `504b643a` | 2026-12-04 | first review fixes; the head of the 4 Dec B200 result |
+| `4b3f33ad` | 2026-12-07 10:59 | the final review's fixes |
+| `a4372404` | 2026-12-07 11:11 | tests on the three-argument gate, padding/truncation hook refused, stream closed on a failed write |
+| `8bd8d47e` | 2026-12-07 11:53 | test fix (lock probe); the head of the reported result |
 
 ## How to reproduce
 
@@ -165,11 +178,14 @@ Row-for-row parity with the two passes (Qwen3 and gpt-oss tokenizers, three pack
 ## Platforms used
 
 - Modal: every in-image test and measurement ran on Modal: CPU-only containers for the test suites, two kit runs (24
-  CPUs), the overlap A/B (16), the load probe and chart rendering (1 CPU), and containers holding one idle H100, H200 or
-  B200 for the other kit runs, the ablation and the cold `run.command` timings. Billed total: $16.01 (Modal's billing
-  export: $16.00728874) by 23:00 UTC on 4 Dec, the failed and repeated runs included.
-- A Mac laptop (not Modal): the early component timings of the prototype, under heavy host load; none of them is a
-  result here.
+  CPUs), the overlap A/B (16), the load probe and the 4 Dec chart rendering (1 CPU), and containers holding one idle H100, H200 or
+  B200 for the other kit runs, the ablation and the cold `run.command` timings. Billed total: $18.49 by 21:00 UTC on
+  7 Dec, the failed, preempted and repeated runs included: $16.01 by 4 Dec (Modal's billing export: $16.00728874), then
+  on 7 Dec $0.98 for two in-image test runs (one at `a4372404` that failed one test on a test-only bug, filelock's
+  acquire proxy has no `release()`, fixed in `8bd8d47e`; and the green run at `8bd8d47e`, which Modal preempted once
+  and restarted) and $1.50 for the B200 kit and cold runs.
+- A Mac laptop (not Modal): the early component timings of the prototype, under heavy host load (none of them is a
+  result here), and the 7 Dec render of `charts/speedup-kit-runs.png`.
 
 ## Agents
 

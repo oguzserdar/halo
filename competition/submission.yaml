@@ -34,7 +34,7 @@ partner_tracks: ["modal"]
 title: "One-pass tokenize and pack for raw-text bakes"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Halo baked raw text in two passes, tokenize then pack, with an intermediate token dataset between them. coordinated_tokenize_and_pack_texts (halo/data/pipeline/coordinated_map.py) does both in one pass: forked workers batch-encode 1,000-row text batches, append EOS and pack with the same TRL packer, and the packed batches stream in order into one Arrow file. It runs only where resolve_one_pass_pack_refusal (halo/data/preprocessed/tokenization.py) finds no reason the rows could differ, a set of checks rather than a proof; otherwise Halo keeps the two passes. 1.88x on gpt-oss-20b-data-processing-cpu16 (B200 node, CPU row)."
+description: "Halo baked raw text in two passes, tokenize then pack, with an intermediate token dataset between them. coordinated_tokenize_and_pack_texts (halo/data/pipeline/coordinated_map.py) does both in one pass: forked workers batch-encode 1,000-row text batches, append EOS and pack with the same TRL packer, and the packed batches stream in order into one Arrow file. It runs only where resolve_one_pass_pack_refusal (halo/data/preprocessed/tokenization.py) finds no reason the rows could differ, a set of checks rather than a proof; otherwise Halo keeps the two passes. 1.87x on gpt-oss-20b-data-processing-cpu16 (B200 node, CPU row)."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -71,21 +71,21 @@ result:
   metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
   unit: rows/s
   repeats: 3
-  baseline: 6061.3
-  value: 11450.8
+  baseline: 4120.7
+  value: 7720.2
   seed: null        # a data-processing row's result block has no seed (README, "The rest of the manifest")
   conditions: 'reference row gpt-oss-20b-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
     workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
-    repeats per side, base 2e91de0e3aab1387d608845ecc3ec119c7924775, gain 1.8892 (+88.92%): the geometric mean of the speedups
+    repeats per side, base 2e91de0e3aab1387d608845ecc3ec119c7924775, gain 1.8735 (+87.35%): the geometric mean of the speedups
     of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
     repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
-    head''s warm-up launch: whole sample 29.5/21.2, 21.8. Seconds the head''s median saves in the clock and from launch to
-    exit: whole sample 7.8/8.3. The head''s warm-up launch in the clock over its measured median: whole sample 1.02. CPU seconds
-    in the clock per pinned CPU and second, the median base/head: whole sample 0.68/0.67 by process tree, -/- by cgroup.'
+    head''s warm-up launch: whole sample 41.8/30.6, 31.0. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 11.3/11.2. The head''s warm-up launch in the clock over its measured median: whole sample 1.01. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.67/0.63 by process tree, -/- by cgroup.'
   points:
   - label: whole sample
-    baseline: 6061.3
-    value: 11450.8
+    baseline: 4120.7
+    value: 7720.2
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -126,7 +126,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Modal: every in-image test and kit measurement, in CPU containers and containers holding one idle H100, H200 or B200; $16.01 billed by 23:00 UTC on 4 Dec"
+  used: "Modal: every in-image test and kit measurement, in CPU containers and containers holding one idle H100, H200 or B200; $18.49 billed by 21:00 UTC on 7 Dec"
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -172,8 +172,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts:
-  - "competition/fused-bake/kit-results/2026-12-04-b200-final/results/result.json"   # the judged result
-  - "competition/fused-bake/kit-results/2026-12-04-b200-final/"
+  - "competition/fused-bake/kit-results/2026-12-07-b200-final/results/result.json"   # the judged result
+  - "competition/fused-bake/kit-results/2026-12-07-b200-final/"
   - "competition/fused-bake/kit-results/"
   - "competition/fused-bake/image-tests/"
   - "competition/fused-bake/evidence/stream-load-probe/"
@@ -183,7 +183,7 @@ agents:             # coding agents used
   - {name: "Claude Code", model: "claude-opus-5-5"}
   - {name: "Codex CLI", model: "gpt-6.2-astra"}
   - {name: "Claude Code", model: "claude-fable-5-2"}
-notes: "Launch from start to exit, medians base/head: 29.5/21.2 s on this B200 run; 49.5/36.5 s (13 s saved per launch) on an H100 kit run at 087f7290, the head before the review fixes. Every other run (H100 repeats, H200, CPU containers, ablation, other models' rows) is listed in competition/fused-bake/WRITEUP.md with its folder."           # free form: anything else the judges should know
+notes: "Launch from start to exit, medians base/head: 41.8/30.6 s on this B200 run at 8bd8d47e; on 4 Dec, at 504b643a on another B200 node, 6061.3 -> 11450.8 rows/s (1.88x) and 29.5/21.2 s; 49.5/36.5 s (13 s saved per launch) on an H100 kit run at 087f7290, the head before the first review fixes. Every other run (H100 repeats, H200, CPU containers, ablation, other models' rows) is listed in competition/fused-bake/WRITEUP.md with its folder."           # free form: anything else the judges should know
 limitations: "Raw-text packed bakes on one rank only; other paths keep the two passes, including a bake cut with --test_size (index-mapped splits). A worker that hangs while every other batch succeeds holds the bake until killed. Memory grows with the split: kept-row positions in the main process, up to 1,000 whole encodings per worker, packed batches waiting for the writer; nothing measured past 16 workers or the 100,000-row sample. The eligibility probe is a check, not a proof. The parity tests need cached Hub tokenizers. The source parquet is still loaded before the pass."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

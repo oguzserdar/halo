@@ -28,10 +28,10 @@ passes, and Halo logs why.
 ## Result
 
 Reference row `gpt-oss-20b-data-processing-cpu16`, CPU only, measured by the kit on a B200 node with the GPU idle,
-base `2e91de0e3aab`, head `504b643a`, 3 interleaved repeats per side: 6,061.3 rows/s without the change and 11,450.8
-rows/s with it, a gain of 1.88x. The four CPU checks (inputs, batch_digests, cold_launches, whole_launch) passed on
-every repeat. The full launch went from 29.5 s to 21.2 s (medians). On an H100 kit run at `087f7290`, the head before
-the review fixes, it went from 49.5 s to 36.5 s, 13 s saved per launch.
+base `2e91de0e3aab`, head `8bd8d47e`, 3 interleaved repeats per side: 4,120.7 rows/s without the change and 7,720.2
+rows/s with it, a gain of 1.87x. The four CPU checks (inputs, batch_digests, cold_launches, whole_launch) passed on
+every repeat. The full launch went from 41.8 s to 30.6 s (medians). On 4 Dec, at `504b643a` on another B200 node, the
+same comparison gave 6,061.3 and 11,450.8 rows/s, 1.88x; absolute rates differ between nodes, the gain held.
 
 Every other run (H100 repeats, H200, CPU containers, the ablation, two other models' rows) is in the writeup,
 `competition/fused-bake/WRITEUP.md`, with its output folder under `competition/fused-bake/kit-results/`.
@@ -42,9 +42,9 @@ Every other run (H100 repeats, H200, CPU containers, the ablation, two other mod
 python scripts/benchmarks/reference/compare.py measure gpt-oss-20b-data-processing-cpu16
 ```
 
-One GPU slot, left idle; 1.1 minutes from a cold cache on the B200 node in `halo:blackwell-1.3.0`. The comparison is
+One GPU slot, left idle; 1.1 minutes from a cold cache in a fresh B200 container in `halo:blackwell-1.3.0`. The comparison is
 the kit's own `compare.py run ... --base 2e91de0e3aab1387d608845ecc3ec119c7924775 --repeats 3`, output in
-`competition/fused-bake/kit-results/2026-12-04-b200-final/`. Parity with the two passes:
+`competition/fused-bake/kit-results/2026-12-07-b200-final/`. Parity with the two passes:
 `pytest tests/cpu/data/test_one_pass_text_pack.py`.
 
 ## What it builds on
@@ -62,7 +62,7 @@ The full list is in the manifest's `limitations`.
 ## Platforms used
 
 Modal: every in-image test and kit measurement, in CPU containers and in containers holding one idle H100, H200 or
-B200. $16.01 billed by 23:00 UTC on 4 Dec.
+B200. $18.49 billed by 21:00 UTC on 7 Dec.
 
 ## Acknowledgment
 

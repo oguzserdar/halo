@@ -2,7 +2,7 @@
 <modal app url>
 ✓ Created objects.
 ├── ✓ Uploaded <local>/stream_probe.py
-├── ✓ Uploaded /private/tmp/claude-501/s/529858673642/scratchpad/halo-frozen
+├── ✓ Uploaded <local path>
 └── ✓ Created Function probe.
 
 =============
