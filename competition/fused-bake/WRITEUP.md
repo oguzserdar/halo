@@ -1,5 +1,8 @@
 # One-pass tokenize and pack for raw-text bakes
 
+This entry makes Halo tokenize and pack a raw-text dataset in one pass instead of two. On the reference row, on a B200
+node, the base bakes 4,120.7 rows/s and the change bakes 7,720.2 rows/s, 1.87x.
+
 Team lead: @oguzserdar. Track opt-gpt-oss, reference row `gpt-oss-20b-data-processing-cpu16`, Halo base `2e91de0e3aab`,
 branch `opt-gpt-oss-fused-bake`.
 
@@ -11,9 +14,9 @@ the change and 7,720.2 rows/s with it, a gain of 1.87x (1.8735), all four CPU ch
 11.2 s saved per launch.
 
 The same comparison on 4 Dec, at `504b643a` on another B200 node, gave 6,061.3 and 11,450.8 rows/s, 1.88x (1.8892).
-That node ran both sides 1.47 to 1.48 times faster in absolute terms; the gain moved by 0.8%, well inside either run's
-noise margin (7.1% and 5.2%). The code between the two heads changed too (the final review's fixes), so the 0.8% is not split between node
-and code.
+That node ran both sides 1.47 to 1.48 times faster in absolute terms. The gain moved by 0.8%, well inside either run's
+noise margin (7.1% and 5.2%). The code also changed between the two heads (the final review's fixes), so the 0.8% is
+not split between node and code.
 
 Gains in this file are cut, never rounded up, to two decimals.
 
@@ -21,7 +24,7 @@ Gains in this file are cut, never rounded up, to two decimals.
 
 ## What changed and why
 
-Halo bakes a raw-text dataset in two passes: one map tokenizes every row into a new dataset, and a second map packs
+Halo bakes a raw-text dataset in two passes. One map tokenizes every row into a new dataset, and a second map packs
 those token rows into fixed-length rows. This change does both in one pass.
 `coordinated_tokenize_and_pack_texts` in `halo/data/pipeline/coordinated_map.py` hands forked workers one 1,000-row
 batch of text at a time. Each worker encodes the batch with the tokenizer's batched encoder, appends EOS and packs it
@@ -34,24 +37,24 @@ The one pass runs only where `resolve_one_pass_pack_refusal` in `halo/data/prepr
 that could make its rows differ from the two passes'. Truncation, a tokenizer that changes its encode path (on its
 class or on the instance, an input-mode hook included), a backend that is not the tokenizers library's own, a sampling
 tokenizer, more than one rank, a non-fork start method (the stdlib's or `datasets`'), an index-mapped split and a few
-more cases keep the two passes, and Halo logs why. Before trusting the batched encoder, the gate also encodes the
+more cases keep the two passes, and Halo logs why. Before it trusts the batched encoder, the gate also encodes the
 first 32 kept texts both ways and compares them. These are checks, not a proof: a tokenizer whose output depends on
 text the probe does not see could still differ.
 
 ## Method
 
-1. Batched encoding, rejecting empty rows on Arrow data before the map, and forked workers that inherit the tokenizer:
-   ideas published first by other entries (see "What it builds on").
-2. Added here: one pass per batch with no intermediate token dataset and no separate pack pool, dynamic batch tasks
+1. Batched encoding, rejecting empty rows on Arrow data before the map, and forked workers that inherit the tokenizer.
+   Other entries published these ideas first (see "What it builds on").
+2. What this entry adds: one pass per batch with no intermediate token dataset and no separate pack pool, dynamic batch tasks
    instead of contiguous shards, and the packed rows written in order by one writer. The output's fingerprint and Halo cache
    key are a digest of the packed rows, so an identical bake keeps the cache keys it feeds.
 3. Tried and dropped:
    - Streaming the source parquet into the pass. Only the load was measured: Halo's loader against an eager pyarrow
      read of the same sample, medians 1.283 s and 1.098 s (5 alternating repeats each), a 0.185 s difference. That
-     does not bound what a streaming bake would save, since none was built or measured; it was dropped on this
-     load-time evidence alone. Evidence: `evidence/stream-load-probe/`.
+     does not bound what a streaming bake would save, since no streaming bake was built or measured. The idea was
+     dropped on this load-time evidence alone. Evidence: `evidence/stream-load-probe/`.
    - Overlapping the tokenizer load with the dataset read: a full kit comparison on a 16-CPU container measured
-     8,076.2 -> 5,229.3 rows/s, 0.64x (base `087f7290`, head `38bda9a9`), so slower. Evidence:
+     8,076.2 -> 5,229.3 rows/s, 0.64x (base `087f7290`, head `38bda9a9`). The overlap made the bake slower. Evidence:
      `kit-results/2026-12-04-ab-overlap-slowdown/`.
 
 ## All measurements
@@ -80,11 +83,11 @@ rows. Tokenizers: `openai/gpt-oss-20b` at `6cee5e81ee83917806bbde320786a8fb61efe
 | 24-CPU container, checkout flagged modified by the upload | `41aaa829` | 2,875.4 | 5,179.5 | 1.80x | `2026-12-03-modal-24cpu` |
 | 24-CPU container, clean clone | `c486bc19` (same code as `41aaa829`) | 3,025.4 | 5,874.4 | 1.94x | `2026-12-03-modal-clean-clone` |
 
-Absolute rates differ between machines; each gain compares both sides on the same machine, interleaved. The cold
+Absolute rates differ between machines. Each gain compares both sides on the same machine, interleaved. The cold
 `run.command`, one launch with its downloads, took 1.14 minutes at `8bd8d47e` and 1.22 minutes at the base, each in
 its own fresh B200 container on 7 Dec (`2026-12-07-b200-final-cold-head`, `-cold-base`, identical batch digests).
 Earlier: 1.09 minutes on the B200 node at `504b643a`, 6.2 minutes at `087f7290` on another B200 container and 2.20
-minutes on the idle H100 machine at `4652f1d4`; those differences were not investigated.
+minutes on the idle H100 machine at `4652f1d4`. Those differences were not investigated.
 
 **Other models' rows** (H100, `087f7290`, the head before the first review fixes; the final code was measured on the
 gpt-oss row only):
@@ -107,13 +110,13 @@ dynamically and writes in order), so it measures the one-pass design as a whole,
 
 ## Tests
 
-In `halo:hopper-1.3.0` at `8bd8d47e` (`image-tests/2026-12-07-8bd8d47e-ruff-conventions-data-parity.txt`): ruff clean
-on the whole repository; the data-pipeline suites 162 passed, 7 skipped (tokenizers those suites do not need here);
-the one-pass file 49 passed, none skipped, with both tokenizers cached; `tests/cpu/conventions` fails the same 24 tests
-and errors the same 19 at the head as at the base commit in the same container (host port range and `/proc` files the
-container lacks). Modal preempted the container once and reran the job from the start; the log shows both starts.
-The run before it, at `a4372404`, failed one test on a test-only bug (filelock's acquire proxy has no `release()`),
-fixed in `8bd8d47e` (`image-tests/2026-12-07-a4372404-one-test-failed.txt`). The same suites at `504b643a` are in
+In `halo:hopper-1.3.0` at `8bd8d47e` (`image-tests/2026-12-07-8bd8d47e-ruff-conventions-data-parity.txt`), ruff is
+clean on the whole repository. The data-pipeline suites had 162 passed and 7 skipped (tokenizers those suites do not
+need here). The one-pass file had 49 passed and none skipped, with both tokenizers cached. `tests/cpu/conventions`
+fails the same 24 tests and errors the same 19 at the head as at the base commit in the same container (host port
+range and `/proc` files the container lacks). Modal preempted the container once and reran the job from the start,
+and the log shows both starts. The run before it, at `a4372404`, failed one test on a test-only bug (filelock's
+acquire proxy has no `release()`), fixed in `8bd8d47e` (`image-tests/2026-12-07-a4372404-one-test-failed.txt`). The same suites at `504b643a` are in
 `image-tests/` too.
 
 ## Commits, for matching against logs
@@ -146,20 +149,20 @@ Row-for-row parity with the two passes (Qwen3 and gpt-oss tokenizers, three pack
 
 ## Limits
 
-- Only an eligible raw-text packed bake on one rank takes the one pass; every other path is unchanged.
+- Only an eligible raw-text packed bake on one rank takes the one pass. Every other path is unchanged.
 - A bake cut with `--test_size` reads its splits through an index mapping, which the gate refuses, so it keeps the
   two passes.
-- A worker that hangs while every other batch succeeds holds the bake until it is killed; a failure anywhere ends all
+- A worker that hangs while every other batch succeeds holds the bake until it is killed. A failure anywhere ends all
   of the bake's workers.
 - Memory: the main process holds the positions of every kept row of the split (and, for a text column with nulls, a
   split-wide mask array), each worker holds up to 1,000 whole encodings before packing, and packed batches wait in
   memory between the workers and the writer. Nothing was measured past 16 workers or past the 100,000-row sample.
-- The eligibility probe compares 32 texts; it is a check, not a proof, and only the backend implementations the gate
+- The eligibility probe compares 32 texts. It is a check, not a proof, and only the backend implementations the gate
   names are admitted.
-- The parity tests need the Qwen3 and gpt-oss tokenizers in the local Hugging Face cache; there is no offline tokenizer
-  fixture.
+- The parity tests need the Qwen3 and gpt-oss tokenizers in the local Hugging Face cache. There is no offline
+  tokenizer fixture.
 - `coordinated_map.py` now holds the one pass's encoding, digest, pool and writer beside the existing coordinated
-  maps; the code was not split into its own module.
+  maps. The code was not split into its own module.
 - The source parquet is still loaded into a dataset before the pass.
 
 ## What it builds on
@@ -177,13 +180,14 @@ Row-for-row parity with the two passes (Qwen3 and gpt-oss tokenizers, three pack
 
 ## Platforms used
 
-- Modal: every in-image test and measurement ran on Modal: CPU-only containers for the test suites, two kit runs (24
-  CPUs), the overlap A/B (16), the load probe and the 4 Dec chart rendering (1 CPU), and containers holding one idle H100, H200 or
-  B200 for the other kit runs, the ablation and the cold `run.command` timings. Billed total: $18.49 by 21:00 UTC on
-  7 Dec, the failed, preempted and repeated runs included: $16.01 by 4 Dec (Modal's billing export: $16.00728874), then
-  on 7 Dec $0.98 for two in-image test runs (one at `a4372404` that failed one test on a test-only bug, filelock's
-  acquire proxy has no `release()`, fixed in `8bd8d47e`; and the green run at `8bd8d47e`, which Modal preempted once
-  and restarted) and $1.50 for the B200 kit and cold runs.
+- Modal: every in-image test and measurement ran on Modal. That covers CPU-only containers for the test suites, two
+  kit runs (24 CPUs), the overlap A/B (16), the load probe and the 4 Dec chart rendering (1 CPU), and containers
+  holding one idle H100, H200 or B200 for the other kit runs, the ablation and the cold `run.command` timings. Modal
+  billed $18.49 in total by 21:00 UTC on 7 Dec, the failed, preempted and repeated runs included. Of that, $16.01 was
+  billed by 4 Dec (Modal's billing export: $16.00728874). On 7 Dec, $0.98 went to two in-image test runs and $1.50 to
+  the B200 kit and cold runs. The first of those test runs, at `a4372404`, failed one test on a test-only bug
+  (filelock's acquire proxy has no `release()`), fixed in `8bd8d47e`. The second, the green run at `8bd8d47e`, was
+  preempted once by Modal and restarted.
 - A Mac laptop (not Modal): the early component timings of the prototype, under heavy host load (none of them is a
   result here), and the 7 Dec render of `charts/speedup-kit-runs.png`.
 
