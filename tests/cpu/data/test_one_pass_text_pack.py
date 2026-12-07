@@ -7,13 +7,17 @@ from __future__ import annotations
 
 import multiprocessing
 import os
+import time
 from pathlib import Path
 from typing import get_args
 
+import multiprocess
 import numpy as np
 import pyarrow as pa
 import pytest
+import tokenizers
 from datasets import Dataset, DatasetDict, Features, List, Value, concatenate_datasets, load_from_disk
+from filelock import FileLock
 
 from halo.data.pipeline import coordinated_map
 from halo.data.pipeline.coordinated_map import (
@@ -21,6 +25,7 @@ from halo.data.pipeline.coordinated_map import (
     coordinated_tokenize_and_pack_texts,
     scratch_dataset_maps,
 )
+from halo.data.pipeline.map_cache_key import rank_stable_dataset_id
 from halo.data.preprocessed import preparation, tokenization
 from halo.data.preprocessed.metadata import PreprocessingConfig, _PackingStrategy, load_preprocessed_metadata
 from halo.data.preprocessed.tokenization import (
@@ -75,6 +80,8 @@ def _two_pass(dataset: Dataset, tokenizer, config: PreprocessingConfig) -> Datas
 
 
 def _first_difference(actual: Dataset, expected: Dataset) -> str | None:
+    if actual.data.schema != expected.data.schema:  # physical field order and Arrow types, not only the features
+        return f"Arrow schema {actual.data.schema} vs {expected.data.schema}"
     if actual.features != expected.features:
         return f"features {actual.features} vs {expected.features}"
     if actual.format != expected.format:
@@ -91,10 +98,11 @@ def _first_difference(actual: Dataset, expected: Dataset) -> str | None:
 def _compare_bakes(dataset: Dataset, model: str, strategy: str, num_proc: int, scratch: Path) -> str | None:
     tokenizer = load_cached_tokenizer(model)
     config = _config(strategy, num_proc, model_name_or_path=model)
+    eos = tokenizer.eos_token_id
     with scratch_dataset_maps(str(scratch)):
-        assert resolve_one_pass_pack_refusal(dataset, tokenizer, config) is None
+        assert resolve_one_pass_pack_refusal(dataset, tokenizer, config, eos) is None
         return _first_difference(
-            tokenize_and_pack_text_dataset(dataset, tokenizer, config), _two_pass(dataset, tokenizer, config)
+            tokenize_and_pack_text_dataset(dataset, tokenizer, config, eos), _two_pass(dataset, tokenizer, config)
         )
 
 
@@ -115,6 +123,47 @@ def test_many_batches_over_many_chunks_keep_their_order(tmp_path: Path) -> None:
     dataset = concatenate_datasets(parts)
     assert dataset.data.column("text").num_chunks >= 4, "test setup: the text column should span several chunks"
     difference = _compare_bakes(dataset, QWEN3_0_6B, "bfd", 2, tmp_path / "maps")
+    assert difference is None, difference
+
+
+def test_identical_bakes_key_their_later_maps_alike(tmp_path: Path) -> None:
+    """The returned dataset is keyed by its content, not its UUID-named file: a direct caller's next coordinated map
+    keys two identical bakes alike and a changed one otherwise."""
+    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
+    texts = _texts(300)
+    changed = [*texts[:5], "omega " + str(texts[5]), *texts[6:]]
+
+    def bake(rows: list[str | None], name: str) -> str:
+        with scratch_dataset_maps(str(tmp_path / name)):
+            packed = tokenize_and_pack_text_dataset(
+                Dataset.from_dict({"text": rows}), tokenizer, _config(), tokenizer.eos_token_id
+            )
+        return rank_stable_dataset_id(packed)
+
+    one, again, other = bake(texts, "one"), bake(texts, "again"), bake(changed, "other")
+    assert one == again, f"{one} vs {again}"
+    assert one != other
+
+
+# Set by the second batch once it is packed; the first batch waits for it, so it finishes after a later one.
+_SECOND_BATCH_DONE = multiprocessing.get_context("fork").Event()
+
+
+def _first_batch_finishes_last(bounds: tuple[int, int], seq_length: int, strategy: str):
+    if bounds[0] == 0:
+        assert _SECOND_BATCH_DONE.wait(60), "the second batch never finished"
+    packed = coordinated_map._encode_and_pack_batch(coordinated_map._pack_worker_inputs, bounds, seq_length, strategy)
+    if bounds[0] == 1_000:
+        _SECOND_BATCH_DONE.set()
+    return packed
+
+
+@forks
+def test_batches_finishing_out_of_order_are_written_in_order(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The first batch finishes after every later one in flight: the rows still come out in batch order."""
+    _SECOND_BATCH_DONE.clear()
+    monkeypatch.setattr(coordinated_map, "_encode_and_pack_worker_batch", _first_batch_finishes_last)
+    difference = _compare_bakes(Dataset.from_dict({"text": _texts()}), QWEN3_0_6B, "bfd", 3, tmp_path / "maps")
     assert difference is None, difference
 
 
@@ -164,7 +213,8 @@ def test_every_row_rejected_takes_the_two_passes_and_their_error(tmp_path: Path)
 
 
 def _refusal(dataset: Dataset, tokenizer=None, **overrides) -> str | None:
-    return resolve_one_pass_pack_refusal(dataset, tokenizer or load_cached_tokenizer(QWEN3_0_6B), _config(**overrides))
+    tokenizer = tokenizer or load_cached_tokenizer(QWEN3_0_6B)
+    return resolve_one_pass_pack_refusal(dataset, tokenizer, _config(**overrides), tokenizer.eos_token_id)
 
 
 @pytest.mark.parametrize(
@@ -208,10 +258,11 @@ def test_a_transformed_split_takes_the_two_passes() -> None:
     assert refusal is not None and "format or transform" in refusal, refusal
 
 
-def test_a_tokenizer_splitting_special_tokens_takes_the_two_passes() -> None:
+def test_a_tokenizer_splitting_special_tokens_takes_the_two_passes(tmp_path: Path) -> None:
     tokenizer = load_cached_tokenizer(QWEN3_0_6B)
     tokenizer.split_special_tokens = True
-    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
+    with scratch_dataset_maps(str(tmp_path / "maps")):  # past the split checks, to the backend's
+        refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
     assert refusal is not None and "special tokens" in refusal, refusal
 
 
@@ -276,7 +327,9 @@ def test_one_worker_leaves_no_state_in_the_process(tmp_path: Path, monkeypatch: 
     monkeypatch.setenv("TOKENIZERS_PARALLELISM", "true")
     tokenizer = load_cached_tokenizer(QWEN3_0_6B)
     with scratch_dataset_maps(str(tmp_path / "maps")):
-        tokenize_and_pack_text_dataset(Dataset.from_dict({"text": _texts(50)}), tokenizer, _config(num_proc=1))
+        tokenize_and_pack_text_dataset(
+            Dataset.from_dict({"text": _texts(50)}), tokenizer, _config(num_proc=1), tokenizer.eos_token_id
+        )
     assert os.environ["TOKENIZERS_PARALLELISM"] == "true"
     assert not coordinated_map._pack_worker_inputs
 
@@ -290,8 +343,303 @@ def test_an_empty_split_or_unknown_strategy_raises_a_named_error(
     texts = pa.chunked_array([pa.array(["one"])])
     with scratch_dataset_maps(str(tmp_path / "maps")), pytest.raises(ValueError, match=message):
         coordinated_tokenize_and_pack_texts(
-            texts, np.array(kept, dtype=np.int64), load_cached_tokenizer(QWEN3_0_6B), 64, strategy, "train", 1
+            texts,
+            np.array(kept, dtype=np.int64),
+            load_cached_tokenizer(QWEN3_0_6B),
+            64,
+            strategy,
+            "train",
+            1,
+            eos_token_id=0,
         )
+
+
+def _subclass(tokenizer, name: str, members: dict):
+    tokenizer.__class__ = type(name, (type(tokenizer),), members)
+    return tokenizer
+
+
+def test_a_tokenizer_with_a_second_backend_takes_the_two_passes(tmp_path: Path) -> None:
+    """A subclass exposing another native tokenizer as ``backend_tokenizer`` would encode with it in the workers
+    while its own call encodes with the first: refused by name, so no probe row count can miss it."""
+    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
+    other = load_cached_tokenizer(GPT_OSS_20B_OPENAI).backend_tokenizer
+    _subclass(tokenizer, "TwoBackends", {"backend_tokenizer": property(lambda self: other)})
+    with scratch_dataset_maps(str(tmp_path / "maps")):
+        refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
+    assert refusal is not None and "backend_tokenizer" in refusal, refusal
+
+
+def test_an_input_mode_hook_is_refused_before_any_call(tmp_path: Path) -> None:
+    """The tokenizer's own call runs ``_switch_to_input_mode`` first; a class defining it is refused before the probe
+    calls the tokenizer, so the two passes get it untouched."""
+    calls = []
+    tokenizer = _subclass(
+        load_cached_tokenizer(QWEN3_0_6B), "InputModeHook", {"_switch_to_input_mode": lambda self: calls.append(1)}
+    )
+    with scratch_dataset_maps(str(tmp_path / "maps")):
+        refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
+    assert refusal is not None and "_switch_to_input_mode" in refusal, refusal
+    assert calls == [], "the gate called the tokenizer before refusing it"
+
+
+_MARKER = "zebra-marker"
+
+
+class _MarkerBackend:
+    """The real backend, except that its batch encode gives the marker text one other id: the tokenizer's own call
+    (which encodes through ``encode_batch``) is unchanged, and the first 32 rows hold no marker, so a probe passes."""
+
+    def __init__(self, backend):
+        self._backend = backend
+
+    def __getstate__(self):  # the two passes send the tokenizer to their map workers
+        return {"_backend": self._backend}
+
+    def __setstate__(self, state):
+        self._backend = state["_backend"]
+
+    def encode_batch_fast(self, texts, **kwargs):
+        encodings = self._backend.encode_batch_fast(texts, **kwargs)
+        return [_Shifted(e) if _MARKER in text else e for e, text in zip(encodings, texts, strict=True)]
+
+    def __getattr__(self, name):
+        if name.startswith("__") or name == "_backend":  # unpickling looks these up before __setstate__
+            raise AttributeError(name)
+        return getattr(self._backend, name)
+
+
+class _Shifted:
+    def __init__(self, encoding):
+        self.ids = [*encoding.ids, 0]
+
+    def __len__(self):
+        return len(self.ids)
+
+
+@forks
+def test_a_backend_adapter_takes_the_two_passes_through_the_dispatch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A Python object standing in for the native backend is refused before any probe, and the bake through
+    preprocess_dataset then writes what a fresh, unwrapped tokenizer's two passes write."""
+    texts = _texts(2_503)
+    texts[40] = f"{_MARKER} {texts[40]}"  # past the probe's 32 kept rows
+    config = _config("bfd", 2)
+    one_pass_calls = []
+    one_pass = preparation.tokenize_and_pack_text_dataset
+    monkeypatch.setattr(
+        preparation, "tokenize_and_pack_text_dataset", lambda *a, **k: one_pass_calls.append(1) or one_pass(*a, **k)
+    )
+
+    def bake(side: str, tokenizer) -> Dataset:
+        with scratch_dataset_maps(str(tmp_path / f"{side}-maps")):
+            dataset = DatasetDict({"train": Dataset.from_dict({"text": texts})})
+            preparation.preprocess_dataset(dataset, tokenizer, config, output_dir=str(tmp_path / side))
+        return load_from_disk(str(tmp_path / side))["train"]
+
+    wrapped = load_cached_tokenizer(QWEN3_0_6B)
+    wrapped._tokenizer = _MarkerBackend(wrapped._tokenizer)
+    with scratch_dataset_maps(str(tmp_path / "probe-maps")):
+        refusal = _refusal(Dataset.from_dict({"text": texts}), wrapped)
+    assert refusal is not None and "not the tokenizers library's own Tokenizer" in refusal, refusal
+    adapter = bake("adapter", wrapped)
+    assert one_pass_calls == [], "the dispatch took the one pass for an adapter backend"
+    monkeypatch.setattr(preparation, "resolve_one_pass_pack_refusal", lambda *_: "forced two passes")
+    fresh = bake("fresh", load_cached_tokenizer(QWEN3_0_6B))
+    assert (difference := _first_difference(adapter, fresh)) is None, difference
+
+
+def test_a_patched_or_custom_native_backend_takes_the_two_passes(tmp_path: Path) -> None:
+    """The native Tokenizer itself, with a method patched on the instance or a custom Python normalizer (which can keep
+    state across calls): refused before any probe."""
+    patched = load_cached_tokenizer(QWEN3_0_6B)
+    try:
+        patched.backend_tokenizer.encode_batch_fast = lambda texts, **kwargs: []
+    except AttributeError:
+        patched = None  # this tokenizers build gives the native object no instance dictionary
+    custom = load_cached_tokenizer(QWEN3_0_6B)
+
+    class Upper:
+        def normalize(self, normalized):
+            normalized.uppercase()
+
+    custom.backend_tokenizer.normalizer = tokenizers.normalizers.Normalizer.custom(Upper())
+    with scratch_dataset_maps(str(tmp_path / "maps")):
+        for tokenizer, fragment in ((patched, "instance attributes"), (custom, "custom Python component")):
+            if tokenizer is not None:
+                refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
+                assert refusal is not None and fragment in refusal, refusal
+
+
+def test_a_batch_past_int32_offsets_raises_before_allocating() -> None:
+    class Huge:
+        ids: list = []
+
+        def __len__(self):
+            return 2**30
+
+    tokenizer = type(
+        "T",
+        (),
+        {
+            "backend_tokenizer": type(
+                "B", (), {"encode_batch_fast": staticmethod(lambda texts, **kwargs: [Huge() for _ in texts])}
+            )()
+        },
+    )()
+    inputs = {
+        "tokenizer": tokenizer,
+        "texts": pa.chunked_array([pa.array(["a", "b", "c"])]),
+        "kept": np.arange(3),
+        "eos_token_id": 0,
+        "ends": np.array([3]),
+    }
+    with pytest.raises(OverflowError, match="past int32 list offsets"):
+        coordinated_map._encode_and_pack_batch(inputs, (0, 3), 64, "bfd")
+
+
+@pytest.mark.parametrize("module", [multiprocessing, multiprocess])
+def test_either_process_policy_starting_workers_otherwise_takes_the_two_passes(
+    module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The stdlib's policy (the one pass's pool) and ``multiprocess``'s (the ``datasets`` maps) must both fork."""
+    monkeypatch.setattr(module, "get_start_method", lambda allow_none=False: "spawn")
+    refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), num_proc=3)
+    assert refusal is not None and "another way" in refusal, refusal
+
+
+def test_a_tokenizer_with_its_own_eos_getter_takes_the_two_passes(tmp_path: Path) -> None:
+    """A class defining ``eos_token_id`` could return another id on a later read: refused before any read."""
+    reads = []
+    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
+    eos = tokenizer.eos_token_id
+    _subclass(tokenizer, "OwnEos", {"eos_token_id": property(lambda self: reads.append(1) or eos)})
+    with scratch_dataset_maps(str(tmp_path / "maps")):
+        refusal = _refusal(Dataset.from_dict({"text": ["one", "two"]}), tokenizer)
+    assert refusal is not None and "eos_token_id" in refusal, refusal
+    assert reads == [], "the gate read the EOS through a getter it then refused"
+
+
+@forks
+def test_workers_append_the_eos_the_parent_passed(tmp_path: Path) -> None:
+    """Below the gate: a worker's tokenizer reading another EOS in the child changes nothing, since the workers append
+    the id the parent passed, so two workers still write the two-pass rows."""
+    parent = os.getpid()
+    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
+    eos = tokenizer.eos_token_id
+    _subclass(tokenizer, "ChildEos", {"eos_token_id": property(lambda self: eos if os.getpid() == parent else 0)})
+    dataset = Dataset.from_dict({"text": _texts(2_503)})
+    config = _config("bfd", 2)
+    with scratch_dataset_maps(str(tmp_path / "maps")):
+        one = tokenize_and_pack_text_dataset(dataset, tokenizer, config, eos)
+        two = _two_pass(dataset, load_cached_tokenizer(QWEN3_0_6B), config)
+    assert (difference := _first_difference(one, two)) is None, difference
+
+
+# A stalled batch sleeps this long: a regression that waits for it fails the test in minutes, not an hour.
+_STALL_S = 120
+
+
+def _stalling_then_failing(bounds: tuple[int, int], seq_length: int, strategy: str):
+    """The batch at row 0 never finishes; every other one raises."""
+    if bounds[0] == 0:
+        time.sleep(_STALL_S)
+    raise ValueError("the second batch failed")
+
+
+def _stalling_then_quick(bounds: tuple[int, int], seq_length: int, strategy: str):
+    """The batch at row 0 never finishes; every other one finishes at once."""
+    if bounds[0] == 0:
+        time.sleep(_STALL_S)
+    return pa.table({"input_ids": [[1]]}), b""
+
+
+@forks
+def test_a_failed_batch_behind_a_blocked_one_stops_the_pool_and_reaps_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A later batch's failure surfaces while the first still runs, every worker is ended, and the bake can be run
+    again: no worker is left holding the run's lock."""
+    monkeypatch.setattr(coordinated_map, "_encode_and_pack_worker_batch", _stalling_then_failing)
+    before = set(multiprocessing.active_children())
+    texts = pa.chunked_array([pa.array([f"text {i}" for i in range(3_000)])])
+    kept = np.arange(3_000)
+    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
+    started = time.monotonic()
+    lock = FileLock(str(tmp_path / "output.lock"))  # held as prepare_dataset holds its output's; forks inherit it
+    with lock, scratch_dataset_maps(str(tmp_path / "maps")), pytest.raises(ValueError, match="second batch failed"):
+        coordinated_tokenize_and_pack_texts(texts, kept, tokenizer, 64, "bfd", "train", 2, eos_token_id=0)
+    FileLock(str(tmp_path / "output.lock")).acquire(timeout=0).release()  # no surviving worker holds it
+    assert time.monotonic() - started < _STALL_S / 2, "the failure waited behind the blocked first batch"
+    assert set(multiprocessing.active_children()) <= before, "a pack worker outlived the failed bake"
+    monkeypatch.undo()
+    with scratch_dataset_maps(str(tmp_path / "maps")):  # the same scratch and lock the failed bake held
+        again = coordinated_tokenize_and_pack_texts(
+            texts, kept, tokenizer, 64, "bfd", "train", 2, eos_token_id=tokenizer.eos_token_id
+        )
+    assert len(again) > 0
+
+
+@forks
+def test_a_failed_write_ends_the_blocked_workers(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The consumer fails after the first batch (a full disk, an interrupt): closing the stream ends the workers
+    still running instead of waiting for them."""
+    monkeypatch.setattr(coordinated_map, "_encode_and_pack_worker_batch", _stalling_then_quick)
+    before = set(multiprocessing.active_children())
+    inputs = {"texts": None, "kept": None, "tokenizer": None, "eos_token_id": 0, "ends": None}
+    # In flight at once: a quick batch, the blocked one, another quick one; the stream yields the first, then closes.
+    bounds = [(1_000, 2_000), (0, 1_000), (2_000, 3_000)]
+    stream = coordinated_map._packed_batches(inputs, bounds, 64, "bfd", 2)
+    next(stream)
+    time.sleep(1)  # the blocked batch has started in its worker
+    started = time.monotonic()
+    stream.close()
+    assert time.monotonic() - started < _STALL_S / 2, "closing the stream waited for a blocked worker"
+    assert set(multiprocessing.active_children()) <= before, "a pack worker outlived the closed stream"
+
+
+@forks
+def test_a_pool_that_fails_to_start_its_second_worker_ends_the_first(monkeypatch: pytest.MonkeyPatch) -> None:
+    owned_context = coordinated_map._owned_fork_context
+
+    def second_fork_fails(owned: list):
+        context = owned_context(owned)
+        started = []
+
+        class SecondFails(context.Process):
+            def start(self):
+                started.append(self)
+                if len(started) == 2:
+                    raise OSError("fork failed")
+                super().start()
+
+        return type("SecondFailsContext", (type(context),), {"Process": SecondFails})()
+
+    monkeypatch.setattr(coordinated_map, "_owned_fork_context", second_fork_fails)
+    monkeypatch.setattr(coordinated_map, "_encode_and_pack_worker_batch", _stalling_then_quick)
+    before = set(multiprocessing.active_children())
+    inputs = {"texts": None, "kept": None, "tokenizer": None, "eos_token_id": 0, "ends": None}
+    with pytest.raises(OSError, match="fork failed"):
+        list(coordinated_map._packed_batches(inputs, [(1_000, 2_000), (2_000, 3_000)], 64, "bfd", 2))
+    assert set(multiprocessing.active_children()) <= before, "the worker started before the failure outlived it"
+
+
+@forks
+def test_an_unrelated_child_survives_a_failed_bake(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An abort ends the pool's own workers only, not another child of the process started meanwhile."""
+    monkeypatch.setattr(coordinated_map, "_encode_and_pack_worker_batch", _stalling_then_quick)
+    inputs = {"texts": None, "kept": None, "tokenizer": None, "eos_token_id": 0, "ends": None}
+    stream = coordinated_map._packed_batches(inputs, [(1_000, 2_000), (0, 1_000), (2_000, 3_000)], 64, "bfd", 2)
+    next(stream)
+    other = multiprocessing.get_context("fork").Process(target=time.sleep, args=(60,))
+    other.start()
+    try:
+        stream.close()
+        assert other.is_alive(), "the abort ended a child the pool did not start"
+    finally:
+        other.kill()
+        other.join()
 
 
 if __name__ == "__main__":

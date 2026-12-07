@@ -11,10 +11,11 @@ import logging
 import multiprocessing
 import os
 import shutil
+import time
 import types
 import uuid
 from collections.abc import Callable, Iterator
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, wait
 from typing import Any
 
 import datasets
@@ -43,6 +44,9 @@ from halo.runtime.filesystem import fs_aware_makedirs, is_fs_load_rank
 from halo.runtime.ranks import get_global_rank, get_local_world_size, is_local_main_process
 
 logger = logging.getLogger(__name__)
+
+# Seconds the one pass gives its terminated workers to exit after a failure before it kills the rest.
+_POOL_ABORT_JOIN_S = 10.0
 
 # Where :func:`scratch_dataset_maps` redirects coordinated operations, for its block.
 _scratch_cache_dir: str | None = None
@@ -519,7 +523,7 @@ def _encode_and_pack_batch(
 ) -> tuple[pa.Table, bytes]:
     """One batch of kept texts, each encoded and closed with EOS, packed alone as :func:`coordinated_pack` packs a
     ``_PACK_BATCH_ROWS`` batch, with its digest. Ids are ``int32``, the width ``datasets`` stores mapped ids at."""
-    tokenizer, kept = inputs["tokenizer"], inputs["kept"]
+    tokenizer, kept, eos_token_id = inputs["tokenizer"], inputs["kept"], inputs["eos_token_id"]
     texts = _texts_at(inputs["texts"], inputs["ends"], kept[bounds[0] : bounds[1]])
     encodings = tokenizer.backend_tokenizer.encode_batch_fast(texts, add_special_tokens=False)
     offsets = np.zeros(len(encodings) + 1, dtype=np.int64)
@@ -527,7 +531,7 @@ def _encode_and_pack_batch(
     if offsets[-1] > np.iinfo(np.int32).max:
         raise OverflowError(f"A batch of {len(encodings)} texts holds {offsets[-1]} ids, past int32 list offsets.")
     offsets = offsets.astype(np.int32)
-    ids = np.full(offsets[-1], tokenizer.eos_token_id, dtype=np.int32)
+    ids = np.full(offsets[-1], eos_token_id, dtype=np.int32)
     for index, encoding in enumerate(encodings):
         ids[offsets[index] : offsets[index + 1] - 1] = encoding.ids
     documents = pa.table({"input_ids": pa.ListArray.from_arrays(pa.array(offsets), pa.array(ids))})
@@ -546,30 +550,71 @@ def _encode_and_pack_worker_batch(bounds: tuple[int, int], seq_length: int, stra
     return _encode_and_pack_batch(_pack_worker_inputs, bounds, seq_length, strategy)
 
 
+def _owned_fork_context(owned: list) -> multiprocessing.context.BaseContext:
+    """The stdlib fork context, its processes recorded in ``owned`` as they are created: a pool's own workers, which an
+    abort ends, and no other child of this process."""
+    fork = multiprocessing.get_context("fork")
+
+    class OwnedProcess(fork.Process):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            super().__init__(*args, **kwargs)
+            owned.append(self)
+
+    return type("OwnedForkContext", (type(fork),), {"Process": OwnedProcess})()
+
+
+def _end_workers(owned: list) -> None:
+    """Terminate the started ``owned`` workers, give them one shared deadline to exit, then kill and reap any still
+    running. One whose start failed has no process to end."""
+    workers = [worker for worker in owned if worker.pid is not None]
+    for worker in workers:
+        if worker.is_alive():
+            worker.terminate()
+    deadline = time.monotonic() + _POOL_ABORT_JOIN_S
+    for worker in workers:
+        worker.join(max(0.0, deadline - time.monotonic()))
+    for worker in workers:
+        if worker.is_alive():
+            worker.kill()
+            worker.join()
+
+
 def _packed_batches(
     inputs: dict[str, Any], bounds: list[tuple[int, int]], seq_length: int, strategy: str, workers: int
 ) -> Iterator[tuple[pa.Table, bytes]]:
     """Each batch's packed rows and digest, in batch order, with at most two batches per worker in flight. A worker
-    that dies raises ``BrokenProcessPool``."""
+    that dies raises ``BrokenProcessPool``. On any failure or interrupt, here or in the consumer (a failed write), the
+    workers this pool started (a partial startup's included, no other child) are terminated, killed if still running
+    after a shared deadline, and reaped, so none outlives the bake or holds its lock; the original error is raised."""
     if workers == 1:  # num_proc 1 means no worker process, as in every other coordinated map
         yield from (_encode_and_pack_batch(inputs, batch, seq_length, strategy) for batch in bounds)
         return
     task = functools.partial(_encode_and_pack_worker_batch, seq_length=seq_length, strategy=strategy)
+    owned: list = []
     executor = ProcessPoolExecutor(
         max_workers=workers,
-        mp_context=multiprocessing.get_context("fork"),
+        mp_context=_owned_fork_context(owned),
         initializer=functools.partial(_install_pack_worker_inputs, **inputs),
     )
     try:
         waiting = iter(bounds)
         in_flight = collections.deque(executor.submit(task, batch) for batch in itertools.islice(waiting, 2 * workers))
         while in_flight:
+            while not in_flight[0].done():  # a later batch's failure surfaces while an earlier one still runs
+                wait([in_flight[0]], timeout=1.0)
+                if failed := next((f for f in in_flight if f.done() and f.exception() is not None), None):
+                    failed.result()
             result = in_flight.popleft().result()
             if (batch := next(waiting, None)) is not None:
                 in_flight.append(executor.submit(task, batch))
             yield result
-    finally:
-        executor.shutdown(wait=True, cancel_futures=True)
+    except BaseException:
+        # The workers first: a broken pool's manager can hold the executor's lock while it joins a worker that
+        # ignores SIGTERM, which would hold a shutdown called before the kill.
+        _end_workers(owned)
+        executor.shutdown(wait=False, cancel_futures=True)
+        raise
+    executor.shutdown(wait=True)
 
 
 def is_scratch_dataset_maps_active() -> bool:
@@ -584,9 +629,11 @@ def coordinated_tokenize_and_pack_texts(
     strategy: str,
     split: str,
     num_proc: int,
+    eos_token_id: int,
 ) -> Dataset:
     """COLLECTIVE, for a single-process bake inside :func:`scratch_dataset_maps`: the rows :func:`coordinated_pack`
-    writes for the ``kept`` rows of ``texts`` once encoded with EOS, in one pass. Forked workers encode and pack whole
+    writes for the ``kept`` rows of ``texts`` once encoded and closed with ``eos_token_id`` (read once by the caller,
+    never again in a worker), in one pass. Forked workers encode and pack whole
     batches, which stream in order into one Arrow file in the scratch directory. The fingerprint is the packed rows'
     digest, so an identical bake keeps the cache keys it feeds."""
     if strategy not in _TRL_PACKERS:
@@ -606,6 +653,7 @@ def coordinated_tokenize_and_pack_texts(
             "tokenizer": tokenizer,
             "texts": texts,
             "kept": kept,
+            "eos_token_id": eos_token_id,
             "ends": np.cumsum([len(chunk) for chunk in texts.chunks]),
         }
         digest = hashlib.md5(f"{strategy}-{seq_length}".encode())
@@ -619,9 +667,12 @@ def coordinated_tokenize_and_pack_texts(
             writer.close()  # writes the stream's end marker, so a full disk raises here
             dataset = Dataset(MemoryMappedTable.from_file(cache_file), fingerprint=digest.hexdigest())
             # The format coordinated_pack restores over its documents' input_ids, so the saved state matches too.
-            return dataset.with_format(
+            formatted = dataset.with_format(
                 None, columns=["input_ids", *(c for c in dataset.column_names if c != "input_ids")]
             )
+            # Keyed by content, not by the UUID-named file, so a caller's later maps key identical bakes alike.
+            stamp_cache_key(formatted, f"one-pass-pack:{digest.hexdigest()}")
+            return formatted
         except BaseException:
             # The first error stands: a close or removal that fails again must not mask it.
             if writer is not None:

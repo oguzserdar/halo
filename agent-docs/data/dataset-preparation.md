@@ -271,7 +271,9 @@ copies, plus the baked dataset for an S3 or Hub output.
 
 A packed raw-text bake (`--mode text --pack_sequences`, `append_eos`, `tokenizer_backend: hf`) runs those steps
 as one pass: the main process hands 1000-row batches of kept texts to up to `--num_proc` forked workers (none at
-`--num_proc 1`), and each worker encodes its texts, closes each with EOS and packs the batch. The packed rows stream in
+`--num_proc 1`), and each worker encodes its texts, closes each with the EOS id the main process read once and packs
+the batch. A failed batch or write, or an interrupt, terminates the workers the bake started, kills any still running
+after a shared 10-second deadline, and reaps them before the error is raised. The packed rows stream in
 order into one file in the scratch directory, so scratch holds the packed rows alone. The artifact holds the rows,
 features and format the separate passes write. Its fingerprint is a digest of the packed rows, so an identical bake
 keeps the cache keys training derives from it; it is not the separate passes' fingerprint, which differs run to run.
@@ -279,10 +281,15 @@ keeps the cache keys training derives from it; it is not the separate passes' fi
 `resolve_one_pass_pack_refusal` (`halo/data/preprocessed/tokenization.py`) keeps every other bake on the separate
 passes:
 
-- a tokenizer class that replaces part of its call into the backend, such as Code Llama's infilling split;
+- a tokenizer class that replaces part of its call into the backend (such as Code Llama's infilling split), an
+  input-mode hook that call runs first, or `backend_tokenizer` itself; these are refused before the tokenizer is
+  called;
 - a backend that truncates, pads, splits special tokens or samples its segmentation, or token ids past int32;
-- a batch encode that gives other ids than the tokenizer's call on a probe of the split's first texts;
-- a multi-rank run, or workers that would not start by fork;
+- a batch encode that gives other ids than the tokenizer's call on a probe of the split's first texts, or a probe that
+  raises;
+- a multi-rank run (a launched world of more than one process, counted before its process group starts), or
+  workers that would not start by fork under either the stdlib's start method or `multiprocess`'s, which `datasets`
+  maps use (the `prepare_dataset` CLI refuses a multi-process launch itself, before any of this);
 - a split that is an index-mapped view (`--test_size`), carries a search index, format, transform or decoded text
   feature, has no kept text, or has a source column named like an output column.
 

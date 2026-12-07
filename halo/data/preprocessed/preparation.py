@@ -136,8 +136,10 @@ def _tokenize_splits(
         if split_data is None:
             continue
         refusal = resolve_one_pass_pack_refusal(split_data, tokenizer_or_processor, config)
-        if refusal is None:
-            tokenized[split] = tokenize_and_pack_text_dataset(split_data, tokenizer_or_processor, config, split)
+        if refusal is None:  # the gate admits only transformers' own eos_token_id getter: this read is its read
+            tokenized[split] = tokenize_and_pack_text_dataset(
+                split_data, tokenizer_or_processor, config, tokenizer_or_processor.eos_token_id, split
+            )
             continue
         if config.pack_sequences:
             logger.info(f"Baking the {split} split in separate passes: {refusal}")

@@ -1,8 +1,8 @@
 # Fused raw-text bake: design note
 
 Row `gpt-oss-20b-data-processing-cpu16`, category data-processing, track opt-gpt-oss. Halo base `2e91de0e3aab`.
-Written on 3 Dec before any code, kept as the plan it was. Steps 0a-1 are implemented and measured; step 2 was tried
-and dropped (see the writeup). The estimates below are the pre-code ones, not results.
+Written on 3 Dec before any code, kept as the plan it was. Steps 0a-1 are implemented and measured; step 2 (a streamed
+source) was never built: only the load it would replace was timed, and it was dropped (see the writeup). The estimates below are the pre-code ones, not results.
 
 ## The idea in one line
 
@@ -55,7 +55,9 @@ Step 2 sits earlier: `load_input_dataset` runs in `run_dataset_preparation` befo
 single local `.parquet` file, no `test_size` (the split cut needs a loaded dataset), the step-1 conditions above.
 Everything else loads as today.
 
-Works for more models: nothing is gpt-oss specific. All eight `*-data-processing-cpu16` rows run this path.
+Works for more models: nothing is gpt-oss specific. (Historical prediction, not verified: the eight
+`*-data-processing-cpu16` rows were expected to run this path; the gpt-oss, Qwen3 and Gemma 4 rows were measured at
+`087f7290`, and the final code on the gpt-oss row only.)
 
 ## Kit constraints the design must keep (from `scripts/benchmarks/reference/preparation.py` and `reference-benchmarks.md`)
 

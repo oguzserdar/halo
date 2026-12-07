@@ -1,0 +1,77 @@
+✓ Initialized. View run at 
+<modal app url>
+✓ Created objects.
+├── ✓ Uploaded <local>/stream_probe.py
+├── ✓ Uploaded /private/tmp/claude-501/s/529858673642/scratchpad/halo-frozen
+└── ✓ Created Function probe.
+
+=============
+== PyTorch ==
+=============
+
+NVIDIA Release 26.03 (build 286725635)
+PyTorch Version 2.11.0a0+a6c236b
+Container image Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Copyright (c) 2014-2024 Facebook Inc.
+Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+Copyright (c) 2015      Google Inc.
+Copyright (c) 2015      Yangqing Jia
+Copyright (c) 2013-2016 The Caffe contributors
+All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+WARNING: The NVIDIA Driver was not detected.  GPU functionality will not be available.
+   Use the NVIDIA Container Toolkit to start this container with GPU support; see
+   https://docs.nvidia.com/datacenter/cloud-native/ .
+
+69918a4c builds_on: credit Arrow-side rejection, rejection inside the map and fork-inherited tokenizers
+halo/data/sources/loading.py:61:def load_dataset_from_source(path: str) -> Dataset | DatasetDict:
+ "text_sha256": "387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5"
+}
+/usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+  _cpu_device_warning()
+12/04/2026 09:40:21 - INFO - halo.data.sources.loading - Loading dataset from local file: /tmp/sample.parquet
+12/04/2026 09:40:25 - INFO - halo.data.sources.loading - Loading dataset from local file: /tmp/sample.parquet
+12/04/2026 09:40:26 - INFO - halo.data.sources.loading - Loading dataset from local file: /tmp/sample.parquet
+12/04/2026 09:40:30 - INFO - halo.data.sources.loading - Loading dataset from local file: /tmp/sample.parquet
+12/04/2026 09:40:31 - INFO - halo.data.sources.loading - Loading dataset from local file: /tmp/sample.parquet
+{"times": {"halo_load": [2.006, 1.283, 1.276, 1.317, 1.256], "pyarrow_in_memory": [1.076, 1.141, 1.098, 1.083, 1.101]}, "median": {"halo_load": 1.283, "pyarrow_in_memory": 1.098}, "digests": {"halo_load": [100000, "string", -2862366596070760939, 482795719], "pyarrow_in_memory": [100000, "string", -2862366596070760939, 482795719]}}
+/usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+  _cpu_device_warning()
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 100000 examples [00:01, 88017.89 examples/s]
+Generating train split: 100000 examples [00:01, 87969.11 examples/s]
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 100000 examples [00:01, 91377.04 examples/s]
+Generating train split: 100000 examples [00:01, 91323.22 examples/s]
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 100000 examples [00:01, 91834.02 examples/s]
+Generating train split: 100000 examples [00:01, 91781.73 examples/s]
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 100000 examples [00:01, 88564.87 examples/s]
+Generating train split: 100000 examples [00:01, 88518.80 examples/s]
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 100000 examples [00:01, 93626.41 examples/s]
+Generating train split: 100000 examples [00:01, 93572.29 examples/s]
+
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+<modal app url>
+exit 0

@@ -1,0 +1,9 @@
+All checks passed!
+50 files already formatted
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [7] tests/common/tokenizers.py:47: tokenizer Qwen/Qwen3-0.6B is not in the local HF cache
+SKIPPED [3] tests/common/tokenizers.py:47: tokenizer zai-org/GLM-4.7-Flash is not in the local HF cache
+47 passed, 10 skipped, 18 warnings in 311.45s (0:05:11)
+
+exit 0

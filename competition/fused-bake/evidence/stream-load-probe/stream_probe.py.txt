@@ -1,0 +1,62 @@
+"""Short parquet-streaming try, step 1 (CPU, cents): how much of the load does reading parquet straight into memory save?
+
+`HALO_REPO=<frozen clone> ~/.modal-venv/bin/modal run stream_probe.py`
+In a clean clone at 69918a4c: fetch the kit's pinned sample, then 5 interleaved cold repeats of (a) Halo's
+load_dataset_from_source + the text column, (b) pyarrow.parquet.read_table into an in-memory Dataset + the text column.
+"""
+
+import os
+import subprocess
+from pathlib import Path
+
+import modal
+
+REPO = Path(os.environ.get("HALO_REPO", "/halo"))  # read locally; the container imports this file too
+image = modal.Image.from_registry("public.ecr.aws/whitecircle/halo:hopper-1.3.0").add_local_dir(REPO, "/halo")
+app = modal.App("halo-stream-probe", image=image)
+
+PROBE = r'''
+import json, os, shutil, statistics, sys, time, tempfile
+import pyarrow.parquet as pq
+from datasets import Dataset
+from halo.data.sources.loading import load_dataset_from_source
+from halo.data.preprocessed.tokenization import _text_column
+path = sys.argv[1]
+times = {"halo_load": [], "pyarrow_in_memory": []}
+digests = {}
+for rep in range(5):
+    for arm in (("halo_load", "pyarrow_in_memory") if rep % 2 == 0 else ("pyarrow_in_memory", "halo_load")):
+        cache = tempfile.mkdtemp(dir="/tmp")
+        os.environ["HF_DATASETS_CACHE"] = cache
+        import datasets.config as dc; dc.HF_DATASETS_CACHE = cache
+        t0 = time.perf_counter()
+        ds = load_dataset_from_source(path) if arm == "halo_load" else Dataset(pq.read_table(path))
+        if hasattr(ds, "keys"):
+            ds = ds["train"]
+        texts = _text_column(ds, "text")
+        times[arm].append(round(time.perf_counter() - t0, 3))
+        digests[arm] = (len(texts), texts.type.__str__(), hash(tuple(texts.slice(0, 2000).to_pylist())), texts.nbytes)
+        del ds, texts
+        shutil.rmtree(cache, ignore_errors=True)
+print(json.dumps({"times": times, "median": {k: statistics.median(v) for k, v in times.items()}, "digests": digests}))
+'''
+
+
+@app.function(cpu=8.0, memory=32768, timeout=20 * 60)
+def probe() -> str:
+    def sh(cmd, cwd="/tmp/clean"):
+        r = subprocess.run(cmd, cwd=cwd, shell=True, capture_output=True, text=True)
+        return r.stdout[-4000:] + r.stderr[-3000:]
+
+    log = sh("git clone -q --no-local /halo /tmp/clean && git -C /tmp/clean checkout -q --detach 69918a4c && "
+             "git -C /tmp/clean log --oneline -1", cwd="/tmp")
+    log += sh("grep -rn 'def load_dataset_from_source' halo/ | head -2")
+    log += sh("HF_HOME=/tmp/hf python scripts/benchmarks/reference/preparation.py fetch /tmp/sample.parquet | tail -2")
+    Path("/tmp/probe.py").write_text(PROBE)
+    log += sh("PYTHONPATH=/tmp/clean HF_HOME=/tmp/hf python /tmp/probe.py /tmp/sample.parquet")
+    return log
+
+
+@app.local_entrypoint()
+def main() -> None:
+    print(probe.remote())

@@ -1,14 +1,18 @@
 """Offline tokenization of a corpus: text and VLM rows to input_ids, attention_mask and baked labels."""
 
+import contextlib
 import functools
 import logging
 import multiprocessing
+import os
 from collections.abc import Callable
 from typing import Any
 
+import multiprocess
 import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
+import tokenizers
 import torch
 from datasets import Dataset, Features, Value
 from jinja2 import TemplateError
@@ -53,7 +57,7 @@ from halo.model_loading.tokenizer_setup import (
     reject_unrendered_reasoning_effort,
     resolve_tokenizer,
 )
-from halo.runtime.ranks import is_multi_rank_run
+from halo.runtime.ranks import launcher_global_world_size
 
 logger = logging.getLogger(__name__)
 
@@ -71,11 +75,26 @@ _VLM_ROW_DATA_ERRORS = (
 
 # Kept texts the one-pass bake encodes both ways before it trusts the batch encode to give the row map's ids.
 _ONE_PASS_PROBE_ROWS = 32
-# A tokenizer's own call on its way to the backend's batch encode; a class replacing one, such as Code Llama's
-# infilling split, encodes otherwise.
-_BACKEND_ENCODE_PATH = ("__call__", "_encode_plus", "set_truncation_and_padding", "_convert_encoding")
-# Columns a packed raw-text bake writes: a source column of one of these names sets the width the row map writes.
-_PACKED_TEXT_COLUMNS = frozenset({"input_ids", "attention_mask", "seq_lengths", "position_ids"})
+# A tokenizer's own call on its way to the backend's batch encode, the backend the workers encode with, and the EOS
+# lookup; a class replacing one (Code Llama's infilling split, an input-mode hook the call runs first, a second
+# backend, its own EOS getter) encodes otherwise, so it is refused before its backend or EOS is read or its call made.
+_BACKEND_ENCODE_PATH = (
+    "__call__",
+    "_encode_plus",
+    "set_truncation_and_padding",
+    "_convert_encoding",
+    "_switch_to_input_mode",
+    "_eventual_warn_about_too_long_sequence",
+    "backend_tokenizer",
+    # The EOS id: transformers' __getattr__ resolves it through convert_tokens_to_ids; a class defining any of these
+    # could return another id on a later read.
+    "eos_token_id",
+    "__getattr__",
+    "convert_tokens_to_ids",
+)
+# Source columns the row map's output takes over (it writes input_ids and attention_mask over a source column of the
+# name): their source type could set the width it writes. Other source columns are dropped by tokenization.
+_PACKED_TEXT_COLUMNS = frozenset({"input_ids", "attention_mask"})
 
 # Rows the fully-masked-labels refusal probes at each end of a baked split.
 _LABEL_PROBE_ROWS = 64
@@ -306,39 +325,52 @@ def _is_default_format(dataset: Dataset) -> bool:
     )
 
 
+def _forks_by_default() -> bool:
+    """Both process policies a bake can follow start workers by fork: the stdlib's, which the one pass's pool uses, and
+    ``multiprocess``'s, which ``datasets`` maps use. An unset start method means the platform default, the first one
+    listed."""
+    return all(
+        (module.get_start_method(allow_none=True) or module.get_all_start_methods()[0]) == "fork"
+        for module in (multiprocessing, multiprocess)
+    )
+
+
+@contextlib.contextmanager
+def _tokenizers_parallelism_off():
+    """``TOKENIZERS_PARALLELISM=false`` for the block, the caller's value restored after."""
+    before = os.environ.get("TOKENIZERS_PARALLELISM")
+    os.environ["TOKENIZERS_PARALLELISM"] = "false"
+    try:
+        yield
+    finally:
+        if before is None:
+            os.environ.pop("TOKENIZERS_PARALLELISM", None)
+        else:
+            os.environ["TOKENIZERS_PARALLELISM"] = before
+
+
 def resolve_one_pass_pack_refusal(
     dataset: Dataset, tokenizer: PreTrainedTokenizer, config: PreprocessingConfig
 ) -> str | None:
     """Why :func:`tokenize_and_pack_text_dataset` could write other rows than :func:`tokenize_dataset` then
-    ``coordinated_pack`` for this split, or None when it writes the same ones."""
+    ``coordinated_pack`` for this split, or None when it writes the same ones. The tokenizer's ``eos_token_id`` is read
+    only once its getter is known to be transformers' own, so every read agrees."""
     if config.mode != "text" or config.is_vlm or not config.pack_sequences or config.train_on_completions_only:
         return "only a packed raw-text bake without completion labels runs in one pass"
-    if not config.append_eos or tokenizer.eos_token_id is None:
-        return "with no EOS closing each document, a kept text can encode to no ids, which the rejection filter drops"
     if config.tokenizer_backend != "hf" or not isinstance(tokenizer, TokenizersBackend):
         return f"tokenizer_backend={config.tokenizer_backend!r} with {type(tokenizer).__name__}: the one pass needs hf's fast backend"
     if replaced := [
         n
         for n in _BACKEND_ENCODE_PATH
-        if n in vars(tokenizer) or getattr(type(tokenizer), n, None) is not getattr(TokenizersBackend, n)
+        if n in vars(tokenizer) or getattr(type(tokenizer), n, None) is not getattr(TokenizersBackend, n, None)
     ]:
         return f"{type(tokenizer).__name__} replaces {replaced} on its way to the backend's batch encode"
-    backend = tokenizer.backend_tokenizer
-    if backend.truncation is not None or backend.padding is not None:
-        return "the tokenizer's backend truncates or pads"
-    if tokenizer.split_special_tokens or backend.encode_special_tokens:
-        return "the tokenizer splits special tokens, a mode its own call sets on the backend"
-    model = backend.model
-    if getattr(model, "dropout", None) or (getattr(model, "alpha", None) and getattr(model, "nbest_size", 1) != 1):
-        return "the tokenizer's model samples its segmentation, so no two encodes need agree"
-    largest_id = max(backend.get_vocab(with_added_tokens=True).values(), default=0)
-    if max(largest_id, tokenizer.eos_token_id) > np.iinfo(np.int32).max or tokenizer.eos_token_id < 0:
-        return "a token id past int32 would make the row map write int64 ids"
-    if is_multi_rank_run():
+    eos_token_id = tokenizer.eos_token_id
+    if not config.append_eos or not isinstance(eos_token_id, int):
+        return "with no EOS closing each document, a kept text can encode to no ids, which the rejection filter drops"
+    if launcher_global_world_size() > 1:  # a launched world counts before its process group starts
         return "ranks share a coordinated bake through its cache files"
-    # An unset start method means the platform default, the first one listed.
-    start_method = multiprocessing.get_start_method(allow_none=True) or multiprocessing.get_all_start_methods()[0]
-    if resolve_map_num_proc(config.num_proc) > 1 and start_method != "fork":
+    if resolve_map_num_proc(config.num_proc) > 1 and not _forks_by_default():
         return "the one pass forks its workers, and this process starts them another way"
     if config.text_field not in dataset.column_names:
         return "the split has no text column"
@@ -348,34 +380,69 @@ def resolve_one_pass_pack_refusal(
     if not _is_default_format(dataset):
         return "the split carries a format or transform that the row map would read its text through"
     if clashing := sorted(set(dataset.column_names) & _PACKED_TEXT_COLUMNS):
-        return f"the source columns {clashing} would set the width the row map writes its ids at"
+        return f"the source columns {clashing} share a name with a column the bake writes"
     feature = dataset.features[config.text_field]
     if type(feature) is not Value or feature.dtype not in ("string", "large_string"):
         return f"the {config.text_field!r} column is {feature}, not plain strings"
     if not is_scratch_dataset_maps_active():
         return "the one pass streams its rows into the bake's scratch directory, and none is active"
+    backend = tokenizer.backend_tokenizer
+    if type(backend) is not tokenizers.Tokenizer:  # an adapter could encode a batch otherwise than one call
+        return f"the tokenizer's backend is {type(backend).__name__}, not the tokenizers library's own Tokenizer"
+    if getattr(backend, "__dict__", None):  # a method patched on the native instance
+        return f"the tokenizer's backend has instance attributes {sorted(vars(backend))}"
+    try:  # a custom Python component (normalizer, pre-tokenizer, decoder) cannot be serialized, and could keep state
+        backend.to_str()
+    except Exception:  # noqa: BLE001 - the refusal names the cause
+        return "the tokenizer's backend holds a custom Python component"
+    if backend.truncation is not None or backend.padding is not None:
+        return "the tokenizer's backend truncates or pads"
+    if tokenizer.split_special_tokens or backend.encode_special_tokens:
+        return "the tokenizer splits special tokens, a mode its own call sets on the backend"
+    model = backend.model
+    if getattr(model, "dropout", None) or (getattr(model, "alpha", None) and getattr(model, "nbest_size", 1) != 1):
+        return "the tokenizer's model samples its segmentation, so no two encodes need agree"
+    largest_id = max(backend.get_vocab(with_added_tokens=True).values(), default=0)
+    if max(largest_id, eos_token_id) > np.iinfo(np.int32).max or eos_token_id < 0:
+        return "a token id past int32 would make the row map write int64 ids"
     probe = _first_kept_texts(_text_column(dataset, config.text_field), _ONE_PASS_PROBE_ROWS)
     if not probe:
         return "the split has no kept text, which the two passes refuse with their own error"
-    batched = [encoding.ids for encoding in backend.encode_batch_fast(probe, add_special_tokens=False)]
-    if batched != [tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"] for text in probe]:
+    # No Rust thread pool in this process: the workers are forked from it after the probe.
+    with _tokenizers_parallelism_off():
+        try:
+            batched = [encoding.ids for encoding in backend.encode_batch_fast(probe, add_special_tokens=False)]
+            called = [tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"] for text in probe]
+        except Exception as error:  # noqa: BLE001 - the two passes then encode as they always do
+            return f"the probe encode raised {type(error).__name__}"
+    if batched != called:
         return "the backend's batch encode gave other ids than the tokenizer's own call"
     return None
 
 
 def tokenize_and_pack_text_dataset(
-    dataset: Dataset, tokenizer: PreTrainedTokenizer, config: PreprocessingConfig, split_name: str = "train"
+    dataset: Dataset,
+    tokenizer: PreTrainedTokenizer,
+    config: PreprocessingConfig,
+    eos_token_id: int,
+    split_name: str = "train",
 ) -> Dataset:
     """The packed rows :func:`tokenize_dataset` then ``coordinated_pack`` write for a raw-text split, in one pass with
-    no tokenized split between them; only where :func:`resolve_one_pass_pack_refusal` returns None."""
+    no tokenized split between them; only where :func:`resolve_one_pass_pack_refusal` returns None for the same
+    ``eos_token_id``, which every worker appends."""
     reject_unrendered_reasoning_effort(tokenizer, config.reasoning_effort_field)
     logger.info(f"Tokenizing and packing {split_name} split ({len(dataset)} examples) in one pass...")
     texts = _text_column(dataset, config.text_field)
     kept = np.flatnonzero(_is_kept(texts).to_numpy(zero_copy_only=False))
+    if not isinstance(eos_token_id, int) or not 0 <= eos_token_id <= np.iinfo(np.int32).max:
+        raise ValueError(
+            f"eos_token_id {eos_token_id!r} is not an int32 token id: the bake closes every document with it"
+        )
     packed = coordinated_tokenize_and_pack_texts(
         texts,
         kept,
         tokenizer,
+        eos_token_id=eos_token_id,
         seq_length=config.max_length,
         strategy=config.packing_strategy,
         split=split_name,

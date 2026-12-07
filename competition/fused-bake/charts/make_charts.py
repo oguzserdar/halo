@@ -53,7 +53,15 @@ def bar_chart(path: Path) -> None:
     ax.axhline(1.0, color=INK2, linewidth=1, linestyle=(0, (4, 3)), zorder=2)
     ax.text(0.5, 1.03, "base = 1.0x", color=INK2, fontsize=9, ha="center", va="bottom")
     for x, (base, head, speedup) in zip(xs, rows, strict=True):
-        ax.text(x, speedup + 0.05, f"{math.floor(speedup * 100) / 100:.2f}x", ha="center", va="bottom", fontsize=13, fontweight="bold")
+        ax.text(
+            x,
+            speedup + 0.05,
+            f"{math.floor(speedup * 100) / 100:.2f}x",
+            ha="center",
+            va="bottom",
+            fontsize=13,
+            fontweight="bold",
+        )
         ax.text(
             x,
             0.08,
