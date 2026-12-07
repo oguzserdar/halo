@@ -58,7 +58,7 @@ run:
   config: "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml"  # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "B200"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 1.1      # how long the command takes on that hardware
+  minutes: 1.14     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -183,7 +183,7 @@ agents:             # coding agents used
   - {name: "Claude Code", model: "claude-opus-5-5"}
   - {name: "Codex CLI", model: "gpt-6.2-astra"}
   - {name: "Claude Code", model: "claude-fable-5-2"}
-notes: "Launch from start to exit, medians base/head: 41.8/30.6 s on this B200 run at 8bd8d47e; on 4 Dec, at 504b643a on another B200 node, 6061.3 -> 11450.8 rows/s (1.88x) and 29.5/21.2 s; 49.5/36.5 s (13 s saved per launch) on an H100 kit run at 087f7290, the head before the first review fixes. Every other run (H100 repeats, H200, CPU containers, ablation, other models' rows) is listed in competition/fused-bake/WRITEUP.md with its folder."           # free form: anything else the judges should know
+notes: "Launch from start to exit, medians base/head: 41.8/30.6 s on this B200 run at 8bd8d47e; on 4 Dec, at 504b643a on another B200 node, 6061.3 -> 11450.8 rows/s (1.88x) and 29.5/21.2 s; 49.5/36.5 s (13 s saved per launch) on an H100 kit run at 087f7290, the head before the first review fixes. Every other run (H100 repeats, H200, CPU containers, ablation, other models' rows) is listed in competition/fused-bake/WRITEUP.md with its folder. Both kangyishuai builds_on branches were linked on 4 Dec and are no longer on that fork."           # free form: anything else the judges should know
 limitations: "Raw-text packed bakes on one rank only; other paths keep the two passes, including a bake cut with --test_size (index-mapped splits). A worker that hangs while every other batch succeeds holds the bake until killed. Memory grows with the split: kept-row positions in the main process, up to 1,000 whole encodings per worker, packed batches waiting for the writer; nothing measured past 16 workers or the 100,000-row sample. The eligibility probe is a check, not a proof. The parity tests need cached Hub tokenizers. The source parquet is still loaded before the pass."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

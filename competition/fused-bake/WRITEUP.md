@@ -53,8 +53,8 @@ text the probe does not see could still differ.
      read of the same sample, medians 1.283 s and 1.098 s (5 alternating repeats each), a 0.185 s difference. That
      does not bound what a streaming bake would save, since no streaming bake was built or measured. The idea was
      dropped on this load-time evidence alone. Evidence: `evidence/stream-load-probe/`.
-   - Overlapping the tokenizer load with the dataset read: a full kit comparison on a 16-CPU container measured
-     8,076.2 -> 5,229.3 rows/s, 0.64x (base `087f7290`, head `38bda9a9`). The overlap made the bake slower. Evidence:
+   - Overlapping the tokenizer load with the dataset read: a full kit comparison in a CPU-only container (24 usable CPUs in the kit's recording, 16 pinned) measured
+     8,076.2 -> 5,229.3 rows/s, 0.64x (base `087f7290`, head `38bda9a9`, side branch, not in the public fork). The overlap made the bake slower. Evidence:
      `kit-results/2026-12-04-ab-overlap-slowdown/`.
 
 ## All measurements
@@ -62,7 +62,7 @@ text the probe does not see could still differ.
 Every kit run is `compare.py run <row> --repeats 3` on the row its table names, base `2e91de0e` unless the table says
 otherwise, all four CPU checks (inputs, batch_digests, cold_launches, whole_launch) passing on every repeat. Each
 run's `report.txt`, recordings and logs are in `competition/fused-bake/kit-results/`, its folder named in the
-`report.txt` heads below.
+tables below.
 
 Pinned inputs (`scripts/benchmarks/reference/rows.yaml`): the sample is `HuggingFaceFW/fineweb-edu`, config
 `sample-10BT`, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`, file `sample/10BT/000_00000.parquet`, 100,000
@@ -80,8 +80,8 @@ rows. Tokenizers: `openai/gpt-oss-20b` at `6cee5e81ee83917806bbde320786a8fb61efe
 | H100, repeat | `69918a4c` | 3,277.9 | 6,246.5 | 1.90x | `2026-12-04-modal-h100-repeat` |
 | H100, second repeat | `69918a4c` | 3,166.6 | 6,754.0 | 2.13x | `2026-12-04-modal-h100-repeat-2` |
 | H200 (Modal served a plain H100 request with one) | `69918a4c` | 3,503.9 | 7,091.7 | 2.02x | `2026-12-04-modal-h200-repeat` |
-| 24-CPU container, checkout flagged modified by the upload | `41aaa829` | 2,875.4 | 5,179.5 | 1.80x | `2026-12-03-modal-24cpu` |
-| 24-CPU container, clean clone | `c486bc19` (same code as `41aaa829`) | 3,025.4 | 5,874.4 | 1.94x | `2026-12-03-modal-clean-clone` |
+| CPU-only container, checkout flagged modified by the upload | `41aaa829` | 2,875.4 | 5,179.5 | 1.80x | `2026-12-03-modal-24cpu` |
+| CPU-only container, clean clone | `c486bc19` (same code as `41aaa829`) | 3,025.4 | 5,874.4 | 1.94x | `2026-12-03-modal-clean-clone` |
 
 Absolute rates differ between machines. Each gain compares both sides on the same machine, interleaved. The cold
 `run.command`, one launch with its downloads, took 1.14 minutes at `8bd8d47e` and 1.22 minutes at the base, each in
@@ -98,7 +98,7 @@ gpt-oss row only):
 | `gemma4-26b-a4b-data-processing-cpu16` | 2,952.1 | 6,629.1 | 2.24x | `2026-12-04-gemma4-26b-087f7290` |
 
 **Ablation** (H100, `69918a4c`). The credited tricks were put into Halo's old two-pass flow on a side branch,
-`ablation-two-pass-tricks` at `bd6a366c`, never merged:
+`ablation-two-pass-tricks` at `bd6a366c`, never merged (side branch, not in the public fork):
 
 | comparison | base rows/s | change rows/s | gain | folder |
 |---|---|---|---|---|
@@ -106,7 +106,8 @@ gpt-oss row only):
 | tricks in two passes `bd6a366c` -> one pass `69918a4c` | 3,076.1 | 3,735.9 | 1.21x | `2026-12-04-ablation-fusion` |
 
 The second line compares two branches that differ in more than the fusion alone (the one-pass branch also batches work
-dynamically and writes in order), so it measures the one-pass design as a whole, not each part.
+dynamically and writes in order), so it measures the one-pass design as a whole, not each part. The two ablation runs ran in different H100
+containers (the GPU UUIDs in their gpu.txt differ), so compare gains within a run, not rates across runs.
 
 ## Tests
 
@@ -144,7 +145,7 @@ python scripts/benchmarks/reference/compare.py run gpt-oss-20b-data-processing-c
 python scripts/benchmarks/reference/compare.py report /tmp/ref/results/gpt-oss-20b-data-processing-cpu16
 ```
 
-Row-for-row parity with the two passes (Qwen3 and gpt-oss tokenizers, three packing strategies, 1 and 3 workers):
+Row-for-row parity with the two passes (`Qwen/Qwen3-0.6B` and `openai/gpt-oss-20b` tokenizers, three packing strategies, 1 and 3 workers):
 `pytest tests/cpu/data/test_one_pass_text_pack.py`, which needs both tokenizers in the local Hugging Face cache.
 
 ## Limits
@@ -159,7 +160,7 @@ Row-for-row parity with the two passes (Qwen3 and gpt-oss tokenizers, three pack
   memory between the workers and the writer. Nothing was measured past 16 workers or past the 100,000-row sample.
 - The eligibility probe compares 32 texts. It is a check, not a proof, and only the backend implementations the gate
   names are admitted.
-- The parity tests need the Qwen3 and gpt-oss tokenizers in the local Hugging Face cache. There is no offline
+- The parity tests need the `Qwen/Qwen3-0.6B` and `openai/gpt-oss-20b` tokenizers in the local Hugging Face cache. There is no offline
   tokenizer fixture.
 - `coordinated_map.py` now holds the one pass's encoding, digest, pool and writer beside the existing coordinated
   maps. The code was not split into its own module.
@@ -170,7 +171,8 @@ Row-for-row parity with the two passes (Qwen3 and gpt-oss tokenizers, three pack
 - Batched tokenizer encoding: ickma2311 (https://github.com/ickma2311/halo/tree/opt-hf-data-processing,
   https://github.com/ickma2311/halo/tree/opt-hf-tokenization), kangyishuai
   (https://github.com/kangyishuai/halo/tree/codex/halo-opt-mistral-preprocessing,
-  https://github.com/kangyishuai/halo/tree/codex/halo-opt-hf-qwen-tokenization), raunak2007
+  https://github.com/kangyishuai/halo/tree/codex/halo-opt-hf-qwen-tokenization; both branches were linked on 4 Dec and
+  are no longer on that fork), raunak2007
   (https://github.com/raunak2007/halo/tree/work), aymuos15 (https://github.com/aymuos15/halo/tree/opt-gemma-tok).
 - Rejecting empty rows on Arrow data instead of a Python filter: aymuos15, ickma2311, aorfevre
   (https://github.com/aorfevre/halo/tree/work), brownzlee (https://github.com/brownzlee/halo/tree/work).
@@ -180,10 +182,12 @@ Row-for-row parity with the two passes (Qwen3 and gpt-oss tokenizers, three pack
 
 ## Platforms used
 
-- Modal: every in-image test and measurement ran on Modal. That covers CPU-only containers for the test suites, two
-  kit runs (24 CPUs), the overlap A/B (16), the load probe and the 4 Dec chart rendering (1 CPU), and containers
+- Modal: every in-image test and measurement ran on Modal, because the kit needs Linux with 16 usable CPUs and the
+  Halo image, which the Mac cannot run. That covers CPU-only containers for the test suites, two
+  kit runs, the overlap A/B, the load probe and the 4 Dec chart rendering, and containers
   holding one idle H100, H200 or B200 for the other kit runs, the ablation and the cold `run.command` timings. Modal
-  billed $18.49 in total by 21:00 UTC on 7 Dec, the failed, preempted and repeated runs included. Of that, $16.01 was
+  billed $18.49 in total by 21:00 UTC on 7 Dec, the failed, preempted and repeated runs included (read from Modal's billing
+  export, not committed). Of that, $16.01 was
   billed by 4 Dec (Modal's billing export: $16.00728874). On 7 Dec, $0.98 went to two in-image test runs and $1.50 to
   the B200 kit and cold runs. The first of those test runs, at `a4372404`, failed one test on a test-only bug
   (filelock's acquire proxy has no `release()`), fixed in `8bd8d47e`. The second, the green run at `8bd8d47e`, was

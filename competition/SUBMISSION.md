@@ -45,7 +45,7 @@ Every other run (H100 repeats, H200, CPU containers, the ablation, two other mod
 python scripts/benchmarks/reference/compare.py measure gpt-oss-20b-data-processing-cpu16
 ```
 
-It takes one GPU slot, left idle, and ran in 1.1 minutes from a cold cache in a fresh B200 container in
+It takes one GPU slot, left idle, and ran in 1.14 minutes from a cold cache in a fresh B200 container in
 `halo:blackwell-1.3.0`. The comparison is the kit's own `compare.py run ... --base 2e91de0e3aab1387d608845ecc3ec119c7924775 --repeats 3`, output in
 `competition/fused-bake/kit-results/2026-12-07-b200-final/`. Parity with the two passes:
 `pytest tests/cpu/data/test_one_pass_text_pack.py`.

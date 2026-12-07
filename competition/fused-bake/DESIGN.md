@@ -2,7 +2,9 @@
 
 Row `gpt-oss-20b-data-processing-cpu16`, category data-processing, track opt-gpt-oss. Halo base `2e91de0e3aab`.
 Written on 3 Dec before any code, kept as the plan it was. Steps 0a-1 are implemented and measured; step 2 (a streamed
-source) was never built: only the load it would replace was timed, and it was dropped (see the writeup). The estimates below are the pre-code ones, not results.
+source) was never built: only the load it would replace was timed, and it was dropped (see the writeup). The estimates below are the pre-code ones, not results. "Astra" is Codex CLI with gpt-6.2-astra and "Fable" is
+Claude Code with claude-fable-5-2, the two reviewers named in the writeup's Agents section; Fable's Mac timings were
+prototype measurements whose logs were not kept, so they are not evidence here.
 
 ## The idea in one line
 
@@ -34,7 +36,7 @@ the intermediate token dataset, the rejected-row filter pass and the separate pa
 
 | Step | What | Public before us? | State |
 |---|---|---|---|
-| 0a | Batched or offset-free encode | Public: ickma2311, kangyishuai, raunak2007, aymuos15. ickma2311 reports 1.463x whole bake on this row (one run) | `builds_on` |
+| 0a | Batched or offset-free encode | Public: ickma2311, kangyishuai, raunak2007, aymuos15. ickma2311 reported 1.463x whole bake on this row (one run, on its branch, not re-measured here) | `builds_on` |
 | 0b | Arrow-side rejection instead of a Python filter | Public: aymuos15, ickma2311, aorfevre, brownzlee | `builds_on` |
 | 0c | Rejection inside the tokenize map, no filter pass | Public: kangyishuai, Anandb71, raunak2007 | `builds_on` |
 | 0d | Forked workers inherit the tokenizer instead of unpickling it | Public: aymuos15 | `builds_on` |
@@ -89,7 +91,7 @@ Nobody has measured fusion on the kit. Astra estimates it by reading the code; F
 |---|---|---|
 | Astra | 1.10-1.22x | code reading; fusion alone with the stock per-row encoder |
 | Fable | about 2.2x after step 2 (1.8x after step 1) | component timings on an 8-core Mac, not the kit; unverified |
-| Public trick alone on this row | 1.463x | ickma2311's published one-run figure |
+| Public trick alone on this row | 1.463x | ickma2311's published one-run figure, not re-measured here |
 
 The two designs do not conflict. In seconds: Astra expects fusion to save 2-4 s of a ~22 s bake with the old encoder.
 Fable's model goes 15.5 s (public trick) to 13.2 s (step 1) to 10.8 s (step 2), i.e. step 1 saves ~2.3 s on top of
@@ -115,4 +117,3 @@ What each option would time, with nothing implemented yet:
   Halo container on a 16-CPU Linux host (Modal). One launch, about a minute, a few dollars (price unverified). With
   nothing implemented it times the base only: a timestamped kit baseline, not a speedup.
 - Paid, after step 1: `compare.py run gpt-oss-20b-data-processing-cpu16 --base 2e91de0e3aab --repeats 3`, 10-15 min.
-All paid options need the owner's yes.
