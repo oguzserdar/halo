@@ -1,0 +1,402 @@
+"""Modal CPU jobs for the Halo fused-bake entry, on the public Halo 1.3.0 image with the private checkout at /halo.
+
+Job 1 (tests): `~/.modal-venv/bin/modal run modal_halo.py::tests`
+Runs ruff at the repo pin and the data-pipeline CPU tests, the new parity test included, and fails on any skip.
+Job 2 (kit): `~/.modal-venv/bin/modal run modal_halo.py::kit`
+The official compare.py run of the row against base_commit at 3 repeats; the results land in kit-results/.
+"""
+
+import os
+import subprocess
+from pathlib import Path
+
+import modal
+
+# HALO_REPO points the upload at a frozen clone when the working checkout is being edited meanwhile.
+REPO = Path(os.environ.get("HALO_REPO", Path.home() / "<local checkout of this branch>"))
+IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
+# Not /workspace: the NGC base image keeps docker-examples/, license.txt and tutorials/ there, which the kit counts
+# as untracked files of the checkout.
+REMOTE = "/halo"
+CHANGED = [
+    "halo/data/pipeline/coordinated_map.py",
+    "halo/data/preprocessed/preparation.py",
+    "halo/data/preprocessed/tokenization.py",
+    "tests/cpu/data/test_one_pass_text_pack.py",
+]
+TESTS = [
+    "tests/cpu/data/test_one_pass_text_pack.py",
+    "tests/cpu/data/test_preprocessing.py",
+    "tests/cpu/data/test_pack_dataset_coordinated.py",
+    "tests/cpu/data/test_rejection_sentinels.py",
+    "tests/cpu/data/test_prepare_dataset_script.py",
+    "tests/cpu/data/test_vlm_preprocessing.py",
+]
+
+image = modal.Image.from_registry(IMAGE).add_local_dir(
+    REPO, REMOTE, ignore=["**/__pycache__/**", "**/.DS_Store"]
+)
+app = modal.App("halo-fused-bake", image=image)
+
+
+TOKENIZERS = ["Qwen/Qwen3-0.6B", "openai/gpt-oss-20b"]
+
+
+def _download_tokenizers() -> None:
+    # load_cached_tokenizer reads the local cache only and skips when it is empty.
+    for repo in TOKENIZERS:
+        _run(["python", "-c", f"from huggingface_hub import snapshot_download; snapshot_download('{repo}', "
+              "allow_patterns=['*.json', '*.txt', '*.model', '*.jinja'])"])
+
+
+def _run(command: list[str]) -> None:
+    print("$", " ".join(command), flush=True)
+    subprocess.run(command, cwd=REMOTE, check=True)
+
+
+# 8 physical cores = 16 vCPUs, the kit's pin.
+@app.function(cpu=8.0, memory=32768, timeout=60 * 60, retries=0)
+def tests(expect: str) -> None:
+    """The in-image checks on the uploaded checkout, which must be exactly the commit ``expect`` names."""
+    subprocess.run(["git", "config", "--global", "--add", "safe.directory", "*"], check=True)
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REMOTE, capture_output=True, text=True).stdout.strip()
+    if len(expect) < 8 or not head.startswith(expect):
+        raise SystemExit(f"the uploaded checkout is at {head}, not {expect}: set HALO_REPO to a clone of that commit")
+    _run(["git", "log", "--oneline", "-1"])
+    _run(["python", "-c", "import os; print('usable CPUs', len(os.sched_getaffinity(0)), 'os.cpu_count', os.cpu_count())"])
+    _run(["ruff", "--version"])
+    _run(["ruff", "check", "."])
+    _run(["ruff", "format", "--check", *CHANGED])
+    _download_tokenizers()
+    # Some conventions tests need host ports or /proc files a Modal container lacks: compare the failing set with the
+    # base commit's in the same container, and fail only on a test that fails here and not there.
+    failing = {}
+    subprocess.run(["git", "worktree", "add", "-q", "/tmp/base", BASE], cwd=REMOTE, check=True)
+    for label, root in (("head", REMOTE), ("base", "/tmp/base")):
+        report = subprocess.run(
+            ["python", "-m", "pytest", "-m", "cpu", "-q", "-rfE", "-p", "no:cacheprovider", "tests/cpu/conventions"],
+            cwd=root, capture_output=True, text=True,
+        )
+        lines = report.stdout.splitlines()
+        failing[label] = {line.split(" ")[1] for line in lines if line.startswith(("FAILED ", "ERROR "))}
+        print(f"conventions at {label}:", lines[-1] if lines else report.stderr[-2000:], flush=True)
+    print("failing at both (environment):", sorted(failing["head"] & failing["base"]), flush=True)
+    if new := sorted(failing["head"] - failing["base"]):
+        raise SystemExit(f"conventions tests failing at head only: {new}")
+    _run(["python", "-m", "pytest", "-m", "cpu", "-q", "-rs", "-p", "no:cacheprovider", *TESTS])
+    # The parity test must have run, not skipped on a missing tokenizer.
+    report = subprocess.run(
+        ["python", "-m", "pytest", "-q", "-rs", "-p", "no:cacheprovider", TESTS[0]],
+        cwd=REMOTE, capture_output=True, text=True,
+    )
+    print(report.stdout[-4000:], flush=True)
+    if report.returncode != 0 or "skipped" in report.stdout:
+        raise SystemExit("the parity test failed or skipped")
+
+
+@app.function(cpu=8.0, memory=32768, timeout=60 * 60, retries=0)
+def parity() -> None:
+    """The parity test file alone, every tokenizer it reads downloaded; fails on any skip."""
+    _download_tokenizers()
+    report = subprocess.run(
+        ["python", "-m", "pytest", "-q", "-rs", "-p", "no:cacheprovider", TESTS[0]],
+        cwd=REMOTE, capture_output=True, text=True,
+    )
+    print(report.stdout[-6000:], report.stderr[-2000:], flush=True)
+    if report.returncode != 0 or "skipped" in report.stdout:
+        raise SystemExit("the parity test failed or skipped")
+
+
+ROW = "gpt-oss-20b-data-processing-cpu16"
+BASE = "2e91de0e3aab1387d608845ecc3ec119c7924775"
+
+
+def _kit(ref: str | None = None, base: str = BASE, row: str = ROW) -> dict[str, str]:
+    """compare.py run, its output to a file as the kit asks, then report; returns the files it wrote."""
+    import os
+
+    root, log, clean = "/tmp/ref", "/tmp/kit.log", "/tmp/clean"
+    env = os.environ | {"HF_HOME": "/tmp/hf"}
+    print("usable CPUs", len(os.sched_getaffinity(0)), flush=True)
+    subprocess.run(["git", "config", "--global", "--add", "safe.directory", "*"], check=True)
+    # Why the uploaded checkout reads as modified to the kit: its status and the summary of its diff against HEAD.
+    upload = subprocess.run(
+        "git status --porcelain | head -20; echo ---; git diff HEAD --summary | head -20; echo ---; "
+        "git diff HEAD --stat | tail -1",
+        shell=True, cwd=REMOTE, capture_output=True, text=True,
+    )
+    print(upload.stdout, upload.stderr, flush=True)
+    # A fresh clone holds the committed tree alone, with git's own file modes.
+    # --no-local: a local clone hardlinks objects, which the container filesystem refuses.
+    subprocess.run(["git", "clone", "--quiet", "--no-local", REMOTE, clean], check=True)
+    if ref:
+        subprocess.run(["git", "checkout", "--quiet", "--detach", ref], cwd=clean, check=True)
+    head_check = subprocess.run(
+        "git log --oneline -1; git status --porcelain | wc -l", shell=True, cwd=clean, capture_output=True, text=True
+    )
+    print("clean clone:", head_check.stdout, flush=True)
+    with open(log, "w") as out:
+        code = subprocess.run(
+            ["python", "scripts/benchmarks/reference/compare.py", "run", row, "--base", base, "--repeats", "3",
+             "--root", root],
+            cwd=clean, stdout=out, stderr=subprocess.STDOUT, env=env,
+        ).returncode
+    results = Path(root) / "results" / row
+    report = subprocess.run(
+        ["python", "scripts/benchmarks/reference/compare.py", "report", str(results)],
+        cwd=clean, capture_output=True, text=True, env=env,
+    )
+    files = {"kit.log": Path(log).read_text(), "report.txt": report.stdout + report.stderr,
+             "upload-state.txt": upload.stdout + upload.stderr, "clean-clone.txt": head_check.stdout,
+             "exit_codes.txt": f"run {code}\nreport {report.returncode}\n"}
+    try:
+        gpu = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True)
+        files["gpu.txt"] = gpu.stdout + gpu.stderr
+    except FileNotFoundError:  # a CPU-only container has no nvidia-smi
+        files["gpu.txt"] = "no GPU (CPU-only container)\n"
+    if results.is_dir():
+        for path in results.rglob("*"):
+            if path.is_file() and path.stat().st_size < 5_000_000:
+                files[f"results/{path.relative_to(results)}"] = path.read_text(errors="replace")
+    return files
+
+
+@app.function(cpu=8.0, memory=32768, timeout=60 * 60, retries=0)
+def kit_run() -> dict[str, str]:
+    return _kit()
+
+
+# The GPU stays idle; a CPU row's result names no GPU, so gpu.txt records the one the container held.
+# Timeouts are high on purpose: Modal bills seconds of runtime, and a timeout that fires throws the paid run away.
+# "H100!" forbids Modal from upgrading the request to an H200, which it may do for a plain "H100".
+@app.function(gpu="H100!", cpu=8.0, memory=32768, timeout=60 * 60, retries=0)
+def kit_run_h100(ref: str | None = None, base: str = BASE, row: str = ROW) -> dict[str, str]:
+    return _kit(ref, base, row)
+
+
+@app.local_entrypoint()
+def kit_jobs(jobs: str) -> None:
+    """Kit runs started together, each in its own idle-H100 container: jobs = "label=head:base[:row],..."."""
+    import datetime
+
+    plan = [(label, *(spec.split(":") + [ROW])[:3]) for label, spec in (j.split("=") for j in jobs.split(","))]
+    calls = [(label, head, base, row, kit_run_h100.spawn(head, base, row)) for label, head, base, row in plan]
+    for label, head, base, row, call in calls:
+        files = call.get()
+        files["job.txt"] = f"head {head}\nbase {base}\nrow {row}\n"
+        out = Path(__file__).parent / "kit-results" / (datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + f"-{label}")
+        for name, text in files.items():
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
+            (out / name).write_text(text)
+        print(label, out, files["exit_codes.txt"].replace("\n", " "), files["clean-clone.txt"].strip())
+        print([ln for ln in files["report.txt"].splitlines() if ln.startswith("whole sample")])
+
+
+@app.local_entrypoint()
+def kit_repeat(ref: str = "69918a4c", runs: int = 2) -> None:
+    """`runs` kit runs at `ref`, each in its own idle-H100 container, started together."""
+    import datetime
+
+    calls = [kit_run_h100.spawn(ref) for _ in range(runs)]
+    for i, call in enumerate(calls, 1):
+        files = call.get()
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + f"-h100-{ref}-run{i}"
+        out = Path(__file__).parent / "kit-results" / stamp
+        for name, text in files.items():
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
+            (out / name).write_text(text)
+        print(out, files["exit_codes.txt"].replace("\n", " "), files["clean-clone.txt"].strip())
+        print([ln for ln in files["report.txt"].splitlines() if ln.startswith("whole sample")])
+
+
+@app.local_entrypoint()
+def kit(h100: bool = False) -> None:
+    import datetime
+
+    files = (kit_run_h100 if h100 else kit_run).remote()
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ("-h100" if h100 else "")
+    out = Path(__file__).parent / "kit-results" / stamp
+    for name, text in files.items():
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
+        (out / name).write_text(text)
+    print(f"wrote {len(files)} files to {out}")
+    print(files["exit_codes.txt"])
+    print(files["report.txt"][-6000:])
+
+
+@app.function(cpu=1.0, memory=2048, timeout=60 * 60, retries=0)
+def git_diag() -> str:
+    """Why the uploaded checkout reads as modified and why cloning it fails, with git's own messages."""
+    script = r"""
+set -x
+id; echo HOME=$HOME; ls -ld /halo /halo/.git
+git -C /halo rev-parse HEAD
+git -C /halo status --porcelain | head -20
+git -C /halo diff HEAD --summary | head -10
+git -C /halo diff HEAD --stat | tail -1
+git config --global --get-all safe.directory
+git clone --quiet /halo /tmp/c1; echo clone=$?
+git clone --quiet --no-local /halo /tmp/c2; echo clone_nolocal=$?
+"""
+    run = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
+    return run.stdout + "\n--- stderr ---\n" + run.stderr
+
+
+@app.local_entrypoint()
+def diag() -> None:
+    print(git_diag.remote())
+
+
+def _cold_measure(ref: str | None = None) -> dict[str, str]:
+    """run.command once from an empty scratch root and HF cache, in a clean clone checked out at ``ref`` (detached):
+    its wall minutes, the commit it ran, its digest lines and its output."""
+    import os
+    import time
+
+    import tempfile
+
+    work = tempfile.mkdtemp(prefix="cold-")  # a fresh clone, scratch root and HF cache on every call
+    clean = os.path.join(work, "clean")
+    subprocess.run(["git", "config", "--global", "--add", "safe.directory", "*"], check=True)
+    subprocess.run(["git", "clone", "--quiet", "--no-local", REMOTE, clean], check=True)
+    if ref:
+        subprocess.run(["git", "checkout", "--quiet", "--detach", ref], cwd=clean, check=True)
+    env = os.environ | {"HF_HOME": os.path.join(work, "hf"), "REF_ROOT": os.path.join(work, "ref")}
+    began = time.perf_counter()
+    run = subprocess.run(
+        ["python", "scripts/benchmarks/reference/compare.py", "measure", ROW],
+        cwd=clean, capture_output=True, text=True, env=env,
+    )
+    seconds = time.perf_counter() - began
+    head = subprocess.run(["git", "log", "--oneline", "-1"], cwd=clean, capture_output=True, text=True).stdout
+    sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=clean, capture_output=True, text=True).stdout.strip()
+    digests = "".join(line + "\n" for line in (run.stdout + run.stderr).splitlines() if "digest" in line.lower())
+    return {
+        "cold-measure.txt": f"head {head}sha {sha}\nexit {run.returncode}\nseconds {seconds:.1f}\n"
+        f"minutes {seconds / 60:.2f}\n--- digest lines ---\n{digests}",
+        "cold-measure-output.txt": run.stdout[-20000:] + "\n--- stderr ---\n" + run.stderr[-20000:],
+    }
+
+
+# The H100 sits idle, as in the reported result.
+@app.function(gpu="H100!", cpu=8.0, memory=32768, timeout=60 * 60, retries=0)
+def cold_measure_h100() -> dict[str, str]:
+    return _cold_measure()
+
+
+@app.local_entrypoint()
+def minutes() -> None:
+    import datetime
+
+    files = cold_measure_h100.remote()
+    out = Path(__file__).parent / "kit-results" / (datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "-cold-h100")
+    out.mkdir(parents=True)
+    for name, text in files.items():
+        (out / name).write_text(text)
+    print(out)
+    print(files["cold-measure.txt"])
+    print(files["cold-measure-output.txt"].strip().splitlines()[-1][:300])
+
+
+# Counted per second of wall clock from each B200 call's spawn by the local watchdog: above Modal's B200 GPU plus 12
+# bursting CPU cores and 32 GiB (about $0.00231/s on modal.com/pricing, 7 Dec), so the count runs ahead of the bill.
+B200_USD_PER_S = 0.0025
+# What each job is expected to count; a job is not started unless the cap leaves room for it.
+B200_EXPECTED_USD = {"b200-kit": 2.5, "b200-cold-head": 0.5, "b200-cold-base": 1.0}
+
+# B200 jobs (owner caps: $5 for the 7 Dec re-measure): the organisers rerun CPU rows on a default B200 node, which runs Halo's
+# Blackwell image. Timeouts are high (billing is per second of runtime); retries=0 stops a runaway.
+image_b200 = modal.Image.from_registry("public.ecr.aws/whitecircle/halo:blackwell-1.3.0").add_local_dir(
+    REPO, REMOTE, ignore=["**/__pycache__/**", "**/.DS_Store"]
+)
+
+
+@app.function(image=image_b200, gpu="B200", cpu=8.0, memory=32768, timeout=60 * 60, retries=0, max_containers=1,
+              scaledown_window=2)
+def kit_run_b200(ref: str | None = None, base: str = BASE, row: str = ROW) -> dict[str, str]:
+    return _kit(ref, base, row)
+
+
+@app.function(image=image_b200, gpu="B200", cpu=8.0, memory=32768, timeout=60 * 60, retries=0, max_containers=1,
+              scaledown_window=2)
+def cold_measure_b200_head(ref: str) -> dict[str, str]:
+    return _cold_measure(ref)
+
+
+# Its own function, so its own container: the base's cold run shares no clone, scratch or cache with the head's.
+@app.function(image=image_b200, gpu="B200", cpu=8.0, memory=32768, timeout=60 * 60, retries=0, max_containers=1,
+              scaledown_window=2)
+def cold_measure_b200_base() -> dict[str, str]:
+    return _cold_measure(BASE)
+
+
+@app.local_entrypoint()
+def b200(ref: str, cap_usd: float = 5.0) -> None:
+    """One kit run at `ref`, then one cold run.command at `ref` and one at the base, one after another, each in its own
+    idle-B200 container with its own empty scratch root and HF cache. `ref` is required: no default commit. A local
+    watchdog counts every container's seconds since its spawn at B200_USD_PER_S (above Modal's B200 + CPU + memory
+    price) and cancels the running call, and starts no other, once the total reaches `cap_usd`."""
+    import datetime
+    import time
+
+    spent = 0.0
+    for label, function, args in (("b200-kit", kit_run_b200, (ref,)), ("b200-cold-head", cold_measure_b200_head, (ref,)),
+                                  ("b200-cold-base", cold_measure_b200_base, ())):
+        if spent + B200_EXPECTED_USD[label] > cap_usd:
+            print(label, f"not started: ${spent:.2f} counted leaves no room for its ${B200_EXPECTED_USD[label]}")
+            continue
+        call, began = function.spawn(*args), time.time()  # wall clock: keeps counting across a sleep of this Mac
+        files = None
+        while files is None:
+            try:
+                files = call.get(timeout=10)
+            except (TimeoutError, modal.exception.TimeoutError):  # still running: check the count
+                if spent + (time.time() - began) * B200_USD_PER_S >= cap_usd:
+                    call.cancel(terminate_containers=True)  # the container too, so its bill stops
+                    print(label, f"cancelled: ${cap_usd} cap reached")
+                    break
+            except Exception as error:  # noqa: BLE001  one job's failure must not lose the other's result
+                call.cancel(terminate_containers=True)  # never left running unwatched
+                print(label, "failed:", error)
+                break
+        spent += (time.time() - began + 5) * B200_USD_PER_S  # plus the 2 s scaledown idle and the cancel
+        print(label, f"counted ${spent:.2f} of ${cap_usd} so far")
+        if files is None:
+            continue
+        measured = BASE if label == "b200-cold-base" else ref
+        files["job.txt"] = f"label {label}\nmeasured {measured}\nhead {ref}\nbase {BASE}\nrow {ROW}\n"
+        out = Path(__file__).parent / "kit-results" / (datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + f"-{label}")
+        for name, text in files.items():
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
+            (out / name).write_text(text)
+        print(label, out)
+
+
+# CPU-only A/B for the side branch (no GPU): the kit compares `ref` against `base`, and its batch_digests check holds
+# the two sides' output identical. Ruff and the data-prep CPU tests run first in the same container.
+@app.function(cpu=8.0, memory=32768, timeout=60 * 60, retries=0)
+def kit_cpu_ab(ref: str, base: str) -> dict[str, str]:
+    clean = "/tmp/lint"
+    subprocess.run(["git", "clone", "--quiet", "--no-local", REMOTE, clean], check=True)
+    subprocess.run(["git", "checkout", "--quiet", "--detach", ref], cwd=clean, check=True)
+    lint = subprocess.run("ruff check halo/data && ruff format --check halo/data && "
+                          "python -m pytest -m cpu -q -p no:cacheprovider tests/cpu/data/test_prepare_dataset_script.py "
+                          "tests/cpu/data/test_preprocessing.py 2>&1 | tail -5",
+                          shell=True, cwd=clean, capture_output=True, text=True)
+    files = _kit(ref, base)
+    files["lint-tests.txt"] = lint.stdout[-4000:] + lint.stderr[-2000:] + f"\nexit {lint.returncode}\n"
+    return files
+
+
+@app.local_entrypoint()
+def ab(ref: str, base: str = "087f7290", label: str = "ab") -> None:
+    import datetime
+
+    files = kit_cpu_ab.remote(ref, base)
+    out = Path(__file__).parent / "kit-results" / (datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + f"-{label}")
+    for name, text in files.items():
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
+        (out / name).write_text(text)
+    print(out, files["exit_codes.txt"].replace("\n", " "))
+    print(files["lint-tests.txt"][-600:])
+    print([ln for ln in files["report.txt"].splitlines() if ln.startswith(("whole sample", "gain"))])

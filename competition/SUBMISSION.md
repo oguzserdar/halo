@@ -36,7 +36,7 @@ rows/s with it, a gain of 1.87x. The four CPU checks (inputs, batch_digests, col
 every repeat. The full launch went from 41.8 s to 30.6 s (medians). On 4 Dec, at `504b643a` on another B200 node, the
 same comparison gave 6,061.3 and 11,450.8 rows/s, 1.88x. Absolute rates differ between nodes, and the gain held.
 
-Every other run (H100 repeats, H200, CPU containers, the ablation, two other models' rows) is in the writeup,
+Every other run (H100 repeats, H200, CPU containers, the ablation, other models' rows) is in the writeup,
 `competition/fused-bake/WRITEUP.md`, with its output folder under `competition/fused-bake/kit-results/`.
 
 ## How to reproduce

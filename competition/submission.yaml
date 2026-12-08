@@ -177,6 +177,7 @@ artifacts:
   - "competition/fused-bake/kit-results/"
   - "competition/fused-bake/image-tests/"
   - "competition/fused-bake/evidence/stream-load-probe/"
+  - "competition/fused-bake/evidence/modal-runner/"
   - "competition/fused-bake/WRITEUP.md"
 # paths with logs, traces or profiles
 agents:             # coding agents used

@@ -183,7 +183,7 @@ Row-for-row parity with the two passes (`Qwen/Qwen3-0.6B` and `openai/gpt-oss-20
 ## Platforms used
 
 - Modal: every in-image test and measurement ran on Modal, because the kit needs Linux with 16 usable CPUs and the
-  Halo image, which the Mac cannot run. That covers CPU-only containers for the test suites, two
+  Halo image, which the Mac cannot run. The runner as it stood for the 7 Dec runs is in `evidence/modal-runner/` (see its NOTE.txt). That covers CPU-only containers for the test suites, two
   kit runs, the overlap A/B, the load probe and the 4 Dec chart rendering, and containers
   holding one idle H100, H200 or B200 for the other kit runs, the ablation and the cold `run.command` timings. Modal
   billed $18.49 in total by 21:00 UTC on 7 Dec, the failed, preempted and repeated runs included (read from Modal's billing
