@@ -1,0 +1,31 @@
+{
+  "id": "a547ffad3bcaa695",
+  "module": "path_4f70a1",
+  "family": "hamming",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "rx",
+      "width": 31
+    }
+  ],
+  "outputs": [
+    {
+      "name": "d",
+      "width": 26
+    },
+    {
+      "name": "corr",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 1096,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 31,
+  "sha256": {
+    "tb.v": "d9f9711c18a813a9abd0e1fbdc1eb31e2d01ad5ca09162e3ef522676fa9ecc36",
+    "vectors.hex": "f1312514c8401556bfa46c65e789e27b968e05e3cbfe051ce7558282f4bf77f4",
+    "spec.md": "0246838686230bec1f0fc7ad5e7abdfdcaed04ad95df8a5b6221c76e986ce584"
+  }
+}

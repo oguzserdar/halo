@@ -1,0 +1,27 @@
+{
+  "id": "sevenseg_hex",
+  "module": "sevenseg_hex",
+  "family": "decoder",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "h",
+      "width": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "seg",
+      "width": 7
+    }
+  ],
+  "clock": null,
+  "checks": 16,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 1,
+  "sha256": {
+    "tb.v": "1612b4a528e83bd1356629a43973476afcf98d5a48e0371e7242ae3df3de9d42",
+    "vectors.hex": "ea79477b69f19d9fa44159d1090a147638d3d55ca0efd8ed5788eb3650c5e142",
+    "spec.md": "c78006dc0b6bdecdba3c1313200f244d5586f297eb0046d90694a53b7bc247ab"
+  }
+}

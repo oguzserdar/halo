@@ -1,0 +1,40 @@
+{
+  "id": "cbe1dd66a1347130",
+  "module": "logic_e5f440",
+  "family": "debounce",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset",
+      "width": 1
+    },
+    {
+      "name": "raw",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "clean",
+      "width": 1
+    },
+    {
+      "name": "changed",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 180,
+  "sha256": {
+    "tb.v": "cfffc9ddca4d6bb4140d1a01890d15b3f119dd0a323c04df697654dd989acc3f",
+    "vectors.hex": "da6978ee4bd9fd3f660a63482039dd80d11d0175a4eb5f996e9fa96bcb8b2e7a",
+    "spec.md": "01b886ec1008231904523b0a0ea78ce26dbf1d089a1b573f0c5f3e02d16c0ef5"
+  }
+}

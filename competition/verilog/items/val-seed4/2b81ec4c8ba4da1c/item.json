@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "checks": 1024,
+    "constant_ceiling": 0.0039,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "lo_down",
+      "lo_up",
+      "narrow",
+      "no_low",
+      "or_merge",
+      "reverse"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "bitfield",
+  "id": "2b81ec4c8ba4da1c",
+  "module": "core_9927f0",
+  "params": {
+    "lo": 5,
+    "n": 8,
+    "op": "insert",
+    "w": 2
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "edd267736faced2d",
+  "module": "cell_ce3dba",
+  "family": "bitcount",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 9
+    }
+  ],
+  "outputs": [
+    {
+      "name": "n",
+      "width": 4
+    }
+  ],
+  "clock": null,
+  "checks": 512,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 126,
+  "sha256": {
+    "tb.v": "c464d7753f0f2da03f27cc76d04f9b371ae953c693d749e448f2b813d57ede3a",
+    "vectors.hex": "548a13eda9bc3251c620133aa05a41104174860c70e481631dbd863b8369dfe5",
+    "spec.md": "b749cf08de8d663f517e5421113ad95aa601eca807f478d70bc0b87e14c85a80"
+  }
+}

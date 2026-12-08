@@ -1,0 +1,27 @@
+{
+  "id": "bin_to_thermo4",
+  "module": "bin_to_thermo4",
+  "family": "thermometer",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "b",
+      "width": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "t",
+      "width": 15
+    }
+  ],
+  "clock": null,
+  "checks": 16,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 1,
+  "sha256": {
+    "tb.v": "b14d64521961de79ce0e4e6fb58469002fe2788f3e36a79cd4894609540c5938",
+    "vectors.hex": "b4c46247291ffb256dc305c8033419612b20aff645ad8bc94a84df13d3f834f3",
+    "spec.md": "f5b4add506e3fb5609b0ba107791cbe414837f06fb1eb071d4176d5b4d7615ee"
+  }
+}

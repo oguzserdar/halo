@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "checks": 240,
+    "constant_ceiling": 0.3,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "late_output",
+      "next_first",
+      "next_last",
+      "out_flip",
+      "reset_polarity",
+      "reset_state",
+      "stay"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset",
+      "fsm_edge:S0/0->S1",
+      "fsm_edge:S0/5->S2",
+      "fsm_edge:S1/2->S3",
+      "fsm_edge:S2/0->S0",
+      "fsm_edge:S2/5->S1",
+      "fsm_edge:S3/2->S2",
+      "swap_in_ready_out_data",
+      "swap_in_ready_out_valid",
+      "swap_out_valid_out_data"
+    ]
+  },
+  "family": "handshake",
+  "id": "db3570aa002de02e",
+  "module": "logic_5308ef",
+  "params": {
+    "depth": 1,
+    "empty_data": "hold",
+    "reset_low": false,
+    "w": 1
+  }
+}

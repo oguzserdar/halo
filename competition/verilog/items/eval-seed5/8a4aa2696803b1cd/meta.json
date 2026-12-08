@@ -1,0 +1,27 @@
+{
+  "id": "8a4aa2696803b1cd",
+  "module": "engine_fd402a",
+  "family": "gray",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "din",
+      "width": 14
+    }
+  ],
+  "outputs": [
+    {
+      "name": "dout",
+      "width": 14
+    }
+  ],
+  "clock": null,
+  "checks": 758,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 3,
+  "sha256": {
+    "tb.v": "58054d147f5f0b3ed443d221f08c1233c2681edb45a56090223a8953f2f41c61",
+    "vectors.hex": "425133f309bbe69ce4c3356ed233d524d45716dbb9fc37ceb4dadea8caaba0a3",
+    "spec.md": "3489a98883c248977598b72c7c6f5588f5c0b2429e4ffbd87660f05565383e9e"
+  }
+}

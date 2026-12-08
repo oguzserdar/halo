@@ -1,0 +1,40 @@
+{
+  "id": "e110f38b5dfb0d78",
+  "module": "engine_594dc6",
+  "family": "debounce",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "clr_n",
+      "width": 1
+    },
+    {
+      "name": "sig_in",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "sig_out",
+      "width": 1
+    },
+    {
+      "name": "evt",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "clr_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 191,
+  "sha256": {
+    "tb.v": "1768ffa7635cdba80b354ffe2156cc2f0296eed6a77c6615a2f9132cbefd30b6",
+    "vectors.hex": "15db0980fb343640243a8044aec3f053b0c5b9c2a94d3a7b50f0815623638aac",
+    "spec.md": "57749ba61f00a3c7bc1ef49cb0bc29c5eb11d023a5ed364e842914b827249614"
+  }
+}

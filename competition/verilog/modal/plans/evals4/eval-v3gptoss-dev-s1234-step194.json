@@ -1,0 +1,42 @@
+{
+ "serve": {
+  "model": "/g/runs/20261206-002817-5cd71f/sft/checkpoint-194",
+  "revision": "/g/runs/20261206-002817-5cd71f/sft/checkpoint-194",
+  "served_name": "lightning-sft"
+ },
+ "steps": [
+  [
+   "sft-dev-s1234",
+   "sample",
+   [
+    "--model-revision",
+    "/g/runs/20261206-002817-5cd71f/sft/checkpoint-194",
+    "--tasks",
+    "items/dev-0b63d4ba",
+    "--n",
+    "1",
+    "--seed",
+    "1234",
+    "--thinking",
+    "on",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--stop-file",
+    "{out}/sft-dev-s1234.stop",
+    "--max-tokens",
+    "32768",
+    "--max-requests",
+    "213",
+    "--out",
+    "{out}/sft-dev-s1234.jsonl"
+   ]
+  ]
+ ],
+ "max_model_len": 36434,
+ "stop_if_length_share": {
+  "after": 40,
+  "share": 0.25
+ }
+}

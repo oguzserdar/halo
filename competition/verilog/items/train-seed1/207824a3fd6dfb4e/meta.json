@@ -1,0 +1,36 @@
+{
+  "id": "207824a3fd6dfb4e",
+  "module": "path_9a1d28",
+  "family": "lfsr",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "clr",
+      "width": 1
+    },
+    {
+      "name": "ce",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "value",
+      "width": 4
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "clr",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 72,
+  "sha256": {
+    "tb.v": "e23b869794e24fef1f00a2174243067f8182c9a6fc462ff77678463db6f07925",
+    "vectors.hex": "42974a7aa9a47867084822e0dec699e4a4eb96c3c9b261c00d703a62c30860b8",
+    "spec.md": "a869688f3b46bb113b59b8f298404d0e6bd4d3cfd35c99759e3ad3bcfd2e2f09"
+  }
+}

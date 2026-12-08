@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "checks": 512,
+    "constant_ceiling": 0.5,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "drop_top",
+      "off_by_one",
+      "skip_lsb",
+      "skip_msb",
+      "wrong_end",
+      "zero_value"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "zerocount",
+  "id": "7503eafb79c53395",
+  "module": "engine_094dc0",
+  "params": {
+    "flag": false,
+    "mode": "lzc",
+    "n": 9
+  }
+}

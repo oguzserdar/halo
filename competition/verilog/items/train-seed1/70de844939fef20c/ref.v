@@ -1,0 +1,49 @@
+module core_51c3ce_tbl (
+    input clk,
+    input rst_n,
+    input [1:0] x,
+    output [3:0] y
+);
+  reg [2:0] st;
+  reg [3:0] o;
+  always @(posedge clk) begin
+    if (!rst_n) st <= 3'd0;
+    else
+      case (st)
+        3'd0: case (x) 2'd0: st <= 3'd0; 2'd1: st <= 3'd1; 2'd2: st <= 3'd2; 2'd3: st <= 3'd3; endcase
+        3'd1: case (x) 2'd0: st <= 3'd1; 2'd1: st <= 3'd2; 2'd2: st <= 3'd3; 2'd3: st <= 3'd4; endcase
+        3'd2: case (x) 2'd0: st <= 3'd2; 2'd1: st <= 3'd3; 2'd2: st <= 3'd4; 2'd3: st <= 3'd5; endcase
+        3'd3: case (x) 2'd0: st <= 3'd3; 2'd1: st <= 3'd4; 2'd2: st <= 3'd5; 2'd3: st <= 3'd6; endcase
+        3'd4: case (x) 2'd0: st <= 3'd0; 2'd1: st <= 3'd1; 2'd2: st <= 3'd2; 2'd3: st <= 3'd3; endcase
+        3'd5: case (x) 2'd0: st <= 3'd1; 2'd1: st <= 3'd2; 2'd2: st <= 3'd3; 2'd3: st <= 3'd4; endcase
+        3'd6: case (x) 2'd0: st <= 3'd2; 2'd1: st <= 3'd3; 2'd2: st <= 3'd4; 2'd3: st <= 3'd5; endcase
+        default: st <= 3'd0;
+      endcase
+  end
+  always @* begin
+    case (st)
+      3'd0: o = 4'd0;
+      3'd1: o = 4'd1;
+      3'd2: o = 4'd2;
+      3'd3: o = 4'd3;
+      3'd4: o = 4'd8;
+      3'd5: o = 4'd9;
+      3'd6: o = 4'd10;
+      default: o = 4'd0;
+    endcase
+  end
+  assign y = o;
+endmodule
+
+module core_51c3ce (
+    input clk,
+    input rst_n,
+    input [1:0] c,
+    output v,
+    output [2:0] q
+);
+  wire [1:0] x_w = {c};
+  wire [3:0] y_w;
+  core_51c3ce_tbl u_tbl (.clk(clk), .rst_n(rst_n), .x(x_w), .y(y_w));
+  assign {v, q} = y_w;
+endmodule

@@ -1,0 +1,31 @@
+{
+  "id": "dd207351d3c0abe6",
+  "module": "block_f401ad",
+  "family": "hamming",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "rx",
+      "width": 31
+    }
+  ],
+  "outputs": [
+    {
+      "name": "d",
+      "width": 26
+    },
+    {
+      "name": "corr",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 1096,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 31,
+  "sha256": {
+    "tb.v": "94f3d2bb5377f6df37f020f4533272ba68d2a099c2b5418b32d52d085c825b84",
+    "vectors.hex": "3c86561b9b62639941be9650b725ee285ef2d694086b1692c5273927c63ffd62",
+    "spec.md": "d7733439eb5becf7e759fd0c650291ae488d6e04dd677cc9fcf0a95a6132eadb"
+  }
+}

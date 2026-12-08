@@ -1,0 +1,31 @@
+{
+  "id": "1d9064442c0af93d",
+  "module": "unit_0e56b4",
+  "family": "thermo",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 3
+    },
+    {
+      "name": "en",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 8
+    }
+  ],
+  "clock": null,
+  "checks": 32,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 16,
+  "sha256": {
+    "tb.v": "6b766b1fc7f65880353166e5efaf2a96766ff11afc910b8ad5fc2c494e74fc9d",
+    "vectors.hex": "6745ec32efd270bd435d630355f995a4add5437eff3d858b546e17f2ca13e8bc",
+    "spec.md": "44056f78f7d96489bb76daefc292f0e0fcc47ca98a5807d9c380fb772c93580d"
+  }
+}

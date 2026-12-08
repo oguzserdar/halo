@@ -1,0 +1,31 @@
+{
+  "id": "b0db87e6d9aa0fe5",
+  "module": "stage_53d3d6",
+  "family": "absdiff",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "lhs",
+      "width": 5
+    },
+    {
+      "name": "rhs",
+      "width": 5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "diff",
+      "width": 5
+    }
+  ],
+  "clock": null,
+  "checks": 1024,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 62,
+  "sha256": {
+    "tb.v": "26b230357b53ad31ce438910c87a00370f8a44d13ae6b0d504d1012d50423bb4",
+    "vectors.hex": "2d348baf5f0506caf1d469ece0d85be6377670ca3fab6f473fefc18b1f9f2dc2",
+    "spec.md": "f33b18a0572a845d7d3d0c5f42ce29e60906e4af7e7bc1f976594a52bfe61fc4"
+  }
+}

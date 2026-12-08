@@ -1,0 +1,27 @@
+{
+  "id": "gray_decode6",
+  "module": "gray_decode6",
+  "family": "gray",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "gray",
+      "width": 6
+    }
+  ],
+  "outputs": [
+    {
+      "name": "bin",
+      "width": 6
+    }
+  ],
+  "clock": null,
+  "checks": 64,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 1,
+  "sha256": {
+    "tb.v": "38d7715965ec930d78554c965b76c81102673e384f3e895966cad2fea6e9baf9",
+    "vectors.hex": "03448104bb4e24834c3f124542a1dbd3b108d69d17c7c0481f4228c188a9c110",
+    "spec.md": "5a2642f4c8775ba50965068a66ae2e8d6ebb491fd33463b7cf70967dd047d872"
+  }
+}

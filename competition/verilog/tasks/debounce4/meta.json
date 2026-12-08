@@ -1,0 +1,36 @@
+{
+  "id": "debounce4",
+  "module": "debounce4",
+  "family": "debounce",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "noisy",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "clean",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 192,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 100,
+  "sha256": {
+    "tb.v": "6d02c5ca2da21d70b4d4f287f4c02d3a8f43f355fd37bad69790897432024af4",
+    "vectors.hex": "3341100f19a450946df8bb0fc53851d14a88ae7562807e9b2b3f7d36071ea818",
+    "spec.md": "c8b1a2f38b90bcc8d908c3202742f38f7ccbb20702c2b6dee0449faf584e5c04"
+  }
+}

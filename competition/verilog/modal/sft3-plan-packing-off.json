@@ -1,0 +1,29 @@
+{
+ "steps": [
+  [
+   "render-gate",
+   "python3 competition/verilog/check_render_tokens.py --sft-config competition/verilog/configs/sft-lightning-verilog-lora-v3.yaml --chat-template-kwargs '{{\"enable_thinking\": true}}' --completions competition/verilog/data/train/base-think-pilot150/base_think_pilot150.jsonl --sft-rows competition/verilog/data/train/lightning_sft_thinking_v3.jsonl --sft-manifest competition/verilog/data/train/sft_thinking_v3_manifest.json"
+  ],
+  [
+   "sft-ep2-lora",
+   "torchrun --nproc_per_node=2 scripts/training/sft.py competition/verilog/configs/sft-lightning-verilog-lora-v3.yaml --packing=false --output_dir={run}/sft"
+  ]
+ ],
+ "deliver": [
+  "sft/checkpoint-*/resume_adapter"
+ ],
+ "download": "final",
+ "gpus": 2,
+ "checkpoints": 2,
+ "quoted_cap": {
+  "train": "torchrun --nproc_per_node=2 scripts/training/sft.py competition/verilog/configs/sft-lightning-verilog-lora-v3.yaml --packing=false --output_dir={run}/sft",
+  "rows_sha256": "015a9ed9c1b4c2d669a768699c787267860b25f67933f25e2f8e4caf2e3a9de7",
+  "epochs": 1,
+  "estimate_usd": "4.18",
+  "cap_usd": "6.69"
+ },
+ "memory_guard": {
+  "step": "sft-ep2-lora",
+  "fraction": 0.9
+ }
+}

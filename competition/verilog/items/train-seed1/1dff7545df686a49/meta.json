@@ -1,0 +1,36 @@
+{
+  "id": "1dff7545df686a49",
+  "module": "logic_a24371",
+  "family": "lfsr",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "srst_n",
+      "width": 1
+    },
+    {
+      "name": "step",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "width": 6
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "srst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 86,
+  "sha256": {
+    "tb.v": "3b1770483c608aec79c39e58d1c028986aa74e93a9ac8a51ef9fb061db213ed0",
+    "vectors.hex": "517d14e217d56a4eba902ab930c1e6431015066ab179aff924ca3a794a976392",
+    "spec.md": "3f739115873ee3e39613ac9f682af050af1fb385f6c82fc1d3b49386ec3de93d"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "tick_div5",
+  "module": "tick_div5",
+  "family": "divider",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "en",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "phase",
+      "width": 3
+    },
+    {
+      "name": "tick",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 192,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 41,
+  "sha256": {
+    "tb.v": "ceac0985f08566370a398cd4358c3e042220825899cc228d869cdadf6f0b8fb6",
+    "vectors.hex": "052b808c9e06bc16fefa7bc5e1a2e602831853dea48aa5e8c3388a66a219d249",
+    "spec.md": "0678732b5ff74871c27f56db4954196780e5a54ee4385176e5000c0612cb644d"
+  }
+}

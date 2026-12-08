@@ -1,0 +1,36 @@
+{
+  "id": "f1d07e8d1f888991",
+  "module": "logic_c285ac",
+  "family": "traffic",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst_n",
+      "width": 1
+    },
+    {
+      "name": "req",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "light",
+      "width": 3
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 232,
+  "sha256": {
+    "tb.v": "ec291d172a136288d87805f1f3c604a1a6260c9f47b8f001e083803c29378c80",
+    "vectors.hex": "a1e3129f38d4cc0ffdc2ada4d35e7825e7452d4ba0f5d549c3e072b5a79872a5",
+    "spec.md": "7e378957bd6404bb8c28893563d40502ec7e3b9f2307d38f704239ba7db7d6ef"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "1813dd54c984bdc7",
+  "module": "logic_c9e0e7",
+  "family": "handshake",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "iv",
+      "width": 1
+    },
+    {
+      "name": "id",
+      "width": 1
+    },
+    {
+      "name": "ordy",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "irdy",
+      "width": 1
+    },
+    {
+      "name": "ov",
+      "width": 1
+    },
+    {
+      "name": "od",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 267,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 65,
+  "sha256": {
+    "tb.v": "2045a7427eefa4cb8f3b545e487e0066a514fec93fd01664da225ce973105d4c",
+    "vectors.hex": "c417cd1f79841b70a67a5c73871db5e1de343fdbb1a6852f63f881ab9c468d89",
+    "spec.md": "3c313a5500a982609a39e6dd1ba9994edc33d05175dbdd874b81643fe00cb047"
+  }
+}

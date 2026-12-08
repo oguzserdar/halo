@@ -1,0 +1,36 @@
+{
+  "id": "1b5f26f2f2c8e489",
+  "module": "stage_cabe54",
+  "family": "lfsr",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "clr_n",
+      "width": 1
+    },
+    {
+      "name": "ce",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "value",
+      "width": 8
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "clr_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 64,
+  "sha256": {
+    "tb.v": "0fa11a9fe9dcc0dd0e6801373e628fd34acf30593d2e60fec236dd5068a0afa2",
+    "vectors.hex": "024567a7457170bb09dd8ad2a9a518659473945d156a43e08fedecfdb226d9ea",
+    "spec.md": "d0753ea33094bd081f020c66ea37706e4efd47c482d31680b4cde1f7aec6f0c4"
+  }
+}

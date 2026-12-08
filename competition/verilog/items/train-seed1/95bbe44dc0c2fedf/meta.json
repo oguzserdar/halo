@@ -1,0 +1,40 @@
+{
+  "id": "95bbe44dc0c2fedf",
+  "module": "logic_ca6dff",
+  "family": "vending",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "cin",
+      "width": 2
+    }
+  ],
+  "outputs": [
+    {
+      "name": "dispense",
+      "width": 1
+    },
+    {
+      "name": "bal",
+      "width": 3
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 83,
+  "sha256": {
+    "tb.v": "899144049aaa1ed54dd7cf17641f3c143b1a615a315458a26108a3d5920a2222",
+    "vectors.hex": "765f03ec7afd67cdbcfaf8caf5c75f5a92bcdbc30f74214f5e0f16fadc717a94",
+    "spec.md": "394b9f1c6a24f8d5e17cac366d485f269a08d3a87d54fed1c4732cabe5540d48"
+  }
+}

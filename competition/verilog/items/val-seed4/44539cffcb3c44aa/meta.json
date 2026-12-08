@@ -1,0 +1,27 @@
+{
+  "id": "44539cffcb3c44aa",
+  "module": "logic_dad806",
+  "family": "bitfield",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 9
+    }
+  ],
+  "outputs": [
+    {
+      "name": "q",
+      "width": 4
+    }
+  ],
+  "clock": null,
+  "checks": 512,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 32,
+  "sha256": {
+    "tb.v": "edc9fb2a2c7e6e0e9b9439ed24331f9cb615438c772adc65c334464029afc3dd",
+    "vectors.hex": "1284dd04d6afeb8e4d32594fc36efa1d54a4f04bef99af091b4b406b6a1479c2",
+    "spec.md": "0571c05c8f4dd3b07a79a27976264db76df0fff21f3b1e13f1d96bd1980907c6"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "d75452a9c9fc0235",
+  "module": "engine_deca1c",
+  "family": "randfsm",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst_n",
+      "width": 1
+    },
+    {
+      "name": "a",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "q",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 226,
+  "sha256": {
+    "tb.v": "edbc351313f52feff935215317c0601cb8c871699c99d403daa31924e37c2d37",
+    "vectors.hex": "5887fa966bbfb345a8bb256c1773b7131b7adb882303f7811c82bda7165f7828",
+    "spec.md": "d14983781749d9c83bda80fbe4f73b0a72fa0cb9891c379a7c2f0b020e5569a0"
+  }
+}

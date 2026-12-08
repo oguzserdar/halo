@@ -1,0 +1,36 @@
+{
+  "id": "937046b189e564de",
+  "module": "core_c57bd7",
+  "family": "seqdetect",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "x",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "hit",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 320,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 260,
+  "sha256": {
+    "tb.v": "9c1d103578d1218df6a15e4201c685374e7ea8366619a2eb2df2b87cfe8dfbc8",
+    "vectors.hex": "80d0ee9e8ad153a0769c91c03eaf2e602fa50d35b442a4b5bc693950354efe56",
+    "spec.md": "09d78403871f7d4a1d0c3fd967a525f85b73bbafe2f392e781e74f63a1cfc23e"
+  }
+}

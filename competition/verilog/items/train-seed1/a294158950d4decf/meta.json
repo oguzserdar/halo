@@ -1,0 +1,31 @@
+{
+  "id": "a294158950d4decf",
+  "module": "stage_b655e4",
+  "family": "shifter",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 5
+    },
+    {
+      "name": "s",
+      "width": 3
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 5
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 79,
+  "sha256": {
+    "tb.v": "e08016865729a7e16dcb6508412b40d9d546d5c73a631e7da3455094a0609171",
+    "vectors.hex": "489f90b26a4c93d62cfe95b331ff5f62b2d266507068d10b5f3ec2ad85253343",
+    "spec.md": "f707746a2df366488bb75b2c3a4f470b52b26ba63280071f802ff2344f360410"
+  }
+}

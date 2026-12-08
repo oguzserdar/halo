@@ -1,0 +1,16 @@
+Icarus Verilog 13.0, prebuilt for the public Halo image (public.ecr.aws/whitecircle/halo:hopper-1.3.0, Ubuntu 24.04,
+x86-64), so scoring installs nothing at run time.
+
+Source: https://github.com/steveicarus/iverilog tag v13_0, commit dfeee909ed9f20b4870dd93423156c0170c0e1ff.
+The same source is in iverilog-v13_0-source.tar.gz (sha256 c897bbfa9848688982c6d5c30529fc29d68df0b9ff22ffa73bad89db73a7ce49).
+License: GPL-2.0-or-later, see COPYING.
+
+Built inside that image with: sh autoconf.sh; ./configure --prefix=/opt/icarus; make; make install; strip
+--strip-unneeded on the ELF files; share/, include/, lib/libvpi.a and bin/iverilog-vpi removed. The binaries need only
+libc, libm, libstdc++, libgcc_s, libz and libbz2, all in the image. score.py copies this tree to a temporary directory,
+sets the executable bits and runs `iverilog -B <copy>/lib/ivl` and `vvp -M <copy>/lib/ivl`, so the /opt/icarus path
+compiled into lib/ivl/vvp.conf is never used.
+
+Tested in the stock image with apt, dpkg, pip, python -m pip and uv blocked, no Icarus on PATH and every executable
+bit removed from the checkout: preflight, gen_bench --check, 216/216 planted controls, the generator on both splits and
+45 unit tests passed.

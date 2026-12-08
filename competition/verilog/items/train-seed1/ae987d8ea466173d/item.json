@@ -1,0 +1,38 @@
+{
+  "checks": {
+    "checks": 360,
+    "constant_ceiling": 0.0778,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "dir_flip",
+      "enable_ignored",
+      "load_needs_en",
+      "reset_polarity",
+      "seed_wrong",
+      "tap_drop",
+      "tap_shift",
+      "xnor"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset",
+      "swap_halves"
+    ]
+  },
+  "family": "lfsr",
+  "id": "ae987d8ea466173d",
+  "module": "block_453e58",
+  "params": {
+    "dir": "right",
+    "form": "fibonacci",
+    "load": true,
+    "n": 7,
+    "reset_low": true,
+    "seed": 75,
+    "taps": [
+      0,
+      1
+    ]
+  }
+}

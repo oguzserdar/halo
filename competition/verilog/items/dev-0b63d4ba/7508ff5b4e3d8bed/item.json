@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "checks": 724,
+    "constant_ceiling": 0.0055,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "bit_order",
+      "data_order",
+      "invert_parity",
+      "missing_term",
+      "overall_data_only",
+      "swap_parity",
+      "wrong_cover"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "hamming",
+  "id": "7508ff5b4e3d8bed",
+  "module": "logic_566535",
+  "params": {
+    "code": "16_11",
+    "data_order": "asc",
+    "first_at": "msb",
+    "op": "encode"
+  }
+}

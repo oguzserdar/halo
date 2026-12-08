@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "checks": 128,
+    "constant_ceiling": 0.0547,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "bit_order",
+      "data_order",
+      "err_partial",
+      "no_correct",
+      "off_by_one",
+      "syn_drop",
+      "syn_swap"
+    ],
+    "mutants_unproven": [],
+    "required_caught": []
+  },
+  "family": "hamming",
+  "id": "672b680ea88b7551",
+  "module": "engine_3aa4d4",
+  "params": {
+    "code": "7_4",
+    "data_order": "desc",
+    "first_at": "msb",
+    "op": "decode"
+  }
+}

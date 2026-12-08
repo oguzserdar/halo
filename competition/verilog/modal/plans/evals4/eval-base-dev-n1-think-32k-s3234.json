@@ -1,0 +1,42 @@
+{
+ "serve": {
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+  "revision": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+  "served_name": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+ },
+ "steps": [
+  [
+   "base-dev-s3234",
+   "sample",
+   [
+    "--model-revision",
+    "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+    "--tasks",
+    "items/dev-0b63d4ba",
+    "--n",
+    "1",
+    "--seed",
+    "3234",
+    "--thinking",
+    "on",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--stop-file",
+    "{out}/base-dev-s3234.stop",
+    "--max-tokens",
+    "32768",
+    "--max-requests",
+    "213",
+    "--out",
+    "{out}/base-dev-s3234.jsonl"
+   ]
+  ]
+ ],
+ "max_model_len": 36434,
+ "stop_if_length_share": {
+  "after": 40,
+  "share": 0.25
+ }
+}

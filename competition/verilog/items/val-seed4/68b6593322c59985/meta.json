@@ -1,0 +1,36 @@
+{
+  "id": "68b6593322c59985",
+  "module": "core_ccd650",
+  "family": "oneshot",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset",
+      "width": 1
+    },
+    {
+      "name": "start",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "active",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 219,
+  "sha256": {
+    "tb.v": "c944c1be6103d462ef1b3355a0959c6ef931a23d05c2298b6c7060b2e18cac17",
+    "vectors.hex": "0c97337d82496f50a0b3f968d9cfb4ed31ffb7e82bf59aa0687de06839603d08",
+    "spec.md": "0e3cf6b93d5c4d933cd6e26b09528db0359c991f1f3594af4c291d7f3d721313"
+  }
+}

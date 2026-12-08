@@ -1,0 +1,27 @@
+{
+  "id": "4e98f63c4d2e9d75",
+  "module": "block_9e65a6",
+  "family": "bitfield",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 5
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 8,
+  "sha256": {
+    "tb.v": "895c95f78aec00e644521d9fe01b67fce31adeec3759003c4066542677f9c629",
+    "vectors.hex": "1fe3faa73463bfa59a5d30f12b2faff7e82e704bf24284f0175948fcaec9f94a",
+    "spec.md": "a746a1c4ce186d09d31cf383e55ccb24193a845c3332873a138a38a9b21da6d9"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "8d89fe92aecd4b64",
+  "module": "engine_a700c5",
+  "family": "lfsr",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset_n",
+      "width": 1
+    },
+    {
+      "name": "enable",
+      "width": 1
+    },
+    {
+      "name": "ld",
+      "width": 1
+    },
+    {
+      "name": "data",
+      "width": 5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "state",
+      "width": 5
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 54,
+  "sha256": {
+    "tb.v": "78984f90a8cef5b2cb36aacec3f1a6c9345d756cf4cff058923b5e31a6697567",
+    "vectors.hex": "f553e4085cc03f4ae805e8f0af8b42b03b99af6a5d1386bf8a1989ca40b00ac3",
+    "spec.md": "ae7aa3e4e2061515126d66ddc8c9ae466d2cabf702244246382be5b4a4a2df44"
+  }
+}

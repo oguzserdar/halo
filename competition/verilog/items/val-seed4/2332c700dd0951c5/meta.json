@@ -1,0 +1,27 @@
+{
+  "id": "2332c700dd0951c5",
+  "module": "engine_535216",
+  "family": "bitfield",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "din",
+      "width": 14
+    }
+  ],
+  "outputs": [
+    {
+      "name": "dout",
+      "width": 14
+    }
+  ],
+  "clock": null,
+  "checks": 532,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 7,
+  "sha256": {
+    "tb.v": "64bd433a14c6c0b36b7152c651e72e84306f688028966170e81892ba2015628c",
+    "vectors.hex": "ea932c8d0378a01772330b0ad3172ce484d463d2f46b4f439311358bf88e7994",
+    "spec.md": "ae6e854306ad6bfdb6d89105b8f9014b123b4325b880d7fa8b00b35b1c32b5a2"
+  }
+}

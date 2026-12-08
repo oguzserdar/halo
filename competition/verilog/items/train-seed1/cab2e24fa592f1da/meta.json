@@ -1,0 +1,40 @@
+{
+  "id": "cab2e24fa592f1da",
+  "module": "stage_b60893",
+  "family": "vending",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst_n",
+      "width": 1
+    },
+    {
+      "name": "cin",
+      "width": 2
+    }
+  ],
+  "outputs": [
+    {
+      "name": "dispense",
+      "width": 1
+    },
+    {
+      "name": "ret",
+      "width": 3
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 208,
+  "sha256": {
+    "tb.v": "505eb2a76a2a5b938fb898509d4d3e97fe0e4a6c6c3a2a4ec08d29410f9b4a81",
+    "vectors.hex": "e9ef85d734b6a3202535f142ce7eb821e646ca00255d591e3df6b7cde9a1b698",
+    "spec.md": "bc9035c866cc42f2004d2e1c7d98ac7c7bdba5097b96f507537b1c425c2851b2"
+  }
+}

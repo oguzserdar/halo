@@ -1,0 +1,148 @@
+== offline-grpo-lightning-verilog-real-lora.yaml
+  UPSTREAM model_name_or_path               examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     moe_balancing                    halo/configs/script_arguments.py:344
+  HALO     expert_parallel_size             halo/configs/parallelism_arguments.py:21
+  HALO     dataset                          halo/configs/script_arguments.py:194
+  HALO     test_size                        halo/configs/script_arguments.py:211
+  HALO     loss_type                        halo/configs/grpo_offline.py:89
+  HALO     initial_min_log_prob             halo/configs/grpo_offline.py:74
+  HALO     use_chunked_grpo_logprobs        halo/configs/grpo.py:353
+  UPSTREAM per_device_train_batch_size      examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM per_device_eval_batch_size       examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM gradient_accumulation_steps      examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM max_steps                        examples/grpo/environmental/gemma4/sglang/gemma4-26b-a4b-code-contests-full-ep1.yaml
+  HALO     gradient_checkpointing           halo/configs/preference.py:89
+  UPSTREAM gradient_checkpointing_kwargs    examples/classification/qwen3_5/clf-qwen3.5-9b-mage.yaml
+  HALO     learning_rate                    halo/configs/preference.py:87
+  UPSTREAM weight_decay                     examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM lr_scheduler_type                examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM warmup_steps                     examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     max_prompt_length                halo/configs/grpo_offline.py:31
+  HALO     max_completion_length            halo/configs/grpo_offline.py:38
+  UPSTREAM output_dir                       examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM save_steps                       examples/distillation/lfm2/self-distill-lfm2.5-vl-1.6b.yaml
+  UPSTREAM save_total_limit                 examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM save_only_model                  examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM eval_strategy                    examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM eval_steps                       examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     generate_eval_examples           halo/configs/script_arguments.py:427
+  HALO     logging_steps                    halo/configs/preference.py:88
+  UPSTREAM logging_first_step               examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM report_to                        examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM dataloader_num_workers           examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     remove_unused_columns            halo/configs/classification.py:33
+  UPSTREAM dataloader_drop_last             examples/embedding/gemma4/embedding-gemma4-26b-a4b-gooaq-ep.yaml
+  UPSTREAM use_peft                         examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM lora_r                           examples/grpo/environmental/gemma4/sglang/gemma4-26b-a4b-code-contests-lora-ep1.yaml
+  UPSTREAM lora_alpha                       examples/distillation/qwen3_5/distill-qwen3.5-9b-from-qwen3.6-35b-a3b.yaml
+  UPSTREAM lora_target_modules              examples/distillation/qwen3_5/distill-qwen3.5-9b-from-qwen3.6-35b-a3b.yaml
+  HALO     merge_expert_lora_on_save        halo/configs/parallelism_arguments.py:38
+  HALO     pad_token                        halo/configs/script_arguments.py:226
+  VALUE    moe_balancing: none                     examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  VALUE    loss_type: dapo                     examples/grpo/environmental/gemma4/sglang/gemma4-26b-a4b-code-contests-full-ep1.yaml
+  VALUE    use_chunked_grpo_logprobs: true                     examples/grpo/environmental/gemma4/sglang/gemma4-26b-a4b-code-contests-full-ep1.yaml
+  VALUE    gradient_checkpointing: true                     examples/classification/qwen3_5/clf-qwen3.5-9b-mage.yaml
+  VALUE    lr_scheduler_type: cosine                   examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  VALUE    save_only_model: true                     examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  VALUE    eval_strategy: steps                    examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  VALUE    generate_eval_examples: false                    halo bool field halo/configs/script_arguments.py:427
+  VALUE    report_to: []                       examples/grpo/online/gptoss/online-grpo-gptoss-20b-ep-smoke.yaml
+  VALUE    remove_unused_columns: false                    examples/distillation/lfm2/self-distill-lfm2.5-vl-1.6b.yaml
+  VALUE    dataloader_drop_last: true                     examples/embedding/gemma4/embedding-gemma4-26b-a4b-gooaq-ep.yaml
+  VALUE    use_peft: true                     examples/distillation/qwen3_5/distill-qwen3.5-9b-from-qwen3.6-35b-a3b.yaml
+  VALUE    merge_expert_lora_on_save: true                     examples/grpo/environmental/gptoss/sglang/gptoss-20b-code-contests-lora-ep1.yaml
+== offline-grpo-lightning-verilog-real.yaml
+  UPSTREAM model_name_or_path               examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     moe_balancing                    halo/configs/script_arguments.py:344
+  HALO     expert_parallel_size             halo/configs/parallelism_arguments.py:21
+  HALO     dataset                          halo/configs/script_arguments.py:194
+  HALO     test_size                        halo/configs/script_arguments.py:211
+  HALO     loss_type                        halo/configs/grpo_offline.py:89
+  HALO     initial_min_log_prob             halo/configs/grpo_offline.py:74
+  HALO     use_chunked_grpo_logprobs        halo/configs/grpo.py:353
+  UPSTREAM per_device_train_batch_size      examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM per_device_eval_batch_size       examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM gradient_accumulation_steps      examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM max_steps                        examples/grpo/environmental/gemma4/sglang/gemma4-26b-a4b-code-contests-full-ep1.yaml
+  HALO     gradient_checkpointing           halo/configs/preference.py:89
+  UPSTREAM gradient_checkpointing_kwargs    examples/classification/qwen3_5/clf-qwen3.5-9b-mage.yaml
+  HALO     learning_rate                    halo/configs/preference.py:87
+  UPSTREAM weight_decay                     examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM lr_scheduler_type                examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM warmup_steps                     examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     max_prompt_length                halo/configs/grpo_offline.py:31
+  HALO     max_completion_length            halo/configs/grpo_offline.py:38
+  UPSTREAM output_dir                       examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM save_steps                       examples/distillation/lfm2/self-distill-lfm2.5-vl-1.6b.yaml
+  UPSTREAM save_total_limit                 examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM save_only_model                  examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM eval_strategy                    examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM eval_steps                       examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     generate_eval_examples           halo/configs/script_arguments.py:427
+  HALO     logging_steps                    halo/configs/preference.py:88
+  UPSTREAM logging_first_step               examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM report_to                        examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM dataloader_num_workers           examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     remove_unused_columns            halo/configs/classification.py:33
+  UPSTREAM dataloader_drop_last             examples/embedding/gemma4/embedding-gemma4-26b-a4b-gooaq-ep.yaml
+  UPSTREAM use_peft                         examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     pad_token                        halo/configs/script_arguments.py:226
+  VALUE    moe_balancing: none                     examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  VALUE    loss_type: dapo                     examples/grpo/environmental/gemma4/sglang/gemma4-26b-a4b-code-contests-full-ep1.yaml
+  VALUE    use_chunked_grpo_logprobs: true                     examples/grpo/environmental/gemma4/sglang/gemma4-26b-a4b-code-contests-full-ep1.yaml
+  VALUE    gradient_checkpointing: true                     examples/classification/qwen3_5/clf-qwen3.5-9b-mage.yaml
+  VALUE    lr_scheduler_type: cosine                   examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  VALUE    save_only_model: true                     examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  VALUE    eval_strategy: steps                    examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  VALUE    generate_eval_examples: false                    halo bool field halo/configs/script_arguments.py:427
+  VALUE    report_to: []                       examples/grpo/online/gptoss/online-grpo-gptoss-20b-ep-smoke.yaml
+  VALUE    remove_unused_columns: false                    examples/distillation/lfm2/self-distill-lfm2.5-vl-1.6b.yaml
+  VALUE    dataloader_drop_last: true                     examples/embedding/gemma4/embedding-gemma4-26b-a4b-gooaq-ep.yaml
+  VALUE    use_peft: false                    examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+== offline-grpo-lightning-verilog-smoke.yaml
+  UPSTREAM model_name_or_path               examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     moe_balancing                    halo/configs/script_arguments.py:344
+  HALO     expert_parallel_size             halo/configs/parallelism_arguments.py:21
+  HALO     dataset                          halo/configs/script_arguments.py:194
+  HALO     test_size                        halo/configs/script_arguments.py:211
+  HALO     loss_type                        halo/configs/grpo_offline.py:89
+  HALO     initial_min_log_prob             halo/configs/grpo_offline.py:74
+  HALO     use_chunked_grpo_logprobs        halo/configs/grpo.py:353
+  UPSTREAM per_device_train_batch_size      examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM per_device_eval_batch_size       examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM gradient_accumulation_steps      examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM max_steps                        examples/grpo/environmental/gemma4/sglang/gemma4-26b-a4b-code-contests-full-ep1.yaml
+  HALO     gradient_checkpointing           halo/configs/preference.py:89
+  UPSTREAM gradient_checkpointing_kwargs    examples/classification/qwen3_5/clf-qwen3.5-9b-mage.yaml
+  HALO     learning_rate                    halo/configs/preference.py:87
+  UPSTREAM weight_decay                     examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM lr_scheduler_type                examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM warmup_steps                     examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     max_prompt_length                halo/configs/grpo_offline.py:31
+  HALO     max_completion_length            halo/configs/grpo_offline.py:38
+  UPSTREAM output_dir                       examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM save_strategy                    examples/grpo/online/gptoss/online-grpo-gptoss-20b-ep-smoke.yaml
+  UPSTREAM eval_strategy                    examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM eval_steps                       examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     generate_eval_examples           halo/configs/script_arguments.py:427
+  HALO     logging_steps                    halo/configs/preference.py:88
+  UPSTREAM logging_first_step               examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM report_to                        examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  UPSTREAM dataloader_num_workers           examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     remove_unused_columns            halo/configs/classification.py:33
+  UPSTREAM dataloader_drop_last             examples/embedding/gemma4/embedding-gemma4-26b-a4b-gooaq-ep.yaml
+  UPSTREAM use_peft                         examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  HALO     pad_token                        halo/configs/script_arguments.py:226
+  VALUE    moe_balancing: none                     examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  VALUE    loss_type: dapo                     examples/grpo/environmental/gemma4/sglang/gemma4-26b-a4b-code-contests-full-ep1.yaml
+  VALUE    use_chunked_grpo_logprobs: true                     examples/grpo/environmental/gemma4/sglang/gemma4-26b-a4b-code-contests-full-ep1.yaml
+  VALUE    gradient_checkpointing: true                     examples/classification/qwen3_5/clf-qwen3.5-9b-mage.yaml
+  VALUE    lr_scheduler_type: cosine                   examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  VALUE    save_strategy: "no"                     examples/grpo/online/gptoss/online-grpo-gptoss-20b-ep-smoke.yaml
+  VALUE    eval_strategy: steps                    examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+  VALUE    generate_eval_examples: false                    halo bool field halo/configs/script_arguments.py:427
+  VALUE    report_to: []                       examples/grpo/online/gptoss/online-grpo-gptoss-20b-ep-smoke.yaml
+  VALUE    remove_unused_columns: false                    examples/distillation/lfm2/self-distill-lfm2.5-vl-1.6b.yaml
+  VALUE    dataloader_drop_last: true                     examples/embedding/gemma4/embedding-gemma4-26b-a4b-gooaq-ep.yaml
+  VALUE    use_peft: false                    examples/classification/gptoss/clf-gptoss-20b-mage-ep.yaml
+0 unresolved key(s) or value(s)

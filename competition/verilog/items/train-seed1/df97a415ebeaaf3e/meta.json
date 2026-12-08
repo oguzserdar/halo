@@ -1,0 +1,52 @@
+{
+  "id": "df97a415ebeaaf3e",
+  "module": "cell_930bd6",
+  "family": "handshake",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst_n",
+      "width": 1
+    },
+    {
+      "name": "up_vld",
+      "width": 1
+    },
+    {
+      "name": "up_dat",
+      "width": 1
+    },
+    {
+      "name": "dn_rdy",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "up_rdy",
+      "width": 1
+    },
+    {
+      "name": "dn_vld",
+      "width": 1
+    },
+    {
+      "name": "dn_dat",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 240,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 121,
+  "sha256": {
+    "tb.v": "f68d2bd54e6fbeaba6dfa219d012d48a5e010c863fbbf0a4ec716f39f7cc81ea",
+    "vectors.hex": "1efa03a1102f95b5729b34db2574698c1c9df81e2dcbbd2282dfa3aae9b28cbe",
+    "spec.md": "f31af02483d98ab1fed4afc47abd65c5414b0c5e9f76c13c99389273132a5550"
+  }
+}

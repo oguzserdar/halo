@@ -1,0 +1,35 @@
+{
+  "id": "2b112842ae19bc82",
+  "module": "stage_aab1b8",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "lhs",
+      "width": 4
+    },
+    {
+      "name": "rhs",
+      "width": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "f_le",
+      "width": 1
+    },
+    {
+      "name": "f_ge",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 120,
+  "sha256": {
+    "tb.v": "949acc5e42ca2256cfd6efcc431d8b22f43182d63d97fa1dce4dada86ded08cd",
+    "vectors.hex": "a250bf01e6ae0975b0e9b2ae3c0898c4f9c05fb323b8fcba753324a1760ca7db",
+    "spec.md": "ac419d8274e2819264aebb0a8edddda975604febcf3f82700542c58d46e97312"
+  }
+}

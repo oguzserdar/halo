@@ -1,0 +1,40 @@
+{
+  "id": "a9c622bfe88a4809",
+  "module": "unit_e13dfd",
+  "family": "counter",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "srst_n",
+      "width": 1
+    },
+    {
+      "name": "step",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "cnt",
+      "width": 3
+    },
+    {
+      "name": "done",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "srst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 135,
+  "sha256": {
+    "tb.v": "b161462de2d3c4889cabede32b3ef11b93f79e537d7c10fa7d2d7220faa96ce8",
+    "vectors.hex": "067cc95a45e234fb386f606572333fcb75e4b43cd4d403580335acbf17dfdfd0",
+    "spec.md": "d77b3844798512e306367d4f00105745fbd854cdcf226b0a78c6c536e2bfd791"
+  }
+}

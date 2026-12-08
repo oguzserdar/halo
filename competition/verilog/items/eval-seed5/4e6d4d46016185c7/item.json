@@ -1,0 +1,83 @@
+{
+  "checks": {
+    "checks": 364,
+    "constant_ceiling": 0.6758,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "input_swap",
+      "late_output",
+      "next_first",
+      "next_last",
+      "out_flip",
+      "reset_polarity",
+      "reset_state",
+      "stay"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset",
+      "fsm_edge:S0/0->S0",
+      "fsm_edge:S1/0->S1",
+      "fsm_edge:S2/0->S0",
+      "fsm_edge:S3/0->S0",
+      "fsm_edge:S4/0->S1",
+      "fsm_edge:S5/0->S0"
+    ]
+  },
+  "family": "randfsm",
+  "id": "4e6d4d46016185c7",
+  "module": "logic_3358cc",
+  "params": {
+    "next": [
+      [
+        5,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        3,
+        4,
+        2,
+        4
+      ],
+      [
+        1,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        5,
+        1,
+        2
+      ],
+      [
+        3,
+        5,
+        4,
+        4
+      ]
+    ],
+    "nin": 2,
+    "nout": 1,
+    "out": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "reset_low": false,
+    "states": 6
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "checks": 360,
+    "constant_ceiling": 0.2194,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "dir_flip",
+      "early_wrap",
+      "enable_ignored",
+      "no_wrap",
+      "reset_polarity",
+      "reset_value",
+      "tick_early",
+      "tick_late"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset"
+    ]
+  },
+  "family": "counter",
+  "id": "9cf02bc107313e49",
+  "module": "logic_ed256b",
+  "params": {
+    "dir": "up",
+    "m": 7,
+    "reset_low": false,
+    "tick": "terminal"
+  }
+}

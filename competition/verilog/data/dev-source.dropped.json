@@ -1,0 +1,2362 @@
+[
+ {
+  "detail": "27ba02bd9c1575b4",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 360,
+   "constant_ceiling": 0.5222,
+   "exhaustive": false,
+   "family": "debounce",
+   "id": "27ba02bd9c1575b4",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "count_long",
+    "count_short",
+    "no_clear",
+    "reset_keeps_count",
+    "reset_polarity",
+    "reset_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "edge": "none",
+    "k": 4,
+    "reset_low": false,
+    "reset_value": 0
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 1,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "357c123e878699be",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 128,
+   "constant_ceiling": 0.0547,
+   "exhaustive": true,
+   "family": "hamming",
+   "id": "357c123e878699be",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "bit_order",
+    "data_order",
+    "err_partial",
+    "no_correct",
+    "off_by_one",
+    "syn_drop",
+    "syn_swap"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "code": "7_4",
+    "data_order": "desc",
+    "first_at": "lsb",
+    "op": "decode"
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 3,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 256,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "700f655322efbedd",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lzc",
+    "n": 8
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 6,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 12, 'signed': True} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 764,
+   "constant_ceiling": 0.0327,
+   "exhaustive": false,
+   "family": "absdiff",
+   "id": "77fe13b333b8bc21",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 12,
+    "signed": true
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 7,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "74f11ea3b31d00f2",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 16,
+   "constant_ceiling": 0.0625,
+   "exhaustive": true,
+   "family": "hamming",
+   "id": "74f11ea3b31d00f2",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "bit_order",
+    "data_order",
+    "invert_parity",
+    "missing_term",
+    "swap_parity",
+    "wrong_cover"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "code": "7_4",
+    "data_order": "asc",
+    "first_at": "lsb",
+    "op": "encode"
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 13,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 772,
+   "constant_ceiling": 0.3562,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "8370911d0337b2e5",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_mid",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "msb_index",
+    "n": 14
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 16,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 4, 'signed': False} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 256,
+   "constant_ceiling": 0.0625,
+   "exhaustive": true,
+   "family": "absdiff",
+   "id": "018675c044f5076d",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 4,
+    "signed": false
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 17,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 256,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "e8b8b164ada37d0b",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "tzc",
+    "n": 8
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 20,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 762,
+   "constant_ceiling": 0.3937,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "576fdd87804d7052",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lsb_index",
+    "n": 12
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 25,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 782,
+   "constant_ceiling": 0.3453,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "d362135c9c8e82ec",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "tzc",
+    "n": 16
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 30,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "db65ca75f149c08a",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 16,
+   "constant_ceiling": 0.0625,
+   "exhaustive": true,
+   "family": "hamming",
+   "id": "db65ca75f149c08a",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "bit_order",
+    "data_order",
+    "invert_parity",
+    "missing_term",
+    "swap_parity",
+    "wrong_cover"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "code": "7_4",
+    "data_order": "asc",
+    "first_at": "msb",
+    "op": "encode"
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 36,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 772,
+   "constant_ceiling": 0.3718,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "315943c3cdbeb0c4",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "tzc",
+    "n": 14
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 45,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "f01136ab6232fe93",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 360,
+   "constant_ceiling": 0.5,
+   "exhaustive": false,
+   "family": "debounce",
+   "id": "f01136ab6232fe93",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "count_long",
+    "count_short",
+    "no_clear",
+    "pulse_edge",
+    "pulse_level",
+    "reset_keeps_count",
+    "reset_polarity",
+    "reset_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "edge": "both",
+    "k": 4,
+    "reset_low": true,
+    "reset_value": 0
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 46,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 512,
+   "constant_ceiling": 0.502,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "e50702ed790f2489",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lsb_index",
+    "n": 9
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 50,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 10, 'signed': False} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 764,
+   "constant_ceiling": 0.0301,
+   "exhaustive": false,
+   "family": "absdiff",
+   "id": "37c3a5f5d2b8686a",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 10,
+    "signed": false
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 51,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "75a175bd3f1cc7de",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 16,
+   "constant_ceiling": 0.0625,
+   "exhaustive": true,
+   "family": "gray",
+   "id": "75a175bd3f1cc7de",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "as_b2g",
+    "exclusive",
+    "from_lsb",
+    "lsb_pass",
+    "mid_pass",
+    "mid_xnor",
+    "msb_xor",
+    "reverse"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "dir": "g2b",
+    "n": 4
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 52,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 9, 'signed': True} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 764,
+   "constant_ceiling": 0.034,
+   "exhaustive": false,
+   "family": "absdiff",
+   "id": "b2bda5ba5dac1354",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 9,
+    "signed": true
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 55,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "hamming: 8-bit SECDED decode refused: its corrected flag is the input parity, a training popcount bit",
+  "reason": "hamming: refused shape",
+  "row": {
+   "checks": 256,
+   "constant_ceiling": 0.0312,
+   "exhaustive": true,
+   "family": "hamming",
+   "id": "2813c82a11fd9b0d",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "bit_order",
+    "cor_partial",
+    "data_order",
+    "ded_no_parity",
+    "no_correct",
+    "no_gate",
+    "syn_drop",
+    "syn_swap"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "code": "8_4",
+    "data_order": "desc",
+    "first_at": "msb",
+    "op": "decode"
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 58,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 762,
+   "constant_ceiling": 0.3701,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "4025811dd3fef33a",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_mid",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "msb_index",
+    "n": 12
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 60,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 7, 'signed': False} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 764,
+   "constant_ceiling": 0.0432,
+   "exhaustive": false,
+   "family": "absdiff",
+   "id": "6d9eadd15d63f12f",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 7,
+    "signed": false
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 64,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 1024,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "d0363e1315d80da8",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lzc",
+    "n": 10
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 69,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "9b514490a048339a",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 16,
+   "constant_ceiling": 0.0625,
+   "exhaustive": true,
+   "family": "hamming",
+   "id": "9b514490a048339a",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "bit_order",
+    "data_order",
+    "invert_parity",
+    "missing_term",
+    "overall_data_only",
+    "swap_parity",
+    "wrong_cover"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "code": "8_4",
+    "data_order": "desc",
+    "first_at": "msb",
+    "op": "encode"
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 70,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 772,
+   "constant_ceiling": 0.3614,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "1488c4987a7e476c",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "tzc",
+    "n": 14
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 77,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 64,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "c4bf5555d1225b8d",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "tzc",
+    "n": 6
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 82,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 32,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "ea798b4987592fbd",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lzc",
+    "n": 5
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 87,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 757,
+   "constant_ceiling": 0.3421,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "742c4bcaa6ba0a77",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_mid",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "msb_index",
+    "n": 11
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 91,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 32,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "20da182b49e8c561",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_mid",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "msb_index",
+    "n": 5
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+    "row": 96,
+    "sha256": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 762,
+   "constant_ceiling": 0.3622,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "5e4074cceb1248c8",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "tzc",
+    "n": 12
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 7,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 512,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "ae7da94bee60f289",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "lsb_index",
+    "n": 9
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 14,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "hamming: 8-bit SECDED decode refused: its corrected flag is the input parity, a training popcount bit",
+  "reason": "hamming: refused shape",
+  "row": {
+   "checks": 256,
+   "constant_ceiling": 0.0312,
+   "exhaustive": true,
+   "family": "hamming",
+   "id": "28aa52411c6a5c96",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "bit_order",
+    "cor_partial",
+    "data_order",
+    "ded_no_parity",
+    "no_correct",
+    "no_gate",
+    "syn_drop",
+    "syn_swap"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "code": "8_4",
+    "data_order": "asc",
+    "first_at": "msb",
+    "op": "decode"
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 18,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 512,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "6a6e060dc367d0e2",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_mid",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "msb_index",
+    "n": 9
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 21,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "hamming: 8-bit SECDED decode refused: its corrected flag is the input parity, a training popcount bit",
+  "reason": "hamming: refused shape",
+  "row": {
+   "checks": 256,
+   "constant_ceiling": 0.0312,
+   "exhaustive": true,
+   "family": "hamming",
+   "id": "7c047195c796ed62",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "bit_order",
+    "cor_partial",
+    "data_order",
+    "ded_no_parity",
+    "no_correct",
+    "no_gate",
+    "syn_drop",
+    "syn_swap"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "code": "8_4",
+    "data_order": "desc",
+    "first_at": "lsb",
+    "op": "decode"
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 25,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 767,
+   "constant_ceiling": 0.3338,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "4ec1a7d44162bb9b",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "lsb_index",
+    "n": 13
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 28,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "f36c4ac4d991f52b",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 64,
+   "constant_ceiling": 0.0156,
+   "exhaustive": true,
+   "family": "gray",
+   "id": "f36c4ac4d991f52b",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "far",
+    "lsb_pass",
+    "mid_pass",
+    "mid_xnor",
+    "msb_xor",
+    "reverse",
+    "shift_left",
+    "wrap"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "dir": "b2g",
+    "n": 6
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 31,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 1024,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "66d51b3f26f7b369",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "tzc",
+    "n": 10
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 34,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 6, 'signed': False} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 764,
+   "constant_ceiling": 0.0419,
+   "exhaustive": false,
+   "family": "absdiff",
+   "id": "8266b21306e86db2",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 6,
+    "signed": false
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 35,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 32,
+   "constant_ceiling": 0.5312,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "508275c1e8b0e92f",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lsb_index",
+    "n": 5
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 41,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 777,
+   "constant_ceiling": 0.4041,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "6e7d9cb5751ddf65",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lsb_index",
+    "n": 15
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 48,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 3, 'signed': False} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 64,
+   "constant_ceiling": 0.125,
+   "exhaustive": true,
+   "family": "absdiff",
+   "id": "b7f108ce62360e35",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 3,
+    "signed": false
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 49,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 782,
+   "constant_ceiling": 0.3619,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "f6382441212190d6",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lzc",
+    "n": 16
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 55,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "dde3b8db9f7ea8d7",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 764,
+   "constant_ceiling": 0.0327,
+   "exhaustive": false,
+   "family": "absdiff",
+   "id": "dde3b8db9f7ea8d7",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 8,
+    "signed": true
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 56,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 1024,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "5743791f7921b951",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "lsb_index",
+    "n": 10
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 62,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 3, 'signed': True} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 64,
+   "constant_ceiling": 0.125,
+   "exhaustive": true,
+   "family": "absdiff",
+   "id": "960ec06505c73836",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 3,
+    "signed": true
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 63,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 767,
+   "constant_ceiling": 0.3338,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "8d9e4b6d52fd2794",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_mid",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "msb_index",
+    "n": 13
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 69,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 7, 'signed': True} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 764,
+   "constant_ceiling": 0.0458,
+   "exhaustive": false,
+   "family": "absdiff",
+   "id": "c9d9caf469c43a39",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 7,
+    "signed": true
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 70,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "eb3549ada72134d4",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 128,
+   "constant_ceiling": 0.0078,
+   "exhaustive": true,
+   "family": "gray",
+   "id": "eb3549ada72134d4",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "as_b2g",
+    "exclusive",
+    "from_lsb",
+    "lsb_pass",
+    "mid_pass",
+    "mid_xnor",
+    "msb_xor",
+    "reverse"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "dir": "g2b",
+    "n": 7
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 72,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 256,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "f59fc04a9f3d5fbd",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_mid",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "msb_index",
+    "n": 8
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 76,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 5, 'signed': True} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 1024,
+   "constant_ceiling": 0.0312,
+   "exhaustive": true,
+   "family": "absdiff",
+   "id": "7a0cc4c5f74f611d",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 5,
+    "signed": true
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 77,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "45aa11e71b89b00d",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 360,
+   "constant_ceiling": 0.5222,
+   "exhaustive": false,
+   "family": "debounce",
+   "id": "45aa11e71b89b00d",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "count_long",
+    "count_short",
+    "no_clear",
+    "pulse_edge",
+    "pulse_level",
+    "reset_keeps_count",
+    "reset_polarity",
+    "reset_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "edge": "both",
+    "k": 4,
+    "reset_low": false,
+    "reset_value": 0
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 78,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "a45b170235c3ccfa",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 16,
+   "constant_ceiling": 0.0625,
+   "exhaustive": true,
+   "family": "hamming",
+   "id": "a45b170235c3ccfa",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "bit_order",
+    "data_order",
+    "invert_parity",
+    "missing_term",
+    "swap_parity",
+    "wrong_cover"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "code": "7_4",
+    "data_order": "desc",
+    "first_at": "msb",
+    "op": "encode"
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 80,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 128,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "d8992ff628633046",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "lsb_index",
+    "n": 7
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 83,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 782,
+   "constant_ceiling": 0.3734,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "ceeec25a48b96956",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_mid",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "msb_index",
+    "n": 16
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 88,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 782,
+   "constant_ceiling": 0.3811,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "3e375b0674f0a1e0",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lsb_index",
+    "n": 16
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 95,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 512,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "d0e3d2a18fefa766",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "lzc",
+    "n": 9
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 102,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 256,
+   "constant_ceiling": 0.5039,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "95ac15b2fec0ca85",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lsb_index",
+    "n": 8
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 108,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 256,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "60787d391d393a6c",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "tzc",
+    "n": 8
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 114,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 6, 'signed': True} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 764,
+   "constant_ceiling": 0.0445,
+   "exhaustive": false,
+   "family": "absdiff",
+   "id": "f16e696d42430b13",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 6,
+    "signed": true
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 115,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 1024,
+   "constant_ceiling": 0.501,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "60d1f205d3a3d57f",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lsb_index",
+    "n": 10
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 118,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 32,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "96c9a8dcb121357a",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "lzc",
+    "n": 5
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 123,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 5, 'signed': False} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 1024,
+   "constant_ceiling": 0.0312,
+   "exhaustive": true,
+   "family": "absdiff",
+   "id": "bd93b5b0d2bd747f",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 5,
+    "signed": false
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 130,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 128,
+   "constant_ceiling": 0.5078,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "8331ca92078a859b",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lsb_index",
+    "n": 7
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 139,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 64,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "9a01a182a709eb0a",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "lzc",
+    "n": 6
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 144,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "89f798aed588e241",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 16,
+   "constant_ceiling": 0.0625,
+   "exhaustive": true,
+   "family": "hamming",
+   "id": "89f798aed588e241",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "bit_order",
+    "data_order",
+    "invert_parity",
+    "missing_term",
+    "overall_data_only",
+    "swap_parity",
+    "wrong_cover"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "code": "8_4",
+    "data_order": "asc",
+    "first_at": "lsb",
+    "op": "encode"
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 147,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 757,
+   "constant_ceiling": 0.3289,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "3cde9a3f06bd55a9",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "lsb_index",
+    "n": 11
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 155,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "6993259cc3c00e44",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 764,
+   "constant_ceiling": 0.0576,
+   "exhaustive": false,
+   "family": "absdiff",
+   "id": "6993259cc3c00e44",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "n": 8,
+    "signed": true
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 156,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "hamming: 8-bit SECDED decode refused: its corrected flag is the input parity, a training popcount bit",
+  "reason": "hamming: refused shape",
+  "row": {
+   "checks": 256,
+   "constant_ceiling": 0.0312,
+   "exhaustive": true,
+   "family": "hamming",
+   "id": "f4c56d4c679b76af",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "bit_order",
+    "cor_partial",
+    "data_order",
+    "ded_no_parity",
+    "no_correct",
+    "no_gate",
+    "syn_drop",
+    "syn_swap"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "code": "8_4",
+    "data_order": "asc",
+    "first_at": "lsb",
+    "op": "decode"
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 162,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 772,
+   "constant_ceiling": 0.3329,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "3fbc36d54e30ba2b",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "lsb_index",
+    "n": 14
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 165,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "absdiff: {'flag': True, 'n': 4, 'signed': True} is not a eval-region draw",
+  "reason": "absdiff: not a dev draw",
+  "row": {
+   "checks": 256,
+   "constant_ceiling": 0.0625,
+   "exhaustive": true,
+   "family": "absdiff",
+   "id": "861ed617146010fb",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 4,
+    "signed": true
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 166,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 32,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "817a56eb60f6b94b",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "tzc",
+    "n": 5
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 171,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 767,
+   "constant_ceiling": 0.3533,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "946a086e8bd6f038",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "flag_msb",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "mode": "lzc",
+    "n": 13
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 177,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 772,
+   "constant_ceiling": 0.3459,
+   "exhaustive": false,
+   "family": "zerocount",
+   "id": "ec833a84dc0d5d51",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lzc",
+    "n": 14
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 186,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "64842a8b7549ac18",
+  "reason": "matches a hand-heldout task",
+  "row": {
+   "checks": 764,
+   "constant_ceiling": 0.0406,
+   "exhaustive": false,
+   "family": "absdiff",
+   "id": "64842a8b7549ac18",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "clamp_zero",
+    "drop_msb",
+    "flag_le",
+    "no_abs",
+    "ones_complement",
+    "signedness",
+    "wrong_sign_bit"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": true,
+    "n": 8,
+    "signed": false
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 187,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 64,
+   "constant_ceiling": 0.5156,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "57fc411b2931ed75",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "lsb_index",
+    "n": 6
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 196,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ },
+ {
+  "detail": "zerocount",
+  "reason": "family not eligible for dev",
+  "row": {
+   "checks": 32,
+   "constant_ceiling": 0.5,
+   "exhaustive": true,
+   "family": "zerocount",
+   "id": "aee3b315a2ea04e4",
+   "mutants_equivalent": [],
+   "mutants_killed": [
+    "drop_top",
+    "off_by_one",
+    "skip_lsb",
+    "skip_msb",
+    "wrong_end",
+    "zero_value"
+   ],
+   "mutants_unproven": [],
+   "params": {
+    "flag": false,
+    "mode": "tzc",
+    "n": 5
+   },
+   "source": {
+    "manifest": "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+    "row": 200,
+    "sha256": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac"
+   }
+  }
+ }
+]

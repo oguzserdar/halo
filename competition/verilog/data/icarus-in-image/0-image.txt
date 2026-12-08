@@ -1,0 +1,12 @@
+$ cat /etc/os-release | head -3; id; python3 --version; which iverilog vvp || echo 'no icarus in image'; nproc
+PRETTY_NAME="Ubuntu 24.04.4 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+uid=0(root) gid=0(root) groups=0(root)
+Python 3.12.3
+no icarus in image
+4
+
+--- stderr ---
+
+exit 0, 1.4 s

@@ -1,0 +1,108 @@
+# SFT v5, THE BIG RUN (owner, 6 Dec): v3full's recipe (configs/sft-lightning-verilog-lora-v3full.yaml, run
+# 20261205-193526-7ee1f3) on Lightning's own exact turns at scale: step F (vLLM) and Nebius tries on the 600 training
+# questions and on the pool items-pool/train-seed11, up to 2 shortest passing per question, every repair row
+# (Lightning's own answer with only the declaration fix), and gpt-oss-120b only on questions Lightning never solved
+# (1 each). Rows from the two task sets are built per set and merged (merge_sft_parts.py); the gate checks each part.
+# Every setting is v3full's except the lines marked V5: the dataset and the output folder. Saves at the half and the
+# end, both kept, as v3full (owner, 6 Dec: four merged saves would pass Modal's free 1 TiB of volume storage).
+# --- Model ---
+model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+model_revision: a9904d24bcc1d289a1950fa9d2b978c47cf903b9   # CHANGED: the revision the render gate checks
+moe_balancing: none                    # CHANGED from bias_update: as the GRPO step, so only adapters move in either
+                                       #   step (bias_update also trains the router's e_score_correction_bias)
+
+# --- Dataset ---
+# Paths are relative to the Halo checkout root, the working directory of every plan step (modal_G.py runs each from
+# /halo); check_render_tokens.py, run from there, refuses a dataset other than the rows it checked.
+dataset:
+- competition/verilog/data/train/lightning_sft_thinking_v5.jsonl   # V5: the merged big-run rows
+conversation_field: prompt             # CHANGED: the builder's column (Halo's default name)
+# CHANGED: no test_size. sft.py indexes ds["test"]; with a dataset list and no test_size Halo copies the first 100
+# train rows into it (halo/data/sources/corpus.py:226 at 2e91de0e), so no row is held back, and no eval runs.
+
+# --- Parallelism & MoE precision ---
+expert_parallel_size: 2                # CHANGED from 8 (upstream: ep8 on 8 GPUs, 16 experts a rank): 2 x H200, 64 of
+                                       #   the 128 routed experts a rank, the owner's measured smoke layout. Allowed
+                                       #   (agent-docs/parallelism/README.md "One domain, one dispatch group": pure EP
+                                       #   at ep_size == 2; the race rule needs ep_size > 2,
+                                       #   halo/distributed/parallelism_config.py:300, gpus_per_node clamps to the
+                                       #   2-rank world, :131-134, at 80c3e90). EP only: data parallel size = 2
+fp32_grad_reduce: true                 # as upstream
+
+# --- LoRA: attention and Mamba via PEFT; up_proj/down_proj peel to native EP expert-LoRA (as upstream) ---
+use_peft: true
+lora_r: 64                             # V2: owner's recipe, rank >= 64 for longer, more varied targets
+lora_alpha: 128                        # V2: alpha = 2 x rank, v1's ratio, so the update scale stays the same
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- in_proj
+- out_proj
+- up_proj
+- down_proj
+merge_expert_lora_on_save: true        # as upstream: nemotron_h expert LoRA folds only at save time (Halo's merge
+                                       #   script refuses it), so each save is a full ~59 GiB model
+                                       #   (nemotron-h.md:59), its unmerged adapter kept beside it
+
+# --- Loss on the answer only ---
+train_on_completions_only: true        # as upstream (Halo's default): prompt tokens are masked
+# V2: the turn header. Halo's marker probe renders assistant turns as <think></think> (no reasoning_content), so a
+# marker holding "<think>\n" is refused there; the row opens with "<think>\n", so the labelled span is the served
+# thinking-on prefill "<|im_start|>assistant\n<think>\n" and then the model's output (check_render_tokens.py allows
+# exactly that prefill).
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- Sequence ---
+packing: true                          # V2: owner's recipe; Halo packs Nemotron-H: the collators emit seq_idx and the
+                                       #   Mamba conv and scan run each document from a zero state (nemotron-h.md:150,
+                                       #   collators.md "Document isolation", Nemotron-H row), attention isolated on FA3
+packing_strategy: bfd                  # V2: best-fit packing that never splits a row (bfd_split would cut a trace)
+max_length: 34304                      # V2: prompt (under 1,024 tokens) + trace up to 32,768 (the serving limit,
+                                       #   build_sft_rows.py --max-trace-tokens) + template tokens; also the pack size.
+                                       #   Memory NOT MEASURED: the ep2 smoke peaked at 67.8 GB of 144 GB at 16,384
+                                       #   packed tokens a rank, and every micro-step now holds up to 34,304: measure a
+                                       #   few steps first; if it does not fit, packing: false keeps each micro-step at
+                                       #   one row (v3full rows: p50 5,401, max 32,952 tokens)
+
+# --- Training schedule ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 1         # V2: one pack of up to 34,304 tokens x 2 ranks an optimizer step (about 68k
+                                       #   tokens); FULL: the 1,491 rows (10.75M tokens) make 314 packs by
+                                       #   best-fit decreasing at 34,304 (simulated, a9904d24 tokenizer), 157 steps;
+                                       #   the run made 158
+num_train_epochs: 1                    # V3: owner's recipe, one pass over the model's own passing traces
+
+# --- Optimizer & LR schedule ---
+learning_rate: 1.0e-04                 # as upstream: the generic LoRA SFT start (agent-docs/optimization/peft.md)
+lr_scheduler_type: cosine
+warmup_steps: 8                        # FULL: about 5% of the 157 steps, v3's share
+
+# --- Checkpointing & evaluation ---
+output_dir: /vol/runs/sft-lightning-verilog-lora-v5   # FULL: the plan passes --output_dir={run}/sft, its run
+                                                      #   directory on the Modal volume
+save_steps: 0.5                       # a save at half the epoch and one at its end (v3full's)
+                                       #   transformers' default, steps). Below 1, transformers reads it as a
+                                       #   fraction of the run's total steps
+                                       #   (ceil(0.5 x steps): step 79 of the run's 158), and a steps strategy also
+                                       #   saves at the last step, so the count after packing needs no override
+save_total_limit: 2                    # both saves kept (v3full's)
+                                       #   unmerged adapter, about 120 GiB on the volume
+save_only_model: true
+eval_strategy: steps                   # no eval mid-run (eval_steps past the 157 steps), but transformers
+                                       #   evaluates once at the final step, on the test split Halo fills
+                                       #   with the first 100 train rows (no test_size)
+eval_steps: 1000
+generate_eval_examples: false
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: []                          # CHANGED from wandb: no account needed
+remove_unused_columns: false
+dataloader_num_workers: 2
+
+# --- Tokens ---
+pad_token: <unk>                       # as upstream

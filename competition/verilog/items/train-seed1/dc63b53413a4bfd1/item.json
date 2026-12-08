@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "checks": 749,
+    "constant_ceiling": 0.3818,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "eq_partial",
+      "lsb_ignore",
+      "narrow_diff",
+      "signedness",
+      "strictness",
+      "swap"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_is_eq_is_le",
+      "swap_is_eq_is_ne",
+      "swap_is_ne_is_le"
+    ]
+  },
+  "family": "compare",
+  "id": "dc63b53413a4bfd1",
+  "module": "logic_9c26c9",
+  "params": {
+    "flags": [
+      "eq",
+      "ne",
+      "le"
+    ],
+    "n": 6,
+    "signed": false
+  }
+}

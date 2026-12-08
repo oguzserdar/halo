@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "checks": 360,
+    "constant_ceiling": 0.2167,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "dir_flip",
+      "early_wrap",
+      "enable_ignored",
+      "reset_needs_en",
+      "reset_polarity",
+      "reset_value",
+      "tick_early",
+      "tick_late"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset"
+    ]
+  },
+  "family": "counter",
+  "id": "68b9e6f59cb556a0",
+  "module": "cell_9c6610",
+  "params": {
+    "dir": "up",
+    "m": 8,
+    "reset_low": true,
+    "tick": "terminal"
+  }
+}

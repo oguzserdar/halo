@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "checks": 320,
+    "constant_ceiling": 0.8844,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "late",
+      "no_fill_gate",
+      "overlap_flip",
+      "pat_lsb",
+      "pat_msb",
+      "reset_keeps_history",
+      "reset_polarity",
+      "short_window"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset"
+    ]
+  },
+  "family": "seqdetect",
+  "id": "8442acbfa462a77f",
+  "module": "engine_6b610b",
+  "params": {
+    "overlap": true,
+    "pattern": "0111011",
+    "reset_low": false
+  }
+}

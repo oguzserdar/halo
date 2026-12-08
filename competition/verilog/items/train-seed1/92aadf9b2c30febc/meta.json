@@ -1,0 +1,31 @@
+{
+  "id": "92aadf9b2c30febc",
+  "module": "engine_cc85c1",
+  "family": "shifter",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "din",
+      "width": 8
+    },
+    {
+      "name": "sh",
+      "width": 3
+    }
+  ],
+  "outputs": [
+    {
+      "name": "dout",
+      "width": 8
+    }
+  ],
+  "clock": null,
+  "checks": 764,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 12,
+  "sha256": {
+    "tb.v": "fbd81e0936bb9a602b8748913bf968178f3b1df5ff7ed00c4e00e0f5b623c906",
+    "vectors.hex": "ab46d43672c48fecea837107b369381079a8d579d0c5cff61447f313a31550f4",
+    "spec.md": "63c2a5a2906ca3364ea56c2cf47184827082d6bcde93d7e27ad4c1816fcc3d00"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "fifo4_flags",
+  "module": "fifo4_flags",
+  "family": "fifo",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "push",
+      "width": 1
+    },
+    {
+      "name": "pop",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "count",
+      "width": 3
+    },
+    {
+      "name": "full",
+      "width": 1
+    },
+    {
+      "name": "empty",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 192,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 62,
+  "sha256": {
+    "tb.v": "5db564e8093cc92bde6f55053cff462bbe8683e23abd996259fef95730476eef",
+    "vectors.hex": "4daddb1db2b24814f718498b170ab463e90e2a36f99d4e1d08bf86dbfefddcad",
+    "spec.md": "411e58546e919085582ae752f036d98260b29d9abc8140d5e0a8327d53842c8a"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "eed6dbe62a6b046c",
+  "module": "engine_db32b4",
+  "family": "hamming",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "c_in",
+      "width": 16
+    }
+  ],
+  "outputs": [
+    {
+      "name": "d_out",
+      "width": 11
+    },
+    {
+      "name": "se",
+      "width": 1
+    },
+    {
+      "name": "de",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 1050,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 32,
+  "sha256": {
+    "tb.v": "38c554ba2af98e8b864daae29459431d9b9e93f0fa4baa06e5d465d9f0305461",
+    "vectors.hex": "88973b01770c2a165e680241c75a58bfe136985c2a8577ae729ca8ce08d9a268",
+    "spec.md": "458f983264435569eef5f7315cf95f492729f883fa60d576f0f95c2ee3030cae"
+  }
+}

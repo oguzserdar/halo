@@ -1,0 +1,16 @@
+{
+ "steps": [
+  [
+   "render-gate",
+   "python3 competition/verilog/check_render_tokens.py --completions competition/verilog/data/train/teacher_kimi-k3.1-pro.jsonl --sft-rows competition/verilog/data/train/lightning_sft.jsonl --sft-manifest competition/verilog/data/train/sft_manifest.json"
+  ],
+  [
+   "sft-ep2-lora",
+   "torchrun --nproc_per_node=2 scripts/training/sft.py competition/verilog/configs/sft-lightning-verilog-lora.yaml --max_steps=110 --save_steps=110 --output_dir={run}/sft --merge_expert_lora_on_save=true"
+  ]
+ ],
+ "deliver": [
+  "sft/checkpoint-110/resume_adapter"
+ ],
+ "gpus": 2
+}

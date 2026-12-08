@@ -1,0 +1,44 @@
+{
+  "id": "sipo_shift8",
+  "module": "sipo_shift8",
+  "family": "shift_register",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "en",
+      "width": 1
+    },
+    {
+      "name": "din",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "q",
+      "width": 8
+    },
+    {
+      "name": "valid",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 192,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 22,
+  "sha256": {
+    "tb.v": "ba210183b262aff17f871df50aa21f3fbfeb0ecafc0926646946c6834c2d93c7",
+    "vectors.hex": "266f1a6f51b0fbd61ac9ea5a5c4cbc3e47eff7329a69f54473f32ace043db211",
+    "spec.md": "ca6ab67b785d880f0dc2e9c1630d2da1c8907523420770021cfaa7ae8f231830"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "804e482a4c79b181",
+  "module": "stage_dfd568",
+  "family": "counter",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset_n",
+      "width": 1
+    },
+    {
+      "name": "enable",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "value",
+      "width": 4
+    },
+    {
+      "name": "tick",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 44,
+  "sha256": {
+    "tb.v": "14038294b581488c8dbf9b211fecb426a23f21b769a7837860526ab6416f1738",
+    "vectors.hex": "acedd420e8c9a6b85c6c5aac39e8cc45bf8e91e04aa5f69c81fd0b17f78de0be",
+    "spec.md": "c6bf12760f23ddec5767310757be75f5d72f0b423b3d86d040ec66389d598f63"
+  }
+}

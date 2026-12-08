@@ -1,0 +1,31 @@
+{
+  "id": "3971f04cd3e621d1",
+  "module": "block_d7b508",
+  "family": "hamming",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "word",
+      "width": 7
+    }
+  ],
+  "outputs": [
+    {
+      "name": "msg",
+      "width": 4
+    },
+    {
+      "name": "fix",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 128,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 7,
+  "sha256": {
+    "tb.v": "fc1d341aa4031e4d2236d4b9188cc2fbe178b37636c2373f5f90932573cf63a7",
+    "vectors.hex": "12079b39bdefd93102e7be4579ad594a7a1403852ed86bc05fa90c8065c25251",
+    "spec.md": "3cbefd8101cce06bb3d260ee7a2d4999725c6b6f52fdf95b34f7331c19e343a3"
+  }
+}

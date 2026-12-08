@@ -1,0 +1,27 @@
+{
+  "id": "8e269244083ba869",
+  "module": "unit_c0e4e6",
+  "family": "constdiv",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "dividend",
+      "width": 12
+    }
+  ],
+  "outputs": [
+    {
+      "name": "rem",
+      "width": 3
+    }
+  ],
+  "clock": null,
+  "checks": 729,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 115,
+  "sha256": {
+    "tb.v": "78dbc5826ab5e2b3380bf0ca48a6ee569fc04f47f2dc2898991aede2423dc1c6",
+    "vectors.hex": "d4033b7756d4deec8d873c8d5bb0e771b661ec30d9bde6632a7c06ee2afafcbb",
+    "spec.md": "e59f3fb92034129d9dfa7b9286110d4897609571ba871103ff1c16bb9472efec"
+  }
+}

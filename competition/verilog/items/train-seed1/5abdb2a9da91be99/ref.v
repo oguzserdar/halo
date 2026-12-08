@@ -1,0 +1,55 @@
+module stage_493eb1_tbl (
+    input clk,
+    input rst,
+    input [1:0] x,
+    output [4:0] y
+);
+  reg [3:0] st;
+  reg [4:0] o;
+  always @(posedge clk) begin
+    if (rst) st <= 4'd0;
+    else
+      case (st)
+        4'd0: case (x) 2'd0: st <= 4'd0; 2'd1: st <= 4'd1; 2'd2: st <= 4'd2; 2'd3: st <= 4'd3; endcase
+        4'd1: case (x) 2'd0: st <= 4'd1; 2'd1: st <= 4'd2; 2'd2: st <= 4'd3; 2'd3: st <= 4'd4; endcase
+        4'd2: case (x) 2'd0: st <= 4'd2; 2'd1: st <= 4'd3; 2'd2: st <= 4'd4; 2'd3: st <= 4'd5; endcase
+        4'd3: case (x) 2'd0: st <= 4'd3; 2'd1: st <= 4'd4; 2'd2: st <= 4'd5; 2'd3: st <= 4'd6; endcase
+        4'd4: case (x) 2'd0: st <= 4'd4; 2'd1: st <= 4'd5; 2'd2: st <= 4'd6; 2'd3: st <= 4'd7; endcase
+        4'd5: case (x) 2'd0: st <= 4'd5; 2'd1: st <= 4'd6; 2'd2: st <= 4'd7; 2'd3: st <= 4'd8; endcase
+        4'd6: case (x) 2'd0: st <= 4'd6; 2'd1: st <= 4'd7; 2'd2: st <= 4'd8; 2'd3: st <= 4'd9; endcase
+        4'd7: case (x) 2'd0: st <= 4'd0; 2'd1: st <= 4'd1; 2'd2: st <= 4'd2; 2'd3: st <= 4'd3; endcase
+        4'd8: case (x) 2'd0: st <= 4'd1; 2'd1: st <= 4'd2; 2'd2: st <= 4'd3; 2'd3: st <= 4'd4; endcase
+        4'd9: case (x) 2'd0: st <= 4'd2; 2'd1: st <= 4'd3; 2'd2: st <= 4'd4; 2'd3: st <= 4'd5; endcase
+        default: st <= 4'd0;
+      endcase
+  end
+  always @* begin
+    case (st)
+      4'd0: o = 5'd0;
+      4'd1: o = 5'd1;
+      4'd2: o = 5'd2;
+      4'd3: o = 5'd3;
+      4'd4: o = 5'd4;
+      4'd5: o = 5'd5;
+      4'd6: o = 5'd6;
+      4'd7: o = 5'd16;
+      4'd8: o = 5'd17;
+      4'd9: o = 5'd18;
+      default: o = 5'd0;
+    endcase
+  end
+  assign y = o;
+endmodule
+
+module stage_493eb1 (
+    input clk,
+    input rst,
+    input [1:0] c,
+    output v,
+    output [3:0] q
+);
+  wire [1:0] x_w = {c};
+  wire [4:0] y_w;
+  stage_493eb1_tbl u_tbl (.clk(clk), .rst(rst), .x(x_w), .y(y_w));
+  assign {v, q} = y_w;
+endmodule

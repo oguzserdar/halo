@@ -1,0 +1,35 @@
+{
+  "id": "d348c50aedfc87bf",
+  "module": "unit_cade73",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "p",
+      "width": 6
+    },
+    {
+      "name": "q",
+      "width": 6
+    }
+  ],
+  "outputs": [
+    {
+      "name": "f_ne",
+      "width": 1
+    },
+    {
+      "name": "f_lt",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 749,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 295,
+  "sha256": {
+    "tb.v": "500c50abe53fab2a4108a3bdab46e6a6609e48ead803e48723d4ed5f81ef0290",
+    "vectors.hex": "a39773c9f2a023f8cd67fec3d1fe7e4d8a30569200e390b127b59f82eb476d0c",
+    "spec.md": "6cfa9c6ffb5583a7f1793c85ac7e1a2a411b821dd64cacb6e319a27ede0518da"
+  }
+}

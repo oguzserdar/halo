@@ -1,0 +1,40 @@
+{
+  "id": "4febcbf7c5f84493",
+  "module": "cell_104e61",
+  "family": "vending",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst_n",
+      "width": 1
+    },
+    {
+      "name": "money",
+      "width": 2
+    }
+  ],
+  "outputs": [
+    {
+      "name": "sell",
+      "width": 1
+    },
+    {
+      "name": "held",
+      "width": 4
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 57,
+  "sha256": {
+    "tb.v": "34340f6aa11262514ed95cf0fbf049c9bb0c8807ae2a116063462ca754425167",
+    "vectors.hex": "ef7629c7232b8ef718a6f0ec3549d1bc7777400b47ff59f4a917ed05af1b90fa",
+    "spec.md": "147fdcf678b7e437a96894ad9e473f9a0045df1c772cf9e77b45236ed56b8770"
+  }
+}

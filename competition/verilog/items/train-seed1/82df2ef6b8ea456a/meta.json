@@ -1,0 +1,35 @@
+{
+  "id": "82df2ef6b8ea456a",
+  "module": "stage_4bd3e1",
+  "family": "satarith",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 4
+    },
+    {
+      "name": "z",
+      "width": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "width": 4
+    },
+    {
+      "name": "clipped",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 36,
+  "sha256": {
+    "tb.v": "d2eb0ab55f188b0664ede805cba8b7809171cf0693b90d9111292eda8f4eda10",
+    "vectors.hex": "b29d5f9669360fea636703f742dc8941285af109be0ec634b63f52b3618fdb9c",
+    "spec.md": "c219c48b603418648e7e85c4994340aa1d84438d7d77c1659cf10e0e588f4dba"
+  }
+}

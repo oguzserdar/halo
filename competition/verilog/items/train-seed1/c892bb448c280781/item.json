@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "checks": 16,
+    "constant_ceiling": 0.5,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "drop_top",
+      "flag_msb",
+      "off_by_one",
+      "skip_lsb",
+      "skip_msb",
+      "wrong_end",
+      "zero_value"
+    ],
+    "mutants_unproven": [],
+    "required_caught": []
+  },
+  "family": "zerocount",
+  "id": "c892bb448c280781",
+  "module": "logic_e3021e",
+  "params": {
+    "flag": true,
+    "mode": "lsb_index",
+    "n": 4
+  }
+}

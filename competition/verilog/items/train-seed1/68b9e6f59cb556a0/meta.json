@@ -1,0 +1,40 @@
+{
+  "id": "68b9e6f59cb556a0",
+  "module": "cell_9c6610",
+  "family": "counter",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "clr_n",
+      "width": 1
+    },
+    {
+      "name": "ce",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "q",
+      "width": 3
+    },
+    {
+      "name": "tc",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "clr_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 78,
+  "sha256": {
+    "tb.v": "bdbeb841ee798313cb1d52631aa05149c0c4074a3f9cef90b93a70c4eab3328b",
+    "vectors.hex": "2ce6df6043e0ffe6deef98d22886345273732b35247a93793483a1266de2df12",
+    "spec.md": "d30d4cc7c6dcfb187506bc4008efa3227de46effbf9acf5d4eb4762441f4e7a5"
+  }
+}

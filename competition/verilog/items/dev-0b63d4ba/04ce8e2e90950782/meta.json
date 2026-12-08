@@ -1,0 +1,27 @@
+{
+  "id": "04ce8e2e90950782",
+  "module": "path_dd7121",
+  "family": "gray",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "din",
+      "width": 11
+    }
+  ],
+  "outputs": [
+    {
+      "name": "dout",
+      "width": 11
+    }
+  ],
+  "clock": null,
+  "checks": 746,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 4,
+  "sha256": {
+    "tb.v": "61983cc198a690f16ceabad1bf81c6df1ac48c9997a77c2a54d859f0e7b68c39",
+    "vectors.hex": "5e1a2592675a60884f68b1b210cf0a68132e286747228d3e60ba9f07bd338c66",
+    "spec.md": "eb2bf1e17ef271eb03c91a72ddc4831f6965b4afa3326e99e615d71cbab9eba0"
+  }
+}

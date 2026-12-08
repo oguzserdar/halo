@@ -1,0 +1,39 @@
+{
+  "id": "666dff5e71752820",
+  "module": "logic_91a1fa",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 4
+    },
+    {
+      "name": "b",
+      "width": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "differ",
+      "width": 1
+    },
+    {
+      "name": "less",
+      "width": 1
+    },
+    {
+      "name": "less_eq",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 120,
+  "sha256": {
+    "tb.v": "c19717268d81dfb983f9604c4b33f99324c622617b62047018e7aaf5fe7a5cee",
+    "vectors.hex": "eb4d8776253cbcf870a8b3a1c5c2a568c4f92c67463550e2ae8e4e5fec7532a5",
+    "spec.md": "de295d1736101498aeb46301d02460d44b46240349d8f035551d52fa191381f9"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "66bb2c0833edf0b6",
+  "module": "engine_dcc5bd",
+  "family": "seqdetect",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "clr_n",
+      "width": 1
+    },
+    {
+      "name": "bit_in",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "match",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 320,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "clr_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 281,
+  "sha256": {
+    "tb.v": "0deab4fbd47300123c65b0c2deded1c03ef06ce2a24ad55fd61cdd931c799f31",
+    "vectors.hex": "f6f1eaf3b054e89979142a86c1efee60e433af070714576c96ed595c86111118",
+    "spec.md": "738b1b0cd3e39909d0df291d183952c72c842429f88b073f806cf3e4af31ff02"
+  }
+}

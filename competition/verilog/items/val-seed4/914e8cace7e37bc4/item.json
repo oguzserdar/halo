@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "checks": 256,
+    "constant_ceiling": 0.0625,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "lo_down",
+      "lo_up",
+      "narrow",
+      "reverse",
+      "sign_bit",
+      "zero_ext"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "bitfield",
+  "id": "914e8cace7e37bc4",
+  "module": "engine_c755b1",
+  "params": {
+    "lo": 2,
+    "n": 8,
+    "op": "sext",
+    "w": 4
+  }
+}

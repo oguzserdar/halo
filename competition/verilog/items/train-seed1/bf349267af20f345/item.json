@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "checks": 1024,
+    "constant_ceiling": 0.5156,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "clamp_swap",
+      "off_by_one",
+      "op_flip",
+      "signedness",
+      "wrap",
+      "wrong_bit"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "satarith",
+  "id": "bf349267af20f345",
+  "module": "logic_6f87f2",
+  "params": {
+    "flag": false,
+    "n": 5,
+    "op": "add",
+    "signed": false
+  }
+}

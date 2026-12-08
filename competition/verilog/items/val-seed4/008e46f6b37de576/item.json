@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "checks": 729,
+    "constant_ceiling": 0.0123,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "divisor_high",
+      "divisor_low",
+      "drop_lsb_in",
+      "drop_msb_in",
+      "drop_top",
+      "pow2",
+      "round_up",
+      "signedness"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "constdiv",
+  "id": "008e46f6b37de576",
+  "module": "logic_ae155f",
+  "params": {
+    "k": 3,
+    "n": 13,
+    "out": "quotient",
+    "signed": true
+  }
+}

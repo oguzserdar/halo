@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "checks": 16,
+    "constant_ceiling": 0.375,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "double_bit1",
+      "drop_top",
+      "init_one",
+      "polarity",
+      "saturate",
+      "skip_lsb",
+      "skip_msb"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "bitcount",
+  "id": "fe4b6b6f9784c982",
+  "module": "path_d738d4",
+  "params": {
+    "count": "ones",
+    "n": 4
+  }
+}

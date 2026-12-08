@@ -1,0 +1,36 @@
+{
+  "id": "021b2be761f853d6",
+  "module": "block_18aa58",
+  "family": "lfsr",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset",
+      "width": 1
+    },
+    {
+      "name": "enable",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "state",
+      "width": 4
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 42,
+  "sha256": {
+    "tb.v": "b8aa056545422d1b4be25ede94c35b465f748cb6e6ca5ab570d79a87556ef209",
+    "vectors.hex": "5d6b73ebe3dd32ee4fceac5a248303591377583274ec5ff51572ce543a339c92",
+    "spec.md": "2215a920708b4a31c7cf0992ad65a4185c6b7bbd384b2d8cdc0b72caaaba75c8"
+  }
+}

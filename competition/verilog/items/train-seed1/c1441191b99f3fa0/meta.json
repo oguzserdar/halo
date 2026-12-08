@@ -1,0 +1,44 @@
+{
+  "id": "c1441191b99f3fa0",
+  "module": "logic_08d46c",
+  "family": "lfsr",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst_n",
+      "width": 1
+    },
+    {
+      "name": "en",
+      "width": 1
+    },
+    {
+      "name": "load",
+      "width": 1
+    },
+    {
+      "name": "din",
+      "width": 7
+    }
+  ],
+  "outputs": [
+    {
+      "name": "q",
+      "width": 7
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 29,
+  "sha256": {
+    "tb.v": "637a6043072c99c8d40bc20d9c31e94b6bfffb380aff341f22b56638deef7f2d",
+    "vectors.hex": "483bb84b3e2adb078ab3894bcf1906a6bb0424d11a48eece3fabf3970b71b0c0",
+    "spec.md": "9fe9d7c60f05ebff9ec0a2d9edc496385c58e473f2981d01d98f5dfc703d76c7"
+  }
+}

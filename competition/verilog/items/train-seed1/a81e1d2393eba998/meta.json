@@ -1,0 +1,40 @@
+{
+  "id": "a81e1d2393eba998",
+  "module": "logic_713f49",
+  "family": "counter",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst_n",
+      "width": 1
+    },
+    {
+      "name": "en",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "count",
+      "width": 2
+    },
+    {
+      "name": "wrap",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 149,
+  "sha256": {
+    "tb.v": "1b90e14470317c643c34c24090541a8b907426ad38e45752b891033c257a73dd",
+    "vectors.hex": "1c11d21f69505d7bd4ab2199e7975dd7adb2b9111f501da8422dd58bc3968fd7",
+    "spec.md": "37421763ff2452fddcb1cc41c0aa8f73b6c3a6a5cead6a4e12e424c6496a0a67"
+  }
+}

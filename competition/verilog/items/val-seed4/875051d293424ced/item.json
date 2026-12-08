@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "checks": 360,
+    "constant_ceiling": 0.625,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "busy_late",
+      "len_long",
+      "len_short",
+      "reset_keeps_count",
+      "reset_polarity",
+      "retrigger_flip",
+      "trig_edge"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset"
+    ]
+  },
+  "family": "oneshot",
+  "id": "875051d293424ced",
+  "module": "logic_a55d3e",
+  "params": {
+    "done": false,
+    "k": 4,
+    "reset_low": false,
+    "retrigger": false
+  }
+}

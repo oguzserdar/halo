@@ -1,0 +1,31 @@
+{
+  "id": "73c4a71ac221cafb",
+  "module": "logic_daf41f",
+  "family": "zerocount",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "data",
+      "width": 6
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pos",
+      "width": 3
+    },
+    {
+      "name": "none",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 64,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 32,
+  "sha256": {
+    "tb.v": "fd17d559090fb82fc7baa926b5a3d75d199e48e2deaa18e4a9e8c16cbd9750b0",
+    "vectors.hex": "0e2ce47f76d5276f44ffc548fd80a7a84803c351668e254785117d1ff78906e0",
+    "spec.md": "2e983968bec1bb0141778361265d1139c55886af83068a853970edcfe0a79e44"
+  }
+}

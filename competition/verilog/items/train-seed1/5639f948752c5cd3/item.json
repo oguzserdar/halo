@@ -1,0 +1,40 @@
+{
+  "checks": {
+    "checks": 360,
+    "constant_ceiling": 0.4417,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "late_output",
+      "next_first",
+      "next_last",
+      "out_flip",
+      "reset_polarity",
+      "reset_state",
+      "stay"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset",
+      "fsm_edge:S0/0->S0",
+      "fsm_edge:S1/0->S0",
+      "fsm_edge:S2/0->S0",
+      "fsm_edge:S3/0->S0",
+      "fsm_edge:S4/0->S1",
+      "fsm_edge:S5/0->S0",
+      "swap_halves"
+    ]
+  },
+  "family": "traffic",
+  "id": "5639f948752c5cd3",
+  "module": "path_f941a1",
+  "params": {
+    "enc": "code",
+    "green": 3,
+    "red": 2,
+    "req": "early",
+    "reset_low": true,
+    "start": "R",
+    "yellow": 1
+  }
+}

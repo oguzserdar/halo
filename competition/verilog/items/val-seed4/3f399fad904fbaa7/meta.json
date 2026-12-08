@@ -1,0 +1,27 @@
+{
+  "id": "3f399fad904fbaa7",
+  "module": "logic_7773fe",
+  "family": "constdiv",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "dividend",
+      "width": 6
+    }
+  ],
+  "outputs": [
+    {
+      "name": "rem",
+      "width": 5
+    }
+  ],
+  "clock": null,
+  "checks": 64,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 5,
+  "sha256": {
+    "tb.v": "1379372ca4686442e1c5756cf0bfa3adce032a612ca26bef77a697dc8ff46453",
+    "vectors.hex": "5e7cc25bec5946a431c3d2818e1086f023c59a3a2b0c87f6e0e0345015d377de",
+    "spec.md": "a8b92f98c89f549e2ee7e1d41854b80957b73107f90f2af159eebd24066c1b57"
+  }
+}

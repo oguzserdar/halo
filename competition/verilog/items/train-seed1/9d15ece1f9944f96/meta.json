@@ -1,0 +1,31 @@
+{
+  "id": "9d15ece1f9944f96",
+  "module": "stage_210f7c",
+  "family": "zerocount",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "data",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pos",
+      "width": 4
+    },
+    {
+      "name": "none",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 128,
+  "sha256": {
+    "tb.v": "9dfdecf549cf63a67e89403b3049e610023eff5337cdeb99c2a2648f6931511a",
+    "vectors.hex": "5d6df3b93acd9acbdf90385849d8ddba068fa34cd23355af55a3b63f7dcac9ba",
+    "spec.md": "82b02143c8b8fdf792a5620ae6a8fe5028fc26a990a15415f412886a81b6ef8a"
+  }
+}

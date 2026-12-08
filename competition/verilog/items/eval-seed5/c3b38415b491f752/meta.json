@@ -1,0 +1,27 @@
+{
+  "id": "c3b38415b491f752",
+  "module": "logic_d114a0",
+  "family": "hamming",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "din",
+      "width": 11
+    }
+  ],
+  "outputs": [
+    {
+      "name": "enc",
+      "width": 15
+    }
+  ],
+  "clock": null,
+  "checks": 724,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 4,
+  "sha256": {
+    "tb.v": "8f884ed7b2b68e0e0922d2d1ec87cbb82c777507dc19bc2a1e657f03383b192b",
+    "vectors.hex": "f60db98668c9550c89121b58069903da40df65779903fc217bc87096594b0a5f",
+    "spec.md": "81c5512329cae4ae07670c708908af7c039f63fa256c9c278ce7b38f232e6bc3"
+  }
+}

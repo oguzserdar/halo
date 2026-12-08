@@ -1,0 +1,36 @@
+{
+  "id": "5639f948752c5cd3",
+  "module": "path_f941a1",
+  "family": "traffic",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst_n",
+      "width": 1
+    },
+    {
+      "name": "sensor",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "sig",
+      "width": 2
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 159,
+  "sha256": {
+    "tb.v": "bd67dfd54d9162551379e116e19003e72855ee003372017487b9cdceea8f78eb",
+    "vectors.hex": "f06455df440976ed3db4f2c1bece4d82789892b28a8eed21f71798ac58bd2b3d",
+    "spec.md": "0856aa2ee212b997325f59c2a99abb8532f1ef1154eb80acefccf409f84f5559"
+  }
+}

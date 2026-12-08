@@ -1,0 +1,27 @@
+{
+  "id": "f9d0c230025a86a8",
+  "module": "stage_fb70f0",
+  "family": "gray",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 15
+    }
+  ],
+  "outputs": [
+    {
+      "name": "z",
+      "width": 15
+    }
+  ],
+  "clock": null,
+  "checks": 762,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 2,
+  "sha256": {
+    "tb.v": "6afc7fae60d5505ac167108f9e28fcb7b0b75e109dae0d020f3bf8af10af043d",
+    "vectors.hex": "643cd81756ef64c1a2f520317fb3088d228c2178b17fb3bf2edd2aa3efbcee5c",
+    "spec.md": "7acfdf9d292adc2b10edc775bc26d9df21110117847fd731bfd97cd556fa9bf3"
+  }
+}

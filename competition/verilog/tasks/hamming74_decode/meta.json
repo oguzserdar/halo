@@ -1,0 +1,35 @@
+{
+  "id": "hamming74_decode",
+  "module": "hamming74_decode",
+  "family": "hamming",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "c",
+      "width": 7
+    }
+  ],
+  "outputs": [
+    {
+      "name": "d",
+      "width": 4
+    },
+    {
+      "name": "err",
+      "width": 1
+    },
+    {
+      "name": "syn",
+      "width": 3
+    }
+  ],
+  "clock": null,
+  "checks": 128,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 1,
+  "sha256": {
+    "tb.v": "b54014b327ee14aef6b29b7098867a7bd13d3c4e7bdae3aabe8217976521c833",
+    "vectors.hex": "ed7e24536ca656abd2afea9b3cf012cb8573cfe55a05fd2ed5a7f37922252039",
+    "spec.md": "a421ed7b608f7f6859aef7f044f42b2a5785d4df8cfd849b4fe47e5c32c6c7f2"
+  }
+}

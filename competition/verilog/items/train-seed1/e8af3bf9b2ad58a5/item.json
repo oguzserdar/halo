@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "checks": 64,
+    "constant_ceiling": 0.4375,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "eq_partial",
+      "lsb_ignore",
+      "narrow_diff",
+      "signedness",
+      "strictness",
+      "swap"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_gt_ge",
+      "swap_le_ge",
+      "swap_le_gt"
+    ]
+  },
+  "family": "compare",
+  "id": "e8af3bf9b2ad58a5",
+  "module": "block_925cad",
+  "params": {
+    "flags": [
+      "le",
+      "gt",
+      "ge"
+    ],
+    "n": 3,
+    "signed": false
+  }
+}

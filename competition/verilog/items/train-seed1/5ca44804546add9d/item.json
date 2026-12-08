@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "checks": 812,
+    "constant_ceiling": 0.0185,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "data_order",
+      "fb_wrong_bit",
+      "loop_short",
+      "no_data",
+      "poly_lsb",
+      "poly_mid",
+      "reflect_flip",
+      "xor_before_shift"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "crcstep",
+  "id": "5ca44804546add9d",
+  "module": "block_117b1e",
+  "params": {
+    "k": 4,
+    "order": "msb",
+    "poly": 79,
+    "w": 7
+  }
+}

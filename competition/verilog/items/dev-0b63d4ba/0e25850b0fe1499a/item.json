@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "checks": 360,
+    "constant_ceiling": 0.5722,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "count_long",
+      "count_short",
+      "no_clear",
+      "reset_keeps_count",
+      "reset_polarity",
+      "reset_value"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset"
+    ]
+  },
+  "family": "debounce",
+  "id": "0e25850b0fe1499a",
+  "module": "unit_997063",
+  "params": {
+    "edge": "none",
+    "k": 3,
+    "reset_low": true,
+    "reset_value": 1
+  }
+}

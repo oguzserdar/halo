@@ -1,0 +1,13 @@
+$ (in public.ecr.aws/whitecircle/halo:vllm-0.32.0, Modal sandbox, CPU only, 8 Dec 2026; script modal/modal_vllm_icarus.py)
+PRETTY_NAME="Ubuntu 24.04.3 LTS"
+NAME="Ubuntu"
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+Python 3.12.3
+no icarus on PATH
+tool_versions {"icarus_source": "bundled", "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0-dirty)", "vvp": "Icarus Verilog runtime version 13.0 (stable) (v13_0-dirty)"}
+scored [('e147abed936a9fab', 'pass', 'ran'), ('bec35d1d0e3be4e2', 'pass', 'ran'), ('708c17b26309f16d', 'pass', 'ran'), ('ad31b12a7219b478', 'fail', 'compile_fail')]
+task set items/eval-seed5: 200 requests at most; checks passed, nothing served
+
+--- stderr ---
+
+exit 0

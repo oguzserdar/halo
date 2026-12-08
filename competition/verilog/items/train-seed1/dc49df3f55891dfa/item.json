@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "checks": 32,
+    "constant_ceiling": 0.125,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "drop_lsb",
+      "drop_msb",
+      "edge_only",
+      "off_ge",
+      "off_gt1",
+      "reversed",
+      "signed_cmp"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "thermo",
+  "id": "dc49df3f55891dfa",
+  "module": "stage_6952c3",
+  "params": {
+    "en_low": false,
+    "k": 3,
+    "variant": "thermo"
+  }
+}

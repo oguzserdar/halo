@@ -1,0 +1,27 @@
+{
+  "id": "a9e47ebd74c9be90",
+  "module": "stage_a01ceb",
+  "family": "constdiv",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 10
+    }
+  ],
+  "outputs": [
+    {
+      "name": "m",
+      "width": 5
+    }
+  ],
+  "clock": null,
+  "checks": 1024,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 113,
+  "sha256": {
+    "tb.v": "38f7e67577be2a269a567b816b9125036610040628274acabd730a4929e7fcf6",
+    "vectors.hex": "5d95fe2cc0cd04a521a5909603b0112c9448a224a03e5a00246f9909bacfc99e",
+    "spec.md": "725d9f55569330cd47feddb683d1eeccb8497ea9e3ad9ae39fdc3324b786d6e2"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "checks": 360,
+    "constant_ceiling": 0.1611,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "dir_flip",
+      "enable_ignored",
+      "reset_needs_en",
+      "reset_polarity",
+      "reset_value",
+      "sin_inverted",
+      "stuck_end",
+      "wrong_slice"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset",
+      "swap_halves"
+    ]
+  },
+  "family": "shiftreg",
+  "id": "9ce4101384f30e67",
+  "module": "logic_70865b",
+  "params": {
+    "dir": "right",
+    "mode": "sipo",
+    "reset_low": true,
+    "w": 8
+  }
+}

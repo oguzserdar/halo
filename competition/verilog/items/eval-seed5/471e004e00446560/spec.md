@@ -1,0 +1,19 @@
+Write a synthesizable Verilog module named `core_b61dd4`.
+
+Ports:
+- input        clk
+- input         rst_n
+- input  [1:0]  x
+- output        y
+
+Implement this state table as a synchronous Moore machine (rising edge of `clk`). The current state alone determines `y`; the next state is looked up from the current state and `x`. Reset `rst_n` is synchronous and active low, and puts the machine in S0. Choose any state encoding.
+
+| state | `y` | next if `x` = 2'b00 | next if `x` = 2'b01 | next if `x` = 2'b10 | next if `x` = 2'b11 |
+|---|---|---|---|---|---|
+| S0 | 0 | S1 | S2 | S3 | S2 |
+| S1 | 0 | S3 | S3 | S3 | S4 |
+| S2 | 1 | S4 | S1 | S1 | S2 |
+| S3 | 0 | S3 | S1 | S3 | S1 |
+| S4 | 0 | S0 | S2 | S0 | S3 |
+
+Example: starting in S0 (just after reset), `x` = 2'b11, 2'b10, 2'b00, 2'b01, 2'b10, 2'b10 on six successive rising edges gives `y` = 1, 0, 0, 0, 0, 0 after those edges.

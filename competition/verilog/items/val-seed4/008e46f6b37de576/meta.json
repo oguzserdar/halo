@@ -1,0 +1,27 @@
+{
+  "id": "008e46f6b37de576",
+  "module": "logic_ae155f",
+  "family": "constdiv",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "din",
+      "width": 13
+    }
+  ],
+  "outputs": [
+    {
+      "name": "div",
+      "width": 12
+    }
+  ],
+  "clock": null,
+  "checks": 729,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 9,
+  "sha256": {
+    "tb.v": "1ddc21a7f5f56e9bf0e2f2e41c5b2a19d96160b3009fc5b37b1b3f7cc459623b",
+    "vectors.hex": "27ad8f96fd02c9ff3487434a7c2e87a788e64b05cde1406bd486f067d429e51d",
+    "spec.md": "5d6c51f5032c477338e994e0b4aba5ed54a9abd5c3cbdfb9259e755625eaa598"
+  }
+}

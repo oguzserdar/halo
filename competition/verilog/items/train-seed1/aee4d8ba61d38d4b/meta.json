@@ -1,0 +1,31 @@
+{
+  "id": "aee4d8ba61d38d4b",
+  "module": "engine_7030f5",
+  "family": "zerocount",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "data",
+      "width": 7
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pos",
+      "width": 3
+    },
+    {
+      "name": "none",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 128,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 64,
+  "sha256": {
+    "tb.v": "2ebcc5a9eb26008f880f576693a41080fb5bec37c990a467d8c5174395ed4558",
+    "vectors.hex": "18306cdea3d44a4334a829f7bb682654e47cc7029927f4feb1229c4e5a3ce413",
+    "spec.md": "7d1ed619fa25ce55afbd439bf998d85834bfb7ada87ae9c6ea3960f8f01edbf3"
+  }
+}

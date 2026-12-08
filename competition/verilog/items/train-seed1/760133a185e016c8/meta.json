@@ -1,0 +1,27 @@
+{
+  "id": "760133a185e016c8",
+  "module": "block_c4a9d5",
+  "family": "bitcount",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 6
+    }
+  ],
+  "outputs": [
+    {
+      "name": "n",
+      "width": 3
+    }
+  ],
+  "clock": null,
+  "checks": 64,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 20,
+  "sha256": {
+    "tb.v": "8e0dddcf3936d624dd36a55e6ec56af9213535a50c72e9eb27d08e1f68b9cf27",
+    "vectors.hex": "4e2a813581afa47d9b88d55f98fbc7e5bcbc7c78df13b005fb7e0e9c412bba2c",
+    "spec.md": "693a4ad42c8ffdb942dff4c868372ec372c1a5649d74b7ecf486951c78d2053c"
+  }
+}

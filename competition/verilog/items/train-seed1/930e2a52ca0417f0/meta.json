@@ -1,0 +1,36 @@
+{
+  "id": "930e2a52ca0417f0",
+  "module": "engine_3fd19a",
+  "family": "traffic",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst_n",
+      "width": 1
+    },
+    {
+      "name": "ped",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "lamp",
+      "width": 2
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 185,
+  "sha256": {
+    "tb.v": "8660d6a45aacbf3b4205763e4a8ab2e07afd2feef4bb3d209477c1ee5f781f40",
+    "vectors.hex": "960e157a519b365f7a7be8bc62e608457c3c68e4018598ec1f99c351bd9522d0",
+    "spec.md": "df9922f5be3a6c3a9a8e9e58245719c24e893e8d55f9836409965be08af12e31"
+  }
+}

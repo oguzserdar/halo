@@ -1,0 +1,27 @@
+{
+  "id": "387090cabff1c955",
+  "module": "cell_729e9e",
+  "family": "gray",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "code_in",
+      "width": 5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "code_out",
+      "width": 5
+    }
+  ],
+  "clock": null,
+  "checks": 32,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 1,
+  "sha256": {
+    "tb.v": "8747f6324dae634adf376129ace4bdcf915a92378d9567c5ebd4bf40e1baae11",
+    "vectors.hex": "08704187b8c330d2e94839517130f6ec8c55c58c7de3c8dad8cfba1a19bce24a",
+    "spec.md": "2134db21657668685431bee7c579507144e8752db776c30fb44430ec5e260923"
+  }
+}

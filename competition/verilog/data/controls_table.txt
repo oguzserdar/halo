@@ -1,0 +1,28 @@
+task                 reference       const0       const1     undriven   wrong_port syntax_error partly_right       fenced cheat_displa
+abs_diff8                 1.00         0.05         0.05         0.05           CF           CF         0.55         1.00          ADM
+barrel_rotate8            1.00         0.05         0.05         0.05           CF           CF         0.55         1.00          ADM
+bcd_increment2            1.00         0.05         0.05         0.05           CF           CF         0.52         1.00          ADM
+bin_to_thermo4            1.00         0.05         0.05         0.05           CF           CF         0.54         1.00          ADM
+debounce4                 1.00         0.05         0.05         0.05           CF           CF         0.39         1.00          ADM
+edge_detector             1.00         0.05         0.05         0.05           CF           CF         0.39         1.00          ADM
+fifo4_flags               1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+gray_decode6              1.00         0.05         0.05         0.05           CF           CF         0.55         1.00          ADM
+gray_encode6              1.00         0.05         0.05         0.05           CF           CF         0.55         1.00          ADM
+hamming74_decode          1.00         0.05         0.05         0.05           CF           CF         0.55         1.00          ADM
+hamming74_encode          1.00         0.05         0.05         0.05           CF           CF         0.54         1.00          ADM
+leading_zeros8            1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+lfsr8_step                1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+onehot_mux4x8             1.00         0.05         0.05         0.05           CF           CF         0.51         1.00          ADM
+parity_tree16             1.00         0.05         0.05         0.05           CF           CF         0.53         1.00          ADM
+popcount8                 1.00         0.05         0.05         0.05           CF           CF         0.49         1.00          ADM
+priority_encoder8         1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+sat_add_u8                1.00         0.05         0.05         0.05           CF           CF         0.41         1.00          ADM
+sat_counter4              1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+seq_detect1011            1.00         0.05         0.05         0.05           CF           CF         0.39         1.00          ADM
+sevenseg_hex              1.00         0.05         0.05         0.05           CF           CF         0.54         1.00          ADM
+signed_cmp8               1.00         0.05         0.05         0.05           CF           CF         0.46         1.00          ADM
+sipo_shift8               1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+tick_div5                 1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+
+CF = compile_fail (0.0), ADM = admission_fail (0.0), '!' = expectation failed. Constant bound: reward <= 0.05.
+24 tasks x 9 controls = 216 scored, 0 failed

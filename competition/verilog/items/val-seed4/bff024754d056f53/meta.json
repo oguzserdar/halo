@@ -1,0 +1,27 @@
+{
+  "id": "bff024754d056f53",
+  "module": "core_4289dd",
+  "family": "bitfield",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "word",
+      "width": 12
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "width": 12
+    }
+  ],
+  "clock": null,
+  "checks": 528,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 79,
+  "sha256": {
+    "tb.v": "1bf1b762ad4cf2f164a05fa9322ce522c8ca49af319032ecc82c2bea0180288a",
+    "vectors.hex": "e487efdaed233a1bf77a100d0fae3660f2332492bd0ba7901263eda89a8afa79",
+    "spec.md": "d422a9e7b82dce7ed468cd0159dae2f8ea1c463b33bb6a22b35c70c48677836f"
+  }
+}

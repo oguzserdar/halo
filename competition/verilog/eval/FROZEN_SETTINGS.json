@@ -1,0 +1,18 @@
+{
+  "frozen": true,
+  "prompt_version": "v2",
+  "n": 1,
+  "max_tokens": 32768,
+  "thinking": "on",
+  "chat_template_kwargs": {
+    "enable_thinking": true
+  },
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": -1,
+  "min_p": 0.0,
+  "repetition_penalty": 1.0,
+  "frozen_from": "base model dev run, seed 1234, 5 Dec (sample-results/20261205-051515-9a4b46/base-dev-s1234.jsonl.settings.json)",
+  "dev_taskset_digest": "b0f7e0d821fb2b1278c96016317dfe6fd750fa31e91852ab89440f1efd5895a5",
+  "dev_answers_sha256": "67240f49cf2fc69bd911388839742d0172b2e3584d1fb67d2539f0e9914d06f4"
+}

@@ -1,0 +1,112 @@
+# STEP 1 of the real run: LoRA SFT on simulator-passing designs from the train pool (teacher
+# moonshotai/Kimi-K3.1-Pro, and base samples where kept). One save, at the last step, folds the LoRA into a full
+# servable model (step 2, offline GRPO, configs/offline-grpo-lightning-verilog-real-lora.yaml, starts from it). The
+# checkpoint submitted is the SFT or SFT + GRPO one that wins on the val families and passes the general gate.
+# Derived from Halo 2e91de0e examples/sft/nemotron_h/nemotron-3.5-lightning-ep8-lora.yaml (Apache-2.0 + White Circle
+# Supplemental Terms), the measured Lightning LoRA SFT recipe (agent-docs/models/nemotron-h.md:54, 8x H200). Changed
+# lines are marked. Layout: 2 x H200, expert_parallel_size 2 (owner's smoke of this recipe at ep2: 2.1 s a step at
+# 16,384 packed tokens per rank, 67.8 GB peak of 144 GB). ep8 on 8 GPUs is the upstream shape.
+# NOT RUN with these rows.
+#
+# Data, built on a laptop from competition/verilog, each completions file with its .settings.json (and, for a
+# teacher file, its producer's summary.json):
+#   python3 build_sft_rows.py --tasks items/train-seed1 --teacher-completions <teacher>.jsonl \
+#     --max-family-share 0.2 --out data/train/lightning_sft.jsonl --manifest data/train/sft_manifest.json
+# Rows: {"prompt": [user turn as sampled, assistant turn = the passing design in one verilog fence]}, up to 4
+# distinct designs per question. The manifest holds the rows' sha256 and summary.train_overrides: the
+# --max_steps (from the rows, 2 or 3 epochs), --save_steps equal to it, and --output_dir={run}/sft the plan passes; the
+# max_steps, save_steps and output_dir below are placeholders.
+# GATE, the plan's first step (inside Halo's image, from the Halo checkout root):
+#   competition/verilog/check_render_tokens.py must exit 0 on these rows (see its usage).
+# Train, from the Halo checkout root, {run} the plan's run directory on the volume:
+#   torchrun --nproc_per_node=2 scripts/training/sft.py competition/verilog/configs/sft-lightning-verilog-lora.yaml \
+#     <summary.train_overrides of the manifest>
+# --- Model ---
+model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+model_revision: a9904d24bcc1d289a1950fa9d2b978c47cf903b9   # CHANGED: the revision the render gate checks
+moe_balancing: none                    # CHANGED from bias_update: as the GRPO step, so only adapters move in either
+                                       #   step (bias_update also trains the router's e_score_correction_bias)
+
+# --- Dataset ---
+# Paths are relative to the Halo checkout root, the working directory of every plan step (modal_G.py runs each from
+# /halo); check_render_tokens.py, run from there, refuses a dataset other than the rows it checked.
+dataset:
+- competition/verilog/data/train/lightning_sft.jsonl   # CHANGED: rows built by build_sft_rows.py
+conversation_field: prompt             # CHANGED: the builder's column (Halo's default name)
+# CHANGED: no test_size. sft.py indexes ds["test"]; with a dataset list and no test_size Halo copies the first 100
+# train rows into it (halo/data/sources/corpus.py:226 at 2e91de0e), so no row is held back, and no eval runs.
+
+# --- Parallelism & MoE precision ---
+expert_parallel_size: 2                # CHANGED from 8 (upstream: ep8 on 8 GPUs, 16 experts a rank): 2 x H200, 64 of
+                                       #   the 128 routed experts a rank, the owner's measured smoke layout. Allowed
+                                       #   (agent-docs/parallelism/README.md "One domain, one dispatch group": pure EP
+                                       #   at ep_size == 2; the race rule needs ep_size > 2,
+                                       #   halo/distributed/parallelism_config.py:300, gpus_per_node clamps to the
+                                       #   2-rank world, :131-134, at 80c3e90). EP only: data parallel size = 2
+fp32_grad_reduce: true                 # as upstream
+
+# --- LoRA: attention and Mamba via PEFT; up_proj/down_proj peel to native EP expert-LoRA (as upstream) ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- in_proj
+- out_proj
+- up_proj
+- down_proj
+merge_expert_lora_on_save: true        # as upstream: nemotron_h expert LoRA folds only at save time (Halo's merge
+                                       #   script refuses it), so each save is a full ~59 GiB model
+                                       #   (nemotron-h.md:59), its unmerged adapter kept beside it
+
+# --- Loss on the answer only ---
+train_on_completions_only: true        # as upstream (Halo's default): prompt tokens are masked
+# The marker is the full thinking-off prefill the server sends; Halo also trains these fixed marker tokens, which
+# changes nothing the model generates since the server supplies them (check_render_tokens.py allows exactly these).
+assistant_message_template: "<|im_start|>assistant\n<think></think>"   # CHANGED from "<|im_start|>assistant\n"
+
+# --- Sequence ---
+packing: false                         # CHANGED from true: one row a sequence, so steps an epoch = rows // 32 exactly
+max_length: 17920                      # CHANGED from 16384: prompt (under 1,024 tokens) + answer (max_tokens 16,384)
+                                       #   + template tokens; longer rows are dropped, not truncated (sft.md, Dataset).
+                                       #   Memory: the ep2 smoke peaked at 67.8 GB of 144 GB at 16,384 packed tokens
+                                       #   a rank; 17,920 is about 10% more, NOT MEASURED, room left on H200
+
+# --- Training schedule ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16        # CHANGED from 8: 1 row x 16 x 2 ranks = 32 rows an optimizer step (as
+                                       #   planned on 8 GPUs), for a few hundred to a few thousand rows. Time NOT
+                                       #   MEASURED: 16 micro-steps of one unpacked row each, every row at most 17,920
+                                       #   tokens
+max_steps: 20                          # PLACEHOLDER: the plan passes the builder's train_overrides (max_steps from
+                                       #   the rows, 2 or 3 epochs; manifest summary.train_overrides)
+
+# --- Optimizer & LR schedule ---
+learning_rate: 1.0e-04                 # as upstream: the generic LoRA SFT start (agent-docs/optimization/peft.md)
+lr_scheduler_type: cosine
+warmup_steps: 2                        # CHANGED from 32: a short run
+
+# --- Checkpointing & evaluation ---
+output_dir: /vol/runs/sft-lightning-verilog-lora   # CHANGED: the plan passes --output_dir={run}/sft, its run
+                                                   #   directory on the Modal volume, the only place outputs survive
+save_steps: 3                          # PLACEHOLDER: from the builder's train_overrides, equal to max_steps (one
+                                       #   save, at the end)
+save_total_limit: 1                    # as upstream: one merged save, the final one
+save_only_model: true
+eval_strategy: steps                   # internal eval stays off (eval_steps past max_steps)
+eval_steps: 1000
+generate_eval_examples: false
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: []                          # CHANGED from wandb: no account needed
+remove_unused_columns: false
+dataloader_num_workers: 2
+
+# --- Tokens ---
+pad_token: <unk>                       # as upstream

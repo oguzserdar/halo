@@ -1,0 +1,40 @@
+{
+  "id": "175f3af571b474aa",
+  "module": "path_a9d908",
+  "family": "shiftreg",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset",
+      "width": 1
+    },
+    {
+      "name": "shift",
+      "width": 1
+    },
+    {
+      "name": "sin",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "data",
+      "width": 5
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 63,
+  "sha256": {
+    "tb.v": "3230f132da6a8aec75bcb5c0b43be27ff72aa54cd9c98eb9ffaa8575ca2c26f8",
+    "vectors.hex": "ca3fb08338b3bfcc267c1603b5b2bcde4c24bba9bd5af1dbda8c17e62cd96108",
+    "spec.md": "27051c6fa346ff7cb3a58b526c8e1148db8439c4491baed32ded0865a37b8021"
+  }
+}

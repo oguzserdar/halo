@@ -1,0 +1,44 @@
+{
+  "id": "c8daba364d9e8ea2",
+  "module": "unit_c60143",
+  "family": "shiftreg",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "srst_n",
+      "width": 1
+    },
+    {
+      "name": "capture",
+      "width": 1
+    },
+    {
+      "name": "step",
+      "width": 1
+    },
+    {
+      "name": "word",
+      "width": 5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "bit_out",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "srst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 285,
+  "sha256": {
+    "tb.v": "0e3b0b8a1c1a274cb72b015ae958ddfd5912b014b4cbde428b43442496579626",
+    "vectors.hex": "7f740b4ca3798228873a33ce54bd6051a46913a77667eb410dbd623d28e05128",
+    "spec.md": "705610ab0d8afdf9add29feb76ea88a029b5a1781712aca20e959bf92e8d71f3"
+  }
+}

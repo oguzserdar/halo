@@ -1,0 +1,1 @@
+{"header": "One line per eval run (Verilog eval_pass1/run_eval and the general check run/score/gate), appended by eval/runlog.py. used_for is debug, val, official or gate. No decision (method, hyperparameters, checkpoint, prompt or decoding) is made from official numbers: they are reported after the recipe is frozen."}

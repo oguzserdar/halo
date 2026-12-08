@@ -1,0 +1,31 @@
+{
+  "id": "bcd_increment2",
+  "module": "bcd_increment2",
+  "family": "bcd",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "bcd",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "next",
+      "width": 8
+    },
+    {
+      "name": "carry",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 100,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 1,
+  "sha256": {
+    "tb.v": "1071195e127aee0baeacecfe3dc4abd5c33eb68b553af9f8bcd802cf6803badc",
+    "vectors.hex": "646b3f76453e68eefad9cd58ba8a43c60ccda2673cfd8c080eafcb6f5640fab8",
+    "spec.md": "12e5080a1cd10719b8c49ce7b23aa0785b91e4002f532896cbe2654720c150ad"
+  }
+}

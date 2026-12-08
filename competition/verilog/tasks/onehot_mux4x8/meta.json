@@ -1,0 +1,43 @@
+{
+  "id": "onehot_mux4x8",
+  "module": "onehot_mux4x8",
+  "family": "mux",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "sel",
+      "width": 4
+    },
+    {
+      "name": "d0",
+      "width": 8
+    },
+    {
+      "name": "d1",
+      "width": 8
+    },
+    {
+      "name": "d2",
+      "width": 8
+    },
+    {
+      "name": "d3",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 8
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 50,
+  "sha256": {
+    "tb.v": "1c62c1d60b9d55a0435703cb6f8e290c077fb471bbb13f7bef983d340e653a6b",
+    "vectors.hex": "86febef7d93cfe0693700d322ea792bdd015edf7d965aca57a3356a6a1f3d0a0",
+    "spec.md": "424dd7d4fded0d1de555342c447f6d465ad43e2eaffaa51b74cf857a8d103226"
+  }
+}

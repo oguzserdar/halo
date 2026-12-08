@@ -1,0 +1,36 @@
+{
+  "id": "b09a480e7ca2d25f",
+  "module": "engine_c470a1",
+  "family": "seqdetect",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset_n",
+      "width": 1
+    },
+    {
+      "name": "din",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "found",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 320,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 280,
+  "sha256": {
+    "tb.v": "5a5e929ceb5087d06ed4912302bde385c9b607e15f98b6f9b1f655363a87674c",
+    "vectors.hex": "2065cb26770e3447328d8c56abb3c17162c451aabf044194728e8bec9b703ab2",
+    "spec.md": "aeeb8ec8dd6a67e6a22cea99fd34a539c963ff035c98b06f03a76e1b2a0fbf1a"
+  }
+}

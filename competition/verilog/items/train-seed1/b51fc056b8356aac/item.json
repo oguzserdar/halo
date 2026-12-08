@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "checks": 266,
+    "constant_ceiling": 0.2406,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "late_output",
+      "next_first",
+      "next_last",
+      "out_flip",
+      "reset_polarity",
+      "reset_state",
+      "stay"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset",
+      "fsm_edge:S0/0->S1",
+      "fsm_edge:S1/1->S3",
+      "fsm_edge:S2/2->S5",
+      "fsm_edge:S3/4->S0",
+      "fsm_edge:S4/5->S3",
+      "fsm_edge:S5/6->S4",
+      "swap_irdy_od",
+      "swap_irdy_ov",
+      "swap_ov_od"
+    ]
+  },
+  "family": "handshake",
+  "id": "b51fc056b8356aac",
+  "module": "block_091a06",
+  "params": {
+    "depth": 2,
+    "empty_data": "zero",
+    "reset_low": true,
+    "w": 1
+  }
+}

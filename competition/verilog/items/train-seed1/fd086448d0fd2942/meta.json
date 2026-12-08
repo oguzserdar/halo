@@ -1,0 +1,35 @@
+{
+  "id": "fd086448d0fd2942",
+  "module": "unit_b242c9",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 5
+    },
+    {
+      "name": "y",
+      "width": 5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "differ",
+      "width": 1
+    },
+    {
+      "name": "greater_eq",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 1024,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 496,
+  "sha256": {
+    "tb.v": "49f12e6daf202f1162bed4503ba1bb19698c352953432deae8e4263159baaa56",
+    "vectors.hex": "943cf201536174b5bf94059c4c9be703de1febec78292deccab2d015cba461c7",
+    "spec.md": "01e2c185181eb537173a3309cf61224c51433866fa3ecdfd26bee13f5dc59377"
+  }
+}

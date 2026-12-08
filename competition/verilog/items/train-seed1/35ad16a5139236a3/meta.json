@@ -1,0 +1,40 @@
+{
+  "id": "35ad16a5139236a3",
+  "module": "stage_c4045e",
+  "family": "counter",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset",
+      "width": 1
+    },
+    {
+      "name": "enable",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "value",
+      "width": 4
+    },
+    {
+      "name": "tick",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 57,
+  "sha256": {
+    "tb.v": "78bdf4fe68c80a585b3da8ad9359ccec4514bd4b1361a2372234125021e9578b",
+    "vectors.hex": "f081835562ca537746922662d1da8cc757c39fcb537327fd5e8ce4d8f5947370",
+    "spec.md": "84437ce5f28b70a159ac2ee7d2b577edf92409aface0f615a8ae7e6f49103afd"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "leading_zeros8",
+  "module": "leading_zeros8",
+  "family": "leading_zeros",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "lz",
+      "width": 4
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 128,
+  "sha256": {
+    "tb.v": "b01c7b7c27e90ca9d31892d5fb1dd7b637374187b13c158c704ccc798184a9e5",
+    "vectors.hex": "e629c29c614dc1a5f6ad06d8975e5ffd9fcce9740ff89cea2a00355b34caf12c",
+    "spec.md": "63237575e0fcc199a2016b395735f3ba7c846831693da7fed0fa063ad36cda1f"
+  }
+}

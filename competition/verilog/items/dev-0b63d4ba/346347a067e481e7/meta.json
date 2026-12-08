@@ -1,0 +1,27 @@
+{
+  "id": "346347a067e481e7",
+  "module": "logic_c3cfc3",
+  "family": "hamming",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "data",
+      "width": 11
+    }
+  ],
+  "outputs": [
+    {
+      "name": "code",
+      "width": 15
+    }
+  ],
+  "clock": null,
+  "checks": 724,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 3,
+  "sha256": {
+    "tb.v": "52b0b3c299d9933979d167a3b2d7a416231863202b49c3c1920a60399aa50987",
+    "vectors.hex": "0c9ec0ea9cc5d257398fa7ed54adfa1bb09a3c0fd3689be73127647545aefef1",
+    "spec.md": "9d2084f5f46fb3221ab4f532cbd2c514dc2ad7af98b0ffda54b800b5dbd24f36"
+  }
+}

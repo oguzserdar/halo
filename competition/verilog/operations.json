@@ -1,0 +1,47 @@
+{
+  "rule": "Splits are assigned by the operation a circuit computes, not by family name. Every generated family (vgen/families) and every hand-written task (tasks/) computes exactly one operation below, and every operation belongs to exactly one split: train (may feed training), eval (the official held-out families and the hand held-out tasks) or val (validation: never trained on, never in the official eval; checkpoint and KL decisions use only these). tests/test_operations.py enforces it.",
+  "operations": {
+    "popcount": {"split": "train", "families": ["bitcount"], "hand_tasks": ["popcount8"]},
+    "saturating_add_sub": {"split": "train", "families": ["satarith"], "hand_tasks": ["sat_add_u8"]},
+    "priority_encode": {
+      "split": "train",
+      "families": ["prienc", "zerocount"],
+      "hand_tasks": ["priority_encoder8", "leading_zeros8"],
+      "note": "index or one-hot of the highest or lowest set bit; leading/trailing-zero counts are the same index (n-1-msb index, lsb index) and are grouped here"
+    },
+    "shift_rotate": {"split": "train", "families": ["shifter"], "hand_tasks": ["barrel_rotate8"]},
+    "compare": {"split": "train", "families": ["compare"], "hand_tasks": ["signed_cmp8"]},
+    "thermometer_decode": {"split": "train", "families": ["thermo"], "hand_tasks": ["bin_to_thermo4"]},
+    "crc_step": {"split": "train", "families": ["crcstep"], "hand_tasks": []},
+    "lfsr_step": {"split": "train", "families": ["lfsr"], "hand_tasks": ["lfsr8_step"]},
+    "modulo_counter": {
+      "split": "train",
+      "families": ["counter"],
+      "hand_tasks": ["sat_counter4", "tick_div5"],
+      "note": "counters and clock-enable dividers (a modulo counter with a tick)"
+    },
+    "shift_register": {"split": "train", "families": ["shiftreg"], "hand_tasks": ["sipo_shift8"]},
+    "bcd_increment": {"split": "train", "families": [], "hand_tasks": ["bcd_increment2"]},
+    "mux": {"split": "train", "families": [], "hand_tasks": ["onehot_mux4x8"]},
+    "seven_segment": {"split": "train", "families": [], "hand_tasks": ["sevenseg_hex"]},
+    "fifo_flags": {"split": "train", "families": ["syncfifo"], "hand_tasks": ["fifo4_flags"], "note": "FIFO occupancy: count, full, empty and almost flags from push and pop; the syncfifo family is a control family, see CONTROL_FAMILIES.md"},
+    "edge_detect": {"split": "train", "families": [], "hand_tasks": ["edge_detector"]},
+    "timed_phase_controller": {"split": "train", "families": ["traffic"], "hand_tasks": [], "note": "control logic: timed green/yellow/red phases with a request input; see CONTROL_FAMILIES.md"},
+    "credit_vending": {"split": "train", "families": ["vending"], "hand_tasks": [], "note": "control logic: coin credit accumulation, vend pulse, change or kept credit; see CONTROL_FAMILIES.md"},
+    "valid_ready_buffer": {"split": "train", "families": ["handshake"], "hand_tasks": [], "note": "control logic: one- or two-entry FIFO stage with valid/ready on both sides; see CONTROL_FAMILIES.md"},
+    "round_robin_arbitration": {"split": "train", "families": ["rrarb"], "hand_tasks": [], "note": "control logic: registered grant among N requesters with a rotating priority; see CONTROL_FAMILIES.md"},
+    "locked_priority_arbitration": {"split": "train", "families": ["lockarb"], "hand_tasks": [], "note": "control logic: fixed-priority registered grant that a lock input keeps with its owner; see CONTROL_FAMILIES.md"},
+    "lifo_stack": {"split": "train", "families": ["lifo"], "hand_tasks": [], "note": "control logic: small LIFO stack of data words with push, pop, top, empty and full; see CONTROL_FAMILIES.md"},
+    "four_phase_handshake": {"split": "train", "families": ["fourphase"], "hand_tasks": [], "note": "control logic: initiator of a return-to-zero req/ack handshake, ack optionally through synchronizer flops; see CONTROL_FAMILIES.md"},
+    "pwm_generation": {"split": "train", "families": ["pwm"], "hand_tasks": [], "note": "control logic: period counter with a registered output active for a duty input's share of each period; see CONTROL_FAMILIES.md"},
+    "sequence_detect": {"split": "eval", "families": ["seqdetect"], "hand_tasks": ["seq_detect1011"]},
+    "fsm_from_table": {"split": "eval", "families": ["randfsm"], "hand_tasks": []},
+    "debounce": {"split": "eval", "families": ["debounce"], "hand_tasks": ["debounce4"]},
+    "gray_code": {"split": "eval", "families": ["gray"], "hand_tasks": ["gray_encode6", "gray_decode6"]},
+    "hamming_code": {"split": "eval", "families": ["hamming"], "hand_tasks": ["hamming74_encode", "hamming74_decode"]},
+    "abs_diff": {"split": "eval", "families": ["absdiff"], "hand_tasks": ["abs_diff8"]},
+    "constant_divide": {"split": "val", "families": ["constdiv"], "hand_tasks": []},
+    "one_shot": {"split": "val", "families": ["oneshot"], "hand_tasks": []},
+    "bit_field": {"split": "val", "families": ["bitfield"], "hand_tasks": []}
+  }
+}

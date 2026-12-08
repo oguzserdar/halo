@@ -1,0 +1,48 @@
+{
+  "id": "sat_counter4",
+  "module": "sat_counter4",
+  "family": "counter",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "en",
+      "width": 1
+    },
+    {
+      "name": "up",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "count",
+      "width": 4
+    },
+    {
+      "name": "at_max",
+      "width": 1
+    },
+    {
+      "name": "at_min",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 192,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 29,
+  "sha256": {
+    "tb.v": "da7684cf7a7a68d408b5d9b2fad4480de8b6c106cd3d1de3453a23512f7e55fd",
+    "vectors.hex": "359e53bc3c44efc3e1f31b5aa7c7be341872645ea2696d0903bc9fcbb4be096d",
+    "spec.md": "0a0ddfca80347eb5329fbef3d8a0f39cab5a619f29c91c16e98a29b2ddbf4a34"
+  }
+}

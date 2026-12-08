@@ -1,0 +1,40 @@
+{
+  "id": "5c455c74268cb86f",
+  "module": "logic_a86541",
+  "family": "shiftreg",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset_n",
+      "width": 1
+    },
+    {
+      "name": "shift",
+      "width": 1
+    },
+    {
+      "name": "sin",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "data",
+      "width": 6
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 66,
+  "sha256": {
+    "tb.v": "f588d87cdaad251032931bca7a72f4b9b8890a9120c487d4c4bf1652517ea294",
+    "vectors.hex": "5e40b43646b26059a71aafaafd8e4035cb020043559bb61e9ffd3f1e46b37c5c",
+    "spec.md": "4d0ff42e297ef0236b264f6819dc6d4983c53549a9f37996c17d332cec54965b"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "73bd20151c49968f",
+  "module": "stage_145551",
+  "family": "thermo",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "code",
+      "width": 2
+    }
+  ],
+  "outputs": [
+    {
+      "name": "level",
+      "width": 3
+    }
+  ],
+  "clock": null,
+  "checks": 32,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 8,
+  "sha256": {
+    "tb.v": "18801fdcbe496c1b82d992e89caa45e3e27ca50ba2b161e6ae79a73f41603dad",
+    "vectors.hex": "d4743b9c218f9389a8b202782e21c8ea95ad8b12068b910ca3c7ec6f430d01f5",
+    "spec.md": "ad698fca94957b5fe1182456bc673061afc58bf59c43e2713d9c9ce6e3388b43"
+  }
+}

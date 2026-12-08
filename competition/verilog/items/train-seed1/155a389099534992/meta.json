@@ -1,0 +1,31 @@
+{
+  "id": "155a389099534992",
+  "module": "cell_66288d",
+  "family": "thermo",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "addr",
+      "width": 4
+    },
+    {
+      "name": "ena",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "lines",
+      "width": 16
+    }
+  ],
+  "clock": null,
+  "checks": 32,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 16,
+  "sha256": {
+    "tb.v": "41a90f7ccd3a3680b2dbd290edc8753fb77e5c53a6c56db101d3fb89f8552429",
+    "vectors.hex": "749075a41b0e2bea7ebf769e40fe747bd7a1538315354d6c04ba0d6eba0c4826",
+    "spec.md": "74400e4fe654595b0c8bc6caef17aad9848b455746219053fab9a3c1f2b68a3c"
+  }
+}

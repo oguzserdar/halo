@@ -1,0 +1,31 @@
+{
+  "id": "35f9667aba13c102",
+  "module": "logic_429be4",
+  "family": "absdiff",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 12
+    },
+    {
+      "name": "b",
+      "width": 12
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 12
+    }
+  ],
+  "clock": null,
+  "checks": 764,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 37,
+  "sha256": {
+    "tb.v": "ed9c6fa415f824de917d21554f37d85260ca7945139ce7d126266562a12da927",
+    "vectors.hex": "a8e31ca8c70ba2965ea61cdacb5a35b400af129f7113bc2161eb27f94ba75ec8",
+    "spec.md": "cbeb577646be738c60bacd6f182f7913af5f5d443b1ad26c2fc96c3c96ee93e3"
+  }
+}

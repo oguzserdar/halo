@@ -1,0 +1,27 @@
+{
+  "id": "a08fdcf8cf697e32",
+  "module": "unit_e70e07",
+  "family": "constdiv",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 12
+    }
+  ],
+  "outputs": [
+    {
+      "name": "r",
+      "width": 4
+    }
+  ],
+  "clock": null,
+  "checks": 729,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 145,
+  "sha256": {
+    "tb.v": "9644bdca3100b09685499d9a13c2e37be9fa2ffd8f16b581f54769bd15eea286",
+    "vectors.hex": "878ee55cfcebcdc1151777be38291bebc0b3ca3abfd178db728388a782299797",
+    "spec.md": "3d1d226090bf61b2ccb12b670e5e806561550bbd27a029d62c3c02e4f7f51818"
+  }
+}

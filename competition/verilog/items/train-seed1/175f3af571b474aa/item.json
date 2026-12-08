@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "checks": 360,
+    "constant_ceiling": 0.175,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "dir_flip",
+      "enable_ignored",
+      "reset_needs_en",
+      "reset_polarity",
+      "reset_value",
+      "sin_inverted",
+      "stuck_end",
+      "wrong_slice"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset",
+      "swap_halves"
+    ]
+  },
+  "family": "shiftreg",
+  "id": "175f3af571b474aa",
+  "module": "path_a9d908",
+  "params": {
+    "dir": "left",
+    "mode": "sipo",
+    "reset_low": false,
+    "w": 5
+  }
+}

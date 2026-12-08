@@ -1,0 +1,36 @@
+{
+  "id": "f34872747b6828f2",
+  "module": "stage_87d642",
+  "family": "seqdetect",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset_n",
+      "width": 1
+    },
+    {
+      "name": "din",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "found",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 320,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 180,
+  "sha256": {
+    "tb.v": "877cb4aa832114b33b1e4f71dd1691b37047862423287eda92e1153da4d18179",
+    "vectors.hex": "52cebeef23051bf655bcf4134896d36ff66fa283a60e9f2655bcdcf80074200c",
+    "spec.md": "543f716473f1e07bfb0a1e35f28c5da268871cd1b43274ae3c341d806efca670"
+  }
+}

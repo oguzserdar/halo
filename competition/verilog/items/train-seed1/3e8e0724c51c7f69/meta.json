@@ -1,0 +1,31 @@
+{
+  "id": "3e8e0724c51c7f69",
+  "module": "logic_e5e93b",
+  "family": "crcstep",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "cur",
+      "width": 7
+    },
+    {
+      "name": "bits",
+      "width": 3
+    }
+  ],
+  "outputs": [
+    {
+      "name": "nxt",
+      "width": 7
+    }
+  ],
+  "clock": null,
+  "checks": 1024,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 8,
+  "sha256": {
+    "tb.v": "934f9491090eead7a97abf6281de6bd86a678562dea8b832f524e5d363928728",
+    "vectors.hex": "7b011e8f6799147278f46a7ed0da610d00c195928f7f39ed29cc644a7316054a",
+    "spec.md": "f1d4a5edba798122c3b5d665c1c82a5c22d599552a87f6ae433f3336cd5b88f8"
+  }
+}

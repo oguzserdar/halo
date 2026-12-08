@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "checks": 256,
+    "constant_ceiling": 0.0312,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "amt_plus1",
+      "as_shift",
+      "concat_skew",
+      "dir_swap",
+      "drop_amt_lsb",
+      "drop_amt_msb",
+      "no_mod"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "shifter",
+  "id": "ba02149b2cd3644a",
+  "module": "block_a667dd",
+  "params": {
+    "dir": "left",
+    "kind": "rotate",
+    "n": 5
+  }
+}

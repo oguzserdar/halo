@@ -1,0 +1,31 @@
+{
+  "id": "bbbdccb80a1dd2d5",
+  "module": "path_18917d",
+  "family": "shifter",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "data",
+      "width": 6
+    },
+    {
+      "name": "amt",
+      "width": 3
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "width": 6
+    }
+  ],
+  "clock": null,
+  "checks": 512,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 191,
+  "sha256": {
+    "tb.v": "cf5916a3cde555b842fdc99958e1592419e7f61b027b43212ecd63b8d3793d91",
+    "vectors.hex": "8fbd539bbae9e52f1014e7a6c30d69b96182fb66732a67bd53012ecb44e6afd1",
+    "spec.md": "f9571f0136b43dace3c09dde99575902f27ac7c4f1c7a4d935eb059e7b4bd0a8"
+  }
+}

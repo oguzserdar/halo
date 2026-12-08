@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "checks": 32,
+    "constant_ceiling": 0.5,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "drop_lsb",
+      "drop_msb",
+      "en_polarity",
+      "no_enable",
+      "plus1",
+      "reversed"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "thermo",
+  "id": "45bd3f86f5a6a912",
+  "module": "engine_8aa92e",
+  "params": {
+    "en_low": true,
+    "k": 3,
+    "variant": "decoder"
+  }
+}

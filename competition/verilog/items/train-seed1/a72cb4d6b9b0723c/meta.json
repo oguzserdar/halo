@@ -1,0 +1,35 @@
+{
+  "id": "a72cb4d6b9b0723c",
+  "module": "unit_79b816",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 3
+    },
+    {
+      "name": "b",
+      "width": 3
+    }
+  ],
+  "outputs": [
+    {
+      "name": "is_le",
+      "width": 1
+    },
+    {
+      "name": "is_ge",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 64,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 28,
+  "sha256": {
+    "tb.v": "d08e0a96c3dcb61d27591b79b2d78e39e861bf3b9e9ba7a805ab3b7f91c16406",
+    "vectors.hex": "0dada4c5e983dd050514d077e8cb172b4720386868ad916fc028eb67b1f3bd4a",
+    "spec.md": "84f485e31e9345155c3a0e34c0039de69712d828fe9e7315516a3268e9e0cd93"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "checks": 528,
+    "constant_ceiling": 0.0133,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "lo_down",
+      "lo_up",
+      "lsb_from_below",
+      "lsb_zero",
+      "narrow",
+      "reverse"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "bitfield",
+  "id": "f48995ea3d47f876",
+  "module": "stage_7b58d1",
+  "params": {
+    "lo": 1,
+    "n": 12,
+    "op": "extract",
+    "w": 9
+  }
+}

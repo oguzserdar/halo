@@ -1,0 +1,39 @@
+{
+  "id": "signed_cmp8",
+  "module": "signed_cmp8",
+  "family": "comparator",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 8
+    },
+    {
+      "name": "b",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "lt",
+      "width": 1
+    },
+    {
+      "name": "eq",
+      "width": 1
+    },
+    {
+      "name": "gt",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 98,
+  "sha256": {
+    "tb.v": "21b05d3e6c09bfb2ae73fd8b207aa9d4695cdadd0cc19d1d06d59d796614a473",
+    "vectors.hex": "171d7c1274b1b58b1122d9063cedbf9efe7d280287f66fce1bb14ca5e6ca41fa",
+    "spec.md": "cb96df50aa881a7180b02c79af4ca9e5121f12407f9af0d0056dedc3956e6270"
+  }
+}

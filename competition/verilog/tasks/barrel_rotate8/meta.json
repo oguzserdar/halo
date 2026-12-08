@@ -1,0 +1,35 @@
+{
+  "id": "barrel_rotate8",
+  "module": "barrel_rotate8",
+  "family": "shifter",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "data",
+      "width": 8
+    },
+    {
+      "name": "amt",
+      "width": 3
+    },
+    {
+      "name": "dir",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 8
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 4,
+  "sha256": {
+    "tb.v": "8e265de4f0534b7de6b96e06a946d68e02118d1448149f26db10b84578296c4a",
+    "vectors.hex": "95b1237854e758b6d270c2a662187c25bad51abfcdff340f190d6a66c2f8ee2d",
+    "spec.md": "40b9eda213452e4516f41e5bb151d96d87120aca64ba610738d7893811321638"
+  }
+}

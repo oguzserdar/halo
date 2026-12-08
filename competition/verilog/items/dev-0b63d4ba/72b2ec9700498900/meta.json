@@ -1,0 +1,27 @@
+{
+  "id": "72b2ec9700498900",
+  "module": "stage_db8f43",
+  "family": "hamming",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "data",
+      "width": 26
+    }
+  ],
+  "outputs": [
+    {
+      "name": "code",
+      "width": 31
+    }
+  ],
+  "clock": null,
+  "checks": 754,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 1,
+  "sha256": {
+    "tb.v": "eb61c5cadc7b66726c361a649bcb652cb9209778f4de1dbd7a9de94aeb7eb9d9",
+    "vectors.hex": "0038773ec11a613dbee9df6f854a27531a459860780aa8f2ece8fb2203945034",
+    "spec.md": "3fd0f0cbc6783f8cee75442343005a09ceadf85c7fac88de9f7bd05c1111ebb2"
+  }
+}

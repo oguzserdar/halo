@@ -1,0 +1,40 @@
+{
+  "id": "364fca5c94b3df65",
+  "module": "stage_cf103a",
+  "family": "counter",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset",
+      "width": 1
+    },
+    {
+      "name": "enable",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "value",
+      "width": 4
+    },
+    {
+      "name": "tick",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 50,
+  "sha256": {
+    "tb.v": "0c8bd00490016d32bcbd1c7edf763441d2a8961c67113ec459829390312cca96",
+    "vectors.hex": "c74cd60cf755bb22bc7d60f8c9b6e06f3c9260d14ffe7321b9b760e508568334",
+    "spec.md": "a4aef0df869f3dd9899a4af4e89f7342a9047aa3ad2dcd343c24826c2d67103d"
+  }
+}

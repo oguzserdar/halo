@@ -1,0 +1,31 @@
+{
+  "id": "432e93c860053ad6",
+  "module": "core_13c457",
+  "family": "prienc",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "din",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 3
+    },
+    {
+      "name": "nz",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 128,
+  "sha256": {
+    "tb.v": "6f1396600ced3c0755a836c92f4fdeac6207751f241f9d2e1e52e38f00620306",
+    "vectors.hex": "e868ffc89e1ab27532d77e94a3f464e234cf35dbabab16b94a552a67ee5da413",
+    "spec.md": "4676f2f2d6c96e6003f39fd10462fe90298dc51ef04f7959ffea99bf5214969b"
+  }
+}

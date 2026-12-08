@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "checks": 764,
+    "constant_ceiling": 0.0497,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "clamp_zero",
+      "drop_msb",
+      "no_abs",
+      "ones_complement",
+      "signedness",
+      "wrong_sign_bit"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "absdiff",
+  "id": "45efe0f9609e8f42",
+  "module": "unit_9d6bf0",
+  "params": {
+    "flag": false,
+    "n": 8,
+    "signed": false
+  }
+}

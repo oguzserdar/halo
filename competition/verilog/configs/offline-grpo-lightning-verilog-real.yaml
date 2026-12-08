@@ -1,0 +1,60 @@
+# REAL run, full fine-tune: the measured Lightning offline-GRPO path (Halo 80c3e90 agent-docs/models/nemotron-h.md:57,
+# 8x H200, 1,004 tok/s per rank, 44.5 GiB reserved on rank 0).
+# Derived from Halo 80c3e90 examples/grpo/offline/nemotron_h/offline-grpo-nemotron-3.5-lightning-gsm8k-ep8.yaml
+# (Apache-2.0 + White Circle Supplemental Terms). Changed lines are marked.
+# NOT the primary recipe: the LoRA config is. This is the full fine-tune kept for reference.
+# Data: the same rows as the LoRA config (eval/sample_completions.py on the generated train pool, then
+# build_offline_grpo.py; see the LoRA config's header for the command).
+# Launch from this recipe checkout, caches on external scratch:
+#   HF_HOME=/scratch/halo-verilog/hf torchrun --nproc_per_node=8 "$HALO_CHECKOUT/scripts/training/grpo/offline.py" <this file>
+# NOT RUN.
+
+model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+moe_balancing: none
+expert_parallel_size: 8
+
+dataset:
+- data/train/lightning_offline_grpo.jsonl   # Training rows generated from this checkout
+test_size: 0.05
+
+loss_type: dapo
+initial_min_log_prob: -0.5
+use_chunked_grpo_logprobs: true
+# drop_degenerate_groups stays off: build_offline_grpo.py already drops tied groups, and with it on a test split
+# holding one tied group would make Halo raise (halo/trainers/grpo/offline/group_rows.py:110-127).
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8         # as upstream: 1 x 8 x 8 ranks = 64 completion rows a step
+max_steps: 16                          # CHANGED: PLACEHOLDER. Size it from the built rows: steps per pass = completion
+                                       #   rows in the train split // 64 (dataloader_drop_last); 2-3 passes. The
+                                       #   builder prints the --max_steps and --save_steps overrides.
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 5.0e-06                 # as upstream
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 2                        # CHANGED from 10: a short run
+
+max_prompt_length: 1024                # CHANGED from 512 (see the smoke config)
+max_completion_length: 16384           # CHANGED from 6144: sampling runs at max_tokens 16384; memory NOT MEASURED
+
+output_dir: /scratch/halo-verilog/checkpoints/offline-grpo-lightning-verilog   # CHANGED: external scratch
+save_steps: 4                          # CHANGED from 1000: a save every 4 steps, only the newest kept (~59 GiB each,
+save_total_limit: 1                    #   nemotron-h.md:44), so a run that ends short (script.py:307-310) still leaves one
+save_only_model: true                  # as upstream: a servable export, not a resume checkpoint
+eval_strategy: steps
+eval_steps: 8                          # CHANGED from 50
+generate_eval_examples: false          # CHANGED: pass@1 is measured by eval/, not by the callback
+
+logging_steps: 1
+logging_first_step: true
+report_to: []                          # CHANGED from wandb (value used by 8 upstream examples)
+
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+
+use_peft: false
+pad_token: <unk>

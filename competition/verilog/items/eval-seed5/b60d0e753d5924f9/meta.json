@@ -1,0 +1,36 @@
+{
+  "id": "b60d0e753d5924f9",
+  "module": "block_1bab05",
+  "family": "randfsm",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset_n",
+      "width": 1
+    },
+    {
+      "name": "ctl",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "flags",
+      "width": 3
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 157,
+  "sha256": {
+    "tb.v": "9d943e63ab241f6f64ecf2b4a550092ad1569c0b45ad4319c1fdb510e2bf74d4",
+    "vectors.hex": "2ed637b096c4f91ef6ee048883b42bcb5cd6745bf0f921256bdf7d9a9bcc79c0",
+    "spec.md": "5c838ceb170306fb12f189e7307f1c412f1951ef97e425937c986008264f483f"
+  }
+}

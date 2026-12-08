@@ -1,0 +1,27 @@
+{
+  "id": "bf5418d50020ded0",
+  "module": "stage_1f6753",
+  "family": "constdiv",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "din",
+      "width": 14
+    }
+  ],
+  "outputs": [
+    {
+      "name": "mod",
+      "width": 3
+    }
+  ],
+  "clock": null,
+  "checks": 729,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 157,
+  "sha256": {
+    "tb.v": "76bfefd08a0bad11753ddf0e199d6fb1955bfba26332491524d8f5f41e2f559a",
+    "vectors.hex": "b6b3aaa01e1c465bbed853bf6324323e6b0808c707de90522516996bb9f50db1",
+    "spec.md": "ea2bdf1f47614b726012dff32111cfa8fbe0e3a76a811f86bc4d08f88826d32b"
+  }
+}

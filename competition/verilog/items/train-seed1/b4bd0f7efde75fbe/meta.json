@@ -1,0 +1,31 @@
+{
+  "id": "b4bd0f7efde75fbe",
+  "module": "core_3abc02",
+  "family": "prienc",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "req",
+      "width": 9
+    }
+  ],
+  "outputs": [
+    {
+      "name": "idx",
+      "width": 4
+    },
+    {
+      "name": "valid",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 512,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 256,
+  "sha256": {
+    "tb.v": "195a41128b9ae57aacbf189fa735d9a6a627e282f24cd808faa46d3a29cf008d",
+    "vectors.hex": "a126811b3b6d673e83ae11d664890e97acbde354d8f48190391c4c64388eb9b5",
+    "spec.md": "ac97249d128659222e9263aeea86e69f130090ef2bab2080ff09557bd4ed6f18"
+  }
+}

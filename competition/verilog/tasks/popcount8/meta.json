@@ -1,0 +1,27 @@
+{
+  "id": "popcount8",
+  "module": "popcount8",
+  "family": "popcount",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "n",
+      "width": 4
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 70,
+  "sha256": {
+    "tb.v": "5dd9052df53c494bce25d664f30de483023e4e9679cff9a0586868b0773d4f92",
+    "vectors.hex": "144a0b282591ba36df8a00b743e72cc16f21b87baae7cb8c4aba03df8c8a449b",
+    "spec.md": "00c77c10173f53ff74108fddeeb9bd387f82eff778fe46a66d57ed92e23f0f7f"
+  }
+}

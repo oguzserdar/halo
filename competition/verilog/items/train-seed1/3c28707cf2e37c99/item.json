@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "checks": 360,
+    "constant_ceiling": 0.2583,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "dir_flip",
+      "early_wrap",
+      "enable_ignored",
+      "no_wrap",
+      "reset_polarity",
+      "reset_value",
+      "tick_ignores_en",
+      "tick_late"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset"
+    ]
+  },
+  "family": "counter",
+  "id": "3c28707cf2e37c99",
+  "module": "stage_be2104",
+  "params": {
+    "dir": "down",
+    "m": 9,
+    "reset_low": true,
+    "tick": "wrapped"
+  }
+}

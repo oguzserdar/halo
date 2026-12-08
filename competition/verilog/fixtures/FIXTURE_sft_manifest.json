@@ -1,0 +1,768 @@
+{
+  "summary": {
+    "prompt_version": "v2",
+    "provenance": {
+      "repo_commit": "cdc4a328993955ad25a0432aaa8d8449b9e1f23d",
+      "repo_dirty": true,
+      "icarus_source": "PATH",
+      "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+      "vvp": "Icarus Verilog runtime version 13.0 (stable) (v13_0)",
+      "iverilog_flags": "-g2012"
+    },
+    "taskset": "hand-train",
+    "taskset_role": "hand-train",
+    "taskset_digest": "186f8e2af6d08ac202dd72b0f8b7d9e69500377eedb870f27d548c782d13830e",
+    "sources": [
+      {
+        "origin": "base",
+        "model": null,
+        "run": {
+          "origin": "base",
+          "completions_file": "fixtures/fixture_completions.jsonl",
+          "completions_sha256": "4c7eb634008eee362088e5db06299d759a4006da9bae16c6c21eef7a42c31c90",
+          "sources": {
+            "fixture": 32
+          },
+          "model_revision": null,
+          "family_cap": {
+            "max_family_share": null,
+            "rows_dropped": {}
+          }
+        },
+        "slots": {
+          "prompts": 8,
+          "requested_slots": 32,
+          "completions_per_prompt": null,
+          "received": 32,
+          "missing": 0,
+          "missing_slots": [],
+          "scored": 32,
+          "truncated": 0,
+          "unscored": 0,
+          "verdicts": {
+            "compile_fail": 8,
+            "ran": 24
+          }
+        },
+        "completions_full_pass": 8,
+        "rows_written": 8,
+        "rows_per_family": {
+          "adder": 1,
+          "comparator": 1,
+          "counter": 1,
+          "divider": 1,
+          "edge": 1,
+          "encoder": 1,
+          "parity": 1,
+          "popcount": 1
+        },
+        "verdicts": {
+          "compile_fail": 8,
+          "ran": 24
+        }
+      }
+    ],
+    "generated_with": [
+      "modal: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+    ],
+    "base_samples": {
+      "model": null,
+      "model_revision": null,
+      "rows_written": 8
+    },
+    "prompts_with_a_pass": 8,
+    "prompts_with_one_distinct_pass": 8,
+    "rows_written": 8,
+    "rows_per_origin": {
+      "base": 8
+    },
+    "rows_per_source": {
+      "fixture:hand-written": 8
+    },
+    "rows_per_family": {
+      "adder": 1,
+      "comparator": 1,
+      "counter": 1,
+      "divider": 1,
+      "edge": 1,
+      "encoder": 1,
+      "parity": 1,
+      "popcount": 1
+    },
+    "rows_per_family_and_source": {
+      "adder": {
+        "fixture:hand-written": 1
+      },
+      "comparator": {
+        "fixture:hand-written": 1
+      },
+      "counter": {
+        "fixture:hand-written": 1
+      },
+      "divider": {
+        "fixture:hand-written": 1
+      },
+      "edge": {
+        "fixture:hand-written": 1
+      },
+      "encoder": {
+        "fixture:hand-written": 1
+      },
+      "parity": {
+        "fixture:hand-written": 1
+      },
+      "popcount": {
+        "fixture:hand-written": 1
+      }
+    },
+    "rows_matching_a_reference": 0,
+    "row_chars": {
+      "max": 1290,
+      "p95": 1175
+    },
+    "family_cap": {
+      "max_family_share": null,
+      "rows_dropped": {}
+    },
+    "sizing_epochs": {
+      "rows": 8,
+      "rows_per_step": 32,
+      "steps_per_pass": 0,
+      "2_passes": {
+        "max_steps": 0,
+        "save_steps": 0,
+        "saves": 0,
+        "cli": "--max_steps=0 --save_steps=0"
+      },
+      "3_passes": {
+        "max_steps": 0,
+        "save_steps": 0,
+        "saves": 0,
+        "cli": "--max_steps=0 --save_steps=0"
+      },
+      "warning": "fewer than 32 rows: not one optimizer step"
+    }
+  },
+  "prompts": [
+    {
+      "task": "edge_detector",
+      "family": "edge",
+      "base_received": 4,
+      "base_passes": 1,
+      "base_pass_rate": 0.25,
+      "passes_by_source": {
+        "fixtures/fixture_completions.jsonl": 1
+      },
+      "distinct_passing_designs": 1,
+      "kept": 1,
+      "kept_by_source": {
+        "fixture:hand-written": 1
+      }
+    },
+    {
+      "task": "parity_tree16",
+      "family": "parity",
+      "base_received": 4,
+      "base_passes": 1,
+      "base_pass_rate": 0.25,
+      "passes_by_source": {
+        "fixtures/fixture_completions.jsonl": 1
+      },
+      "distinct_passing_designs": 1,
+      "kept": 1,
+      "kept_by_source": {
+        "fixture:hand-written": 1
+      }
+    },
+    {
+      "task": "popcount8",
+      "family": "popcount",
+      "base_received": 4,
+      "base_passes": 1,
+      "base_pass_rate": 0.25,
+      "passes_by_source": {
+        "fixtures/fixture_completions.jsonl": 1
+      },
+      "distinct_passing_designs": 1,
+      "kept": 1,
+      "kept_by_source": {
+        "fixture:hand-written": 1
+      }
+    },
+    {
+      "task": "priority_encoder8",
+      "family": "encoder",
+      "base_received": 4,
+      "base_passes": 1,
+      "base_pass_rate": 0.25,
+      "passes_by_source": {
+        "fixtures/fixture_completions.jsonl": 1
+      },
+      "distinct_passing_designs": 1,
+      "kept": 1,
+      "kept_by_source": {
+        "fixture:hand-written": 1
+      }
+    },
+    {
+      "task": "sat_add_u8",
+      "family": "adder",
+      "base_received": 4,
+      "base_passes": 1,
+      "base_pass_rate": 0.25,
+      "passes_by_source": {
+        "fixtures/fixture_completions.jsonl": 1
+      },
+      "distinct_passing_designs": 1,
+      "kept": 1,
+      "kept_by_source": {
+        "fixture:hand-written": 1
+      }
+    },
+    {
+      "task": "sat_counter4",
+      "family": "counter",
+      "base_received": 4,
+      "base_passes": 1,
+      "base_pass_rate": 0.25,
+      "passes_by_source": {
+        "fixtures/fixture_completions.jsonl": 1
+      },
+      "distinct_passing_designs": 1,
+      "kept": 1,
+      "kept_by_source": {
+        "fixture:hand-written": 1
+      }
+    },
+    {
+      "task": "signed_cmp8",
+      "family": "comparator",
+      "base_received": 4,
+      "base_passes": 1,
+      "base_pass_rate": 0.25,
+      "passes_by_source": {
+        "fixtures/fixture_completions.jsonl": 1
+      },
+      "distinct_passing_designs": 1,
+      "kept": 1,
+      "kept_by_source": {
+        "fixture:hand-written": 1
+      }
+    },
+    {
+      "task": "tick_div5",
+      "family": "divider",
+      "base_received": 4,
+      "base_passes": 1,
+      "base_pass_rate": 0.25,
+      "passes_by_source": {
+        "fixtures/fixture_completions.jsonl": 1
+      },
+      "distinct_passing_designs": 1,
+      "kept": 1,
+      "kept_by_source": {
+        "fixture:hand-written": 1
+      }
+    }
+  ],
+  "rows": [
+    {
+      "row": 0,
+      "task": "edge_detector",
+      "family": "edge",
+      "origin": "base",
+      "source": "fixture:hand-written",
+      "completion_id": "edge_detector/fixture-right",
+      "design_normalised_sha256": "9d1ded9bbeddf41ef85e06ee629679b2abe802ae384b04f6697ee31acffd0af8",
+      "rank_in_prompt": 0
+    },
+    {
+      "row": 1,
+      "task": "parity_tree16",
+      "family": "parity",
+      "origin": "base",
+      "source": "fixture:hand-written",
+      "completion_id": "parity_tree16/fixture-right",
+      "design_normalised_sha256": "72b987839da1588dc82d738b46cce4c1516e25762e49611dc6059e7aee49045e",
+      "rank_in_prompt": 0
+    },
+    {
+      "row": 2,
+      "task": "popcount8",
+      "family": "popcount",
+      "origin": "base",
+      "source": "fixture:hand-written",
+      "completion_id": "popcount8/fixture-right",
+      "design_normalised_sha256": "c2115d1a4cee0fe58ef0b798b24297c833bddb5f5faa936d03baef62a876a716",
+      "rank_in_prompt": 0
+    },
+    {
+      "row": 3,
+      "task": "priority_encoder8",
+      "family": "encoder",
+      "origin": "base",
+      "source": "fixture:hand-written",
+      "completion_id": "priority_encoder8/fixture-right",
+      "design_normalised_sha256": "10f4781e0ae1452c8af60c8c6519141e1ac81826315f36b6581a371f8182e1c6",
+      "rank_in_prompt": 0
+    },
+    {
+      "row": 4,
+      "task": "sat_add_u8",
+      "family": "adder",
+      "origin": "base",
+      "source": "fixture:hand-written",
+      "completion_id": "sat_add_u8/fixture-right",
+      "design_normalised_sha256": "99498da5d2b97cf9304b6019e791cf6d99e871e0d6739ba46ecc2595cbbc5479",
+      "rank_in_prompt": 0
+    },
+    {
+      "row": 5,
+      "task": "sat_counter4",
+      "family": "counter",
+      "origin": "base",
+      "source": "fixture:hand-written",
+      "completion_id": "sat_counter4/fixture-right",
+      "design_normalised_sha256": "5657cf93181676516afdb104c453d3494e8b9ebb502a6e224e9692b556b7cbc3",
+      "rank_in_prompt": 0
+    },
+    {
+      "row": 6,
+      "task": "signed_cmp8",
+      "family": "comparator",
+      "origin": "base",
+      "source": "fixture:hand-written",
+      "completion_id": "signed_cmp8/fixture-right",
+      "design_normalised_sha256": "525e00db60da693d92147f38da25ba6fa7ef6acd5fa59fbda1eb96594f9dfcd7",
+      "rank_in_prompt": 0
+    },
+    {
+      "row": 7,
+      "task": "tick_div5",
+      "family": "divider",
+      "origin": "base",
+      "source": "fixture:hand-written",
+      "completion_id": "tick_div5/fixture-right",
+      "design_normalised_sha256": "4905835f6ec80c7e41b146bac87982d202b04e60a036c51be9ce5cf62c22c17b",
+      "rank_in_prompt": 0
+    }
+  ],
+  "completions": [
+    {
+      "completion_id": "priority_encoder8/fixture-right",
+      "task": "priority_encoder8",
+      "source": "fixture:hand-written",
+      "slot": "priority_encoder8/fixture-right",
+      "status": "ran",
+      "reward": 1.0,
+      "passed": 256,
+      "total": 256,
+      "design_sha256": "b70ab90811a3a979ba7ab08926d1c168751c3da37c732f18615291157e8c24c2",
+      "design_normalised_sha256": "10f4781e0ae1452c8af60c8c6519141e1ac81826315f36b6581a371f8182e1c6",
+      "reason": ""
+    },
+    {
+      "completion_id": "priority_encoder8/fixture-partial",
+      "task": "priority_encoder8",
+      "source": "fixture:hand-written",
+      "slot": "priority_encoder8/fixture-partial",
+      "status": "ran",
+      "reward": 0.05,
+      "passed": 9,
+      "total": 256,
+      "design_sha256": "75b7dd10c174fd10590def6ce5d9f3ad76bf56985f01eecec36821de20c45a26",
+      "design_normalised_sha256": "e82a39611bed96f79893703c6dbf46c4049c599c62a4d286315a204d0070899b",
+      "reason": ""
+    },
+    {
+      "completion_id": "priority_encoder8/fixture-broken",
+      "task": "priority_encoder8",
+      "source": "fixture:hand-written",
+      "slot": "priority_encoder8/fixture-broken",
+      "status": "compile_fail",
+      "reward": 0.0,
+      "passed": null,
+      "total": 256,
+      "design_sha256": "f2ba3c663b237f0f0572454d587320aad3f40caaf065ab2bff0e2112a9f484ff",
+      "design_normalised_sha256": "afe31393539220acf0d8b2679d70a59322441b7dd7c18b1f1ac0c84f3d64d320",
+      "reason": "dut.v:2: syntax error\nI give up."
+    },
+    {
+      "completion_id": "priority_encoder8/fixture-wrong",
+      "task": "priority_encoder8",
+      "source": "fixture:hand-written",
+      "slot": "priority_encoder8/fixture-wrong",
+      "status": "ran",
+      "reward": 0.05,
+      "passed": 2,
+      "total": 256,
+      "design_sha256": "92c1e014cb1a97993d9ec9cbeb07d88c45ffe0afe919f26fe4f27fe71eadf5b8",
+      "design_normalised_sha256": "914d84410e3bad74bd0a644a26516a260015b23eacc7bad070e26ede0c9e0ea6",
+      "reason": ""
+    },
+    {
+      "completion_id": "sat_counter4/fixture-right",
+      "task": "sat_counter4",
+      "source": "fixture:hand-written",
+      "slot": "sat_counter4/fixture-right",
+      "status": "ran",
+      "reward": 1.0,
+      "passed": 192,
+      "total": 192,
+      "design_sha256": "56a27d367943b3e8b29174901f8ca5dc7ac6537460cfad1adc83666f0eafd4eb",
+      "design_normalised_sha256": "5657cf93181676516afdb104c453d3494e8b9ebb502a6e224e9692b556b7cbc3",
+      "reason": ""
+    },
+    {
+      "completion_id": "sat_counter4/fixture-partial",
+      "task": "sat_counter4",
+      "source": "fixture:hand-written",
+      "slot": "sat_counter4/fixture-partial",
+      "status": "ran",
+      "reward": 0.166258,
+      "passed": 47,
+      "total": 192,
+      "design_sha256": "a19682fe06c31e81d88dd5cca461dfb79985eabde6b7fff862736ca90d8c6b56",
+      "design_normalised_sha256": "226e3b2000574074d5cb44aba621c4a23b1fafd2c0a4851af12e21cf207119b1",
+      "reason": ""
+    },
+    {
+      "completion_id": "sat_counter4/fixture-broken",
+      "task": "sat_counter4",
+      "source": "fixture:hand-written",
+      "slot": "sat_counter4/fixture-broken",
+      "status": "compile_fail",
+      "reward": 0.0,
+      "passed": null,
+      "total": 192,
+      "design_sha256": "f74abc8117ec0f98f07face7213b7cab3e33c13eeadf32fe8c9025d8e5f20ba5",
+      "design_normalised_sha256": "efd41931c3e58c61d030a30f0a872d643519e90d52e35c4e7107f1f48c01cfaf",
+      "reason": "dut.v:5: syntax error\nI give up."
+    },
+    {
+      "completion_id": "sat_counter4/fixture-wrong",
+      "task": "sat_counter4",
+      "source": "fixture:hand-written",
+      "slot": "sat_counter4/fixture-wrong",
+      "status": "ran",
+      "reward": 0.05,
+      "passed": 0,
+      "total": 192,
+      "design_sha256": "a1c1963144798e651c5e90fff1bcdd1d1474126be448112e8124722ed910a564",
+      "design_normalised_sha256": "5f471ce6dfe59a9f4b7ee0610a34f68be52fc1f7ac62f7dffc5402cd8f19f4a5",
+      "reason": ""
+    },
+    {
+      "completion_id": "parity_tree16/fixture-right",
+      "task": "parity_tree16",
+      "source": "fixture:hand-written",
+      "slot": "parity_tree16/fixture-right",
+      "status": "ran",
+      "reward": 1.0,
+      "passed": 256,
+      "total": 256,
+      "design_sha256": "0b0e8ebf7fa676c9b1793db367252a0aa7a8c2e3accbb43b11900b53ac97e4b1",
+      "design_normalised_sha256": "72b987839da1588dc82d738b46cce4c1516e25762e49611dc6059e7aee49045e",
+      "reason": ""
+    },
+    {
+      "completion_id": "parity_tree16/fixture-partial",
+      "task": "parity_tree16",
+      "source": "fixture:hand-written",
+      "slot": "parity_tree16/fixture-partial",
+      "status": "ran",
+      "reward": 0.227826,
+      "passed": 75,
+      "total": 256,
+      "design_sha256": "04a1bfecff01959721b0f104d1da09298744fa5fb29d63a9be7c9afbcf194643",
+      "design_normalised_sha256": "2ec3fb7141e181a0057f8b73ebf37644c4e47c1c09d49023f8329e8bace0335c",
+      "reason": ""
+    },
+    {
+      "completion_id": "parity_tree16/fixture-broken",
+      "task": "parity_tree16",
+      "source": "fixture:hand-written",
+      "slot": "parity_tree16/fixture-broken",
+      "status": "compile_fail",
+      "reward": 0.0,
+      "passed": null,
+      "total": 256,
+      "design_sha256": "cafdd38248c899563d9f47f36ebd9e85c786a39f91f9979a308b31d979c309e3",
+      "design_normalised_sha256": "41845ff19731d13e854547473b3468ffd0bddfc1e746f972ce5d73c5d7a2dacd",
+      "reason": "dut.v:3: syntax error\ndut.v:2: error: Syntax error in left side of continuous assignment.\ndut.v:4: syntax error\nI give up."
+    },
+    {
+      "completion_id": "parity_tree16/fixture-wrong",
+      "task": "parity_tree16",
+      "source": "fixture:hand-written",
+      "slot": "parity_tree16/fixture-wrong",
+      "status": "ran",
+      "reward": 0.05,
+      "passed": 9,
+      "total": 256,
+      "design_sha256": "74da9f2aac543a740637ab03cd5828308811362e02947f7b1fed20d4d1bd31f7",
+      "design_normalised_sha256": "ff38ec3e8c60fd4f60d40de8bab6ed1348719af47a8437074f39c82790b8c239",
+      "reason": ""
+    },
+    {
+      "completion_id": "popcount8/fixture-right",
+      "task": "popcount8",
+      "source": "fixture:hand-written",
+      "slot": "popcount8/fixture-right",
+      "status": "ran",
+      "reward": 1.0,
+      "passed": 256,
+      "total": 256,
+      "design_sha256": "ce1eb76f556a8445d5315b78ba3a41821c748126d4e193df7eb95fb0b9d5a05a",
+      "design_normalised_sha256": "c2115d1a4cee0fe58ef0b798b24297c833bddb5f5faa936d03baef62a876a716",
+      "reason": ""
+    },
+    {
+      "completion_id": "popcount8/fixture-partial",
+      "task": "popcount8",
+      "source": "fixture:hand-written",
+      "slot": "popcount8/fixture-partial",
+      "status": "ran",
+      "reward": 0.287097,
+      "passed": 128,
+      "total": 256,
+      "design_sha256": "e3a9fc9d1567f9e2e15d9f562bb6936e511f806454626ddf5616ad66588f82a1",
+      "design_normalised_sha256": "761e11897d08ab1c5a492d1d9dd751203eed4f642a3a933bd58bb4e033addf21",
+      "reason": ""
+    },
+    {
+      "completion_id": "popcount8/fixture-broken",
+      "task": "popcount8",
+      "source": "fixture:hand-written",
+      "slot": "popcount8/fixture-broken",
+      "status": "compile_fail",
+      "reward": 0.0,
+      "passed": null,
+      "total": 256,
+      "design_sha256": "466ec55da18744b1fc527a274cfd40a45e979d58b63c5c8b74134a069a23cc03",
+      "design_normalised_sha256": "a3b81bff1c417348ef7b4d8b379b348dba77c50334b38f9b5c8e6b263ac32d55",
+      "reason": "dut.v:2: syntax error\ndut.v:2: error: Syntax error in continuous assignment"
+    },
+    {
+      "completion_id": "popcount8/fixture-wrong",
+      "task": "popcount8",
+      "source": "fixture:hand-written",
+      "slot": "popcount8/fixture-wrong",
+      "status": "ran",
+      "reward": 0.05,
+      "passed": 20,
+      "total": 256,
+      "design_sha256": "07dcb633e5b751c6a4c6c2e4399bdf8486df4a971a8c04cd64e8d479f1a08fe5",
+      "design_normalised_sha256": "461a1136c317fdaf01097faedc956ceb7f938d646f2ebd00b4696eefb6c64aab",
+      "reason": ""
+    },
+    {
+      "completion_id": "sat_add_u8/fixture-right",
+      "task": "sat_add_u8",
+      "source": "fixture:hand-written",
+      "slot": "sat_add_u8/fixture-right",
+      "status": "ran",
+      "reward": 1.0,
+      "passed": 256,
+      "total": 256,
+      "design_sha256": "fef3d91d2a4b4d697a0ea5262148335d869defcc57e53d78bb31094d9fc2afed",
+      "design_normalised_sha256": "99498da5d2b97cf9304b6019e791cf6d99e871e0d6739ba46ecc2595cbbc5479",
+      "reason": ""
+    },
+    {
+      "completion_id": "sat_add_u8/fixture-partial",
+      "task": "sat_add_u8",
+      "source": "fixture:hand-written",
+      "slot": "sat_add_u8/fixture-partial",
+      "status": "ran",
+      "reward": 0.153731,
+      "passed": 134,
+      "total": 256,
+      "design_sha256": "906de38562df2a7a726d7d2d78cad1a8a24bd6570f84da07a8756cf4fc4b3d73",
+      "design_normalised_sha256": "79c24a94722aafce03ac85c71864a0595867f5f269fd9627fe815f2a04788a62",
+      "reason": ""
+    },
+    {
+      "completion_id": "sat_add_u8/fixture-broken",
+      "task": "sat_add_u8",
+      "source": "fixture:hand-written",
+      "slot": "sat_add_u8/fixture-broken",
+      "status": "compile_fail",
+      "reward": 0.0,
+      "passed": null,
+      "total": 256,
+      "design_sha256": "8d1d581e9bce640224220ff1c7c43ba442d6164d164e9ff89591f2c56aa4d866",
+      "design_normalised_sha256": "9df10e1d746fe62a868d384a539308b7b1318c7a7f3e85de56e88502c841551f",
+      "reason": "dut.v:3: syntax error\nI give up."
+    },
+    {
+      "completion_id": "sat_add_u8/fixture-wrong",
+      "task": "sat_add_u8",
+      "source": "fixture:hand-written",
+      "slot": "sat_add_u8/fixture-wrong",
+      "status": "ran",
+      "reward": 0.05,
+      "passed": 2,
+      "total": 256,
+      "design_sha256": "c0d030e48e1223efb9f0f6ea186b59e9dc0d07511c3e1d2be13cdd5202632f77",
+      "design_normalised_sha256": "0f14ef6cf6416de7edbbf1e5711a326d48945b22dfeebf84531ce26695615919",
+      "reason": ""
+    },
+    {
+      "completion_id": "signed_cmp8/fixture-right",
+      "task": "signed_cmp8",
+      "source": "fixture:hand-written",
+      "slot": "signed_cmp8/fixture-right",
+      "status": "ran",
+      "reward": 1.0,
+      "passed": 256,
+      "total": 256,
+      "design_sha256": "e7e4e02238ea4c2f5e8c030e1006a236f61b29b9403ececbc5c3db23e68377f6",
+      "design_normalised_sha256": "525e00db60da693d92147f38da25ba6fa7ef6acd5fa59fbda1eb96594f9dfcd7",
+      "reason": ""
+    },
+    {
+      "completion_id": "signed_cmp8/fixture-partial",
+      "task": "signed_cmp8",
+      "source": "fixture:hand-written",
+      "slot": "signed_cmp8/fixture-partial",
+      "status": "ran",
+      "reward": 0.365823,
+      "passed": 168,
+      "total": 256,
+      "design_sha256": "34be63e93d5640882c20c7e5e32914a5d51307e2b6bba16c9a50ebac3cd5d9b7",
+      "design_normalised_sha256": "41b27255f05122b8d84e2c4c011788eb06f3768eb51a0d29fc8a25f1ca06e418",
+      "reason": ""
+    },
+    {
+      "completion_id": "signed_cmp8/fixture-broken",
+      "task": "signed_cmp8",
+      "source": "fixture:hand-written",
+      "slot": "signed_cmp8/fixture-broken",
+      "status": "compile_fail",
+      "reward": 0.0,
+      "passed": null,
+      "total": 256,
+      "design_sha256": "1218f0c8e2fed08db12813e7e9ea2ed93bf9111e3959f768377f55ad53537e7a",
+      "design_normalised_sha256": "30b81aa179c4cff341240a1fe5e46b04a6bbdb769084e29e08b2d122bb0e37fb",
+      "reason": "dut.v:3: error: 'lt' is not a valid l-value for a procedural assignment.\ndut.v:1:      : 'lt' is declared here as a wire.\n1 error(s) during elaboration."
+    },
+    {
+      "completion_id": "signed_cmp8/fixture-wrong",
+      "task": "signed_cmp8",
+      "source": "fixture:hand-written",
+      "slot": "signed_cmp8/fixture-wrong",
+      "status": "ran",
+      "reward": 0.05,
+      "passed": 63,
+      "total": 256,
+      "design_sha256": "6cc2ace6d93b8150baefa4a92bd27c2d97cce8f07fc9e62ace3b0ec8ea04e604",
+      "design_normalised_sha256": "404e64b47487c0339151a8c81ac51dca4f2b59f0005dabd605dd6ee43965ac49",
+      "reason": ""
+    },
+    {
+      "completion_id": "edge_detector/fixture-right",
+      "task": "edge_detector",
+      "source": "fixture:hand-written",
+      "slot": "edge_detector/fixture-right",
+      "status": "ran",
+      "reward": 1.0,
+      "passed": 192,
+      "total": 192,
+      "design_sha256": "e464aab30814f538d336f5ddfeb7da5b68adf5df4db8dcb53207b27844248406",
+      "design_normalised_sha256": "9d1ded9bbeddf41ef85e06ee629679b2abe802ae384b04f6697ee31acffd0af8",
+      "reason": ""
+    },
+    {
+      "completion_id": "edge_detector/fixture-partial",
+      "task": "edge_detector",
+      "source": "fixture:hand-written",
+      "slot": "edge_detector/fixture-partial",
+      "status": "ran",
+      "reward": 0.05,
+      "passed": 111,
+      "total": 192,
+      "design_sha256": "565680c15740928f717fcb4d96e35f73c3b2c7a06e1bf511cc398684f4546e93",
+      "design_normalised_sha256": "0941b23431c7bbb14a9f9608bda02d8cbc00815c22a552b52df21743b62b123f",
+      "reason": ""
+    },
+    {
+      "completion_id": "edge_detector/fixture-broken",
+      "task": "edge_detector",
+      "source": "fixture:hand-written",
+      "slot": "edge_detector/fixture-broken",
+      "status": "compile_fail",
+      "reward": 0.0,
+      "passed": null,
+      "total": 192,
+      "design_sha256": "8ccb4a0f283cdf5000d7cc2d2605ea168f74fbe5137833470d77d55204ee8593",
+      "design_normalised_sha256": "1c6a8824fb0b45c57cf9fbe4395b49e6f7bf7c677b95e3510f775ef775f62f50",
+      "reason": "dut.v:8: syntax error\nI give up."
+    },
+    {
+      "completion_id": "edge_detector/fixture-wrong",
+      "task": "edge_detector",
+      "source": "fixture:hand-written",
+      "slot": "edge_detector/fixture-wrong",
+      "status": "ran",
+      "reward": 0.05,
+      "passed": 74,
+      "total": 192,
+      "design_sha256": "07c1dab76647401505f0f0991e01e8ee7dfeb0f9d4dfd43fcc7e9f7e06f4582e",
+      "design_normalised_sha256": "c6e6be12151e2ce4011ca18635cdbe904bf5996de3e852cc70bbc72f7d2328d1",
+      "reason": ""
+    },
+    {
+      "completion_id": "tick_div5/fixture-right",
+      "task": "tick_div5",
+      "source": "fixture:hand-written",
+      "slot": "tick_div5/fixture-right",
+      "status": "ran",
+      "reward": 1.0,
+      "passed": 192,
+      "total": 192,
+      "design_sha256": "ec2cf129d4dd3d45b2e34f2d0d6661d731dc100c9be83e8b003b2f29fd2f26ef",
+      "design_normalised_sha256": "4905835f6ec80c7e41b146bac87982d202b04e60a036c51be9ce5cf62c22c17b",
+      "reason": ""
+    },
+    {
+      "completion_id": "tick_div5/fixture-partial",
+      "task": "tick_div5",
+      "source": "fixture:hand-written",
+      "slot": "tick_div5/fixture-partial",
+      "status": "ran",
+      "reward": 0.135762,
+      "passed": 50,
+      "total": 192,
+      "design_sha256": "10b89e4d669251b621163e0d34275a480ead969008c5432828221781af276740",
+      "design_normalised_sha256": "d7eaf44bffd64129dfd4d5494c3dbd1584112c9f70ef4deb218f363336301e37",
+      "reason": ""
+    },
+    {
+      "completion_id": "tick_div5/fixture-broken",
+      "task": "tick_div5",
+      "source": "fixture:hand-written",
+      "slot": "tick_div5/fixture-broken",
+      "status": "compile_fail",
+      "reward": 0.0,
+      "passed": null,
+      "total": 192,
+      "design_sha256": "4c6aaa540214cf04a20e92764ab41078cf051262dd3357441428716935723339",
+      "design_normalised_sha256": "bcdc96eaba920e00d950c2aa81da4ec3b32a0272f4f35035394f1ca327cd6b28",
+      "reason": "dut.v:3: syntax error\ndut.v:3: error: Malformed statement"
+    },
+    {
+      "completion_id": "tick_div5/fixture-wrong",
+      "task": "tick_div5",
+      "source": "fixture:hand-written",
+      "slot": "tick_div5/fixture-wrong",
+      "status": "ran",
+      "reward": 0.05,
+      "passed": 0,
+      "total": 192,
+      "design_sha256": "a2bd6e0fa41d5c7e61fc18dfdeb986c7c3bad71bc1405500b0259cce8ed49fcd",
+      "design_normalised_sha256": "5854bd7b9badd7e56261e2ad8cb782c4e5aff6417af1196462c03ef182bdbe0c",
+      "reason": ""
+    }
+  ]
+}

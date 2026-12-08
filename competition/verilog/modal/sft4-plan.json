@@ -1,0 +1,29 @@
+{
+ "steps": [
+  [
+   "render-gate",
+   "python3 competition/verilog/check_render_tokens.py --sft-config competition/verilog/configs/sft-lightning-verilog-lora-v4.yaml --chat-template-kwargs '{{\"enable_thinking\": true}}' --completions competition/verilog/data/train/base-think-pilot150/base_think_pilot150.jsonl --completions competition/verilog/data/train/kimi-think-max-fsm222x2/teacher_kimi-k3.1-pro.jsonl --sft-rows competition/verilog/data/train/lightning_sft_thinking_v4.jsonl --sft-manifest competition/verilog/data/train/sft_thinking_v4_manifest.json"
+  ],
+  [
+   "sft-ep2-lora",
+   "torchrun --nproc_per_node=2 scripts/training/sft.py competition/verilog/configs/sft-lightning-verilog-lora-v4.yaml --output_dir={run}/sft"
+  ]
+ ],
+ "deliver": [
+  "sft/checkpoint-*/resume_adapter"
+ ],
+ "download": "final",
+ "gpus": 2,
+ "checkpoints": 2,
+ "quoted_cap": {
+  "train": "torchrun --nproc_per_node=2 scripts/training/sft.py competition/verilog/configs/sft-lightning-verilog-lora-v4.yaml --output_dir={run}/sft",
+  "rows_sha256": "3c0d8649870f7b078fd318e8ef238e34c1519d559f19dfce8b0d7cf6d27ae437",
+  "epochs": 1,
+  "estimate_usd": "5.67",
+  "cap_usd": "9.07"
+ },
+ "memory_guard": {
+  "step": "sft-ep2-lora",
+  "fraction": 0.9
+ }
+}

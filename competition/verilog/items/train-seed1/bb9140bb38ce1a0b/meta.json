@@ -1,0 +1,31 @@
+{
+  "id": "bb9140bb38ce1a0b",
+  "module": "unit_df32b0",
+  "family": "crcstep",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "state",
+      "width": 6
+    },
+    {
+      "name": "din",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "next_state",
+      "width": 6
+    }
+  ],
+  "clock": null,
+  "checks": 128,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 2,
+  "sha256": {
+    "tb.v": "8abb4de10eae2f289694db7a28c96e796a436823ad6a6c8dfcb5fbf94fe2c3cf",
+    "vectors.hex": "77c8b70a1dd7f3ffe8da2b42d953007a9f8f04bbfae52176f33de2319df2ce80",
+    "spec.md": "c6c3af840edc3d3e9e43a1510b2bba63f857dd2dbada1eebb4c7065899d06fb8"
+  }
+}

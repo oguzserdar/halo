@@ -1,0 +1,31 @@
+{
+  "id": "f1e65c65c3f6b0e4",
+  "module": "core_760c1b",
+  "family": "absdiff",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 9
+    },
+    {
+      "name": "z",
+      "width": 9
+    }
+  ],
+  "outputs": [
+    {
+      "name": "gap",
+      "width": 9
+    }
+  ],
+  "clock": null,
+  "checks": 764,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 39,
+  "sha256": {
+    "tb.v": "794fe321ea459017b026e324d48294d3b72d1eed1227a914646f8b47e1889aef",
+    "vectors.hex": "89599be6b927e8f835ced12a64844d244508bb20eeea3ca43dfc24a6a6b410d7",
+    "spec.md": "7254aa908be251f0c6e3b70dc944b288e067acf0d7b6fe01bbfc17ec2c5d60f2"
+  }
+}

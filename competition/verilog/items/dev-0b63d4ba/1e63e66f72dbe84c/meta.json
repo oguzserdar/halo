@@ -1,0 +1,27 @@
+{
+  "id": "1e63e66f72dbe84c",
+  "module": "unit_fc073d",
+  "family": "hamming",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "d",
+      "width": 11
+    }
+  ],
+  "outputs": [
+    {
+      "name": "c",
+      "width": 16
+    }
+  ],
+  "clock": null,
+  "checks": 724,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 3,
+  "sha256": {
+    "tb.v": "7acacc57b1599d996555ce90212a370ccfb0f3f26d330a7315122a6c73aef9a5",
+    "vectors.hex": "0bf01b808481a270b371a40b233c8d223653b84a0785a90d1c95cfced80cce85",
+    "spec.md": "a9a9a180d6f15810aea96dfe9b67e4c89b43e66cb40f06d1cdfcae1b5143fc22"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "checks": 64,
+    "constant_ceiling": 0.4375,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "eq_partial",
+      "lsb_ignore",
+      "narrow_diff",
+      "signedness",
+      "strictness",
+      "swap"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_f_le_f_gt",
+      "swap_f_ne_f_gt",
+      "swap_f_ne_f_le"
+    ]
+  },
+  "family": "compare",
+  "id": "5afbb73553ba6eaa",
+  "module": "unit_c884f3",
+  "params": {
+    "flags": [
+      "ne",
+      "le",
+      "gt"
+    ],
+    "n": 3,
+    "signed": true
+  }
+}

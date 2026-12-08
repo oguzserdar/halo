@@ -1,0 +1,35 @@
+{
+  "id": "b846722536f59734",
+  "module": "stage_9b3116",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "p",
+      "width": 8
+    },
+    {
+      "name": "q",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "is_ne",
+      "width": 1
+    },
+    {
+      "name": "is_lt",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 749,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 305,
+  "sha256": {
+    "tb.v": "c0a63ca4ff734e12642604fef267ac5a49efe1f810141ed7be60e00bd9309ec8",
+    "vectors.hex": "7d93e1186ebee1c59657b1867ff64e129661e8ad3d68918cd7d58ee4a4c8a6ca",
+    "spec.md": "ed3dcdd1be417a589c6075f82757689b53eb854cb41f03a8fb775b73ef9c62a1"
+  }
+}

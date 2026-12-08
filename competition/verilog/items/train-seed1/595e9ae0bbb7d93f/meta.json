@@ -1,0 +1,27 @@
+{
+  "id": "595e9ae0bbb7d93f",
+  "module": "logic_73bd4d",
+  "family": "bitcount",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 7
+    }
+  ],
+  "outputs": [
+    {
+      "name": "n",
+      "width": 3
+    }
+  ],
+  "clock": null,
+  "checks": 128,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 35,
+  "sha256": {
+    "tb.v": "967a6722e417071eb3acad322b8d6672336bebaf76ff3e6cf0ed6421249f8aaa",
+    "vectors.hex": "3566517abc8b077ed75e0dba25ba90e5259fc80c4875beb4c759cc9a50e291e3",
+    "spec.md": "b91f8b31840f9ce11b832810d2cec536fa2b8be8a1cc49474c86d7c285d9c9eb"
+  }
+}

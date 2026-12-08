@@ -1,0 +1,27 @@
+{
+  "id": "7503eafb79c53395",
+  "module": "engine_094dc0",
+  "family": "zerocount",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 9
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 4
+    }
+  ],
+  "clock": null,
+  "checks": 512,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 256,
+  "sha256": {
+    "tb.v": "53feed98a15f6c67b0a86189201088c1ba02c4d0dee413ae7731d29fb5de0627",
+    "vectors.hex": "bf5ad3006a5b6dfaa7f9e58c46b1cdcfd7de1c56db99a2f176a623353371008c",
+    "spec.md": "922a89f872a6e51d1cd46a33fa35284cad80d159dae2987be4f58c3cb11ad31f"
+  }
+}

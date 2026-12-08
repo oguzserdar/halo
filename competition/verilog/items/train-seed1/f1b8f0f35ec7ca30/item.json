@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "checks": 256,
+    "constant_ceiling": 0.5,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "empty_default",
+      "no_clear",
+      "reversed_grant",
+      "skip_bottom",
+      "skip_top",
+      "valid_last",
+      "wrong_side"
+    ],
+    "mutants_unproven": [],
+    "required_caught": []
+  },
+  "family": "prienc",
+  "id": "f1b8f0f35ec7ca30",
+  "module": "path_5b78c6",
+  "params": {
+    "n": 8,
+    "out": "onehot",
+    "prio": "low"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "c7dd7979a1d7488e",
+  "module": "engine_e51928",
+  "family": "satarith",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 8
+    },
+    {
+      "name": "b",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 8
+    }
+  ],
+  "clock": null,
+  "checks": 749,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 338,
+  "sha256": {
+    "tb.v": "8567c9d8366b96541e1ce050d71af73e8dcf10d274f25bac91ebd46abbcddc6b",
+    "vectors.hex": "533c391470c4616c63322dbc9a77298b563fbb97fee8350e3940414263b9aa2a",
+    "spec.md": "875528f5c7ee0653834273a276dc93969cd5ac4398c37fe8d19b866ac3f80552"
+  }
+}

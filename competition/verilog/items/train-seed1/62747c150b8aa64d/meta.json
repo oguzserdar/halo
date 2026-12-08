@@ -1,0 +1,35 @@
+{
+  "id": "62747c150b8aa64d",
+  "module": "engine_fe5950",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "p",
+      "width": 4
+    },
+    {
+      "name": "q",
+      "width": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "f_eq",
+      "width": 1
+    },
+    {
+      "name": "f_ge",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 120,
+  "sha256": {
+    "tb.v": "12c5624b21e06eac81b020c433decbfe44c240ae127ce5d618b6db8269d8b4e6",
+    "vectors.hex": "a78d3513ef8aee77d92bdfd46e5fe70919122dc301630a21e84119378f23adf3",
+    "spec.md": "93c46e8b14d617ca3f13899cc551d73b657694d47a419f1841082acd51ec65ba"
+  }
+}

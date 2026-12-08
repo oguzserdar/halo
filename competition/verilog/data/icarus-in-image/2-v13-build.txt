@@ -1,0 +1,51 @@
+$ apt-get install -y -qq git autoconf gperf flex bison make g++ >/dev/null && git clone -q --depth 1 --branch v13_0 https://github.com/steveicarus/iverilog /tmp/iv && cd /tmp/iv && git log --oneline -1 && sh autoconf.sh >/dev/null 2>&1 && ./configure -q --prefix=/opt/iverilog13 && make -s -j4 >/dev/null 2>&1 && make -s install >/dev/null 2>&1 && /opt/iverilog13/bin/iverilog -V | head -1
+dfeee90 Creating release v13_0
+Icarus Verilog version 13.0 (stable) (v13_0-dirty)
+
+--- stderr ---
+Note: switching to 'dfeee909ed9f20b4870dd93423156c0170c0e1ff'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Unable to get version from "/opt/iverilog13/lib/ivl/ivlpp -V"
+Unable to get version from "/opt/iverilog13/lib/ivl/ivl -V -C"/tmp/ivrlh33028d55" -C"/opt/iverilog13/lib/ivl/vvp.conf""
+
+exit 0, 132.2 s
+
+$ iverilog -V 2>&1 | head -1; which iverilog vvp; python3 gen_bench.py --check && python3 tests/run_controls.py 2>&1 | tail -15
+Icarus Verilog version 13.0 (stable) (v13_0-dirty)
+/opt/iverilog13/bin/iverilog
+/opt/iverilog13/bin/vvp
+24 tasks checked, 0 stale file(s)
+lfsr8_step                1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+onehot_mux4x8             1.00         0.05         0.05         0.05           CF           CF         0.51         1.00          ADM
+parity_tree16             1.00         0.05         0.05         0.05           CF           CF         0.53         1.00          ADM
+popcount8                 1.00         0.05         0.05         0.05           CF           CF         0.49         1.00          ADM
+priority_encoder8         1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+sat_add_u8                1.00         0.05         0.05         0.05           CF           CF         0.41         1.00          ADM
+sat_counter4              1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+seq_detect1011            1.00         0.05         0.05         0.05           CF           CF         0.39         1.00          ADM
+sevenseg_hex              1.00         0.05         0.05         0.05           CF           CF         0.54         1.00          ADM
+signed_cmp8               1.00         0.05         0.05         0.05           CF           CF         0.46         1.00          ADM
+sipo_shift8               1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+tick_div5                 1.00         0.05         0.05         0.05           CF           CF         0.40         1.00          ADM
+
+CF = compile_fail (0.0), ADM = admission_fail (0.0), '!' = expectation failed. Constant bound: reward <= 0.05.
+24 tasks x 9 controls = 216 scored, 0 failed
+
+--- stderr ---
+
+exit 0, 18.5 s

@@ -1,0 +1,31 @@
+{
+  "id": "239ccd5444339139",
+  "module": "block_b8702a",
+  "family": "shifter",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "data",
+      "width": 5
+    },
+    {
+      "name": "amt",
+      "width": 3
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "width": 5
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 127,
+  "sha256": {
+    "tb.v": "fe7c33d3956c1b7e9edc35ca4f872efc939405544c047b84ec826207ac861aa5",
+    "vectors.hex": "5f8f86b3ae10b081f42d1e28bd7c2fe9fda6477f50c6e1c9a4a92a209c439b08",
+    "spec.md": "2bd049b81d0a0847f3f28a8bace4a2f2ab2b0e3011c2edc16a0af7be26319ea4"
+  }
+}

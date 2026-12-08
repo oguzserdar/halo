@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "checks": 754,
+    "constant_ceiling": 0.004,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "far",
+      "lsb_pass",
+      "mid_pass",
+      "mid_xnor",
+      "msb_xor",
+      "reverse",
+      "shift_left",
+      "wrap"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "gray",
+  "id": "10f8260b21e0d178",
+  "module": "logic_14260a",
+  "params": {
+    "dir": "b2g",
+    "n": 13
+  }
+}

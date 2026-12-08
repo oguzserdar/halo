@@ -1,0 +1,31 @@
+{
+  "id": "1ee565ad11f8a0e6",
+  "module": "path_d0b41c",
+  "family": "crcstep",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "c",
+      "width": 7
+    },
+    {
+      "name": "d",
+      "width": 3
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 7
+    }
+  ],
+  "clock": null,
+  "checks": 1024,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 8,
+  "sha256": {
+    "tb.v": "3a8f804f551f9e2002612d0aa0f139cabfc8edc25683748e4ea20f02d7dc23cf",
+    "vectors.hex": "cbe46c261d2cfe36cb6843d986a8164bb24acb004fe321184bd2d663cc51c967",
+    "spec.md": "98c6dbe8081899e8e0b8ad990fdf3e56ea67920f8abbb0abc5b73a238d077f2c"
+  }
+}

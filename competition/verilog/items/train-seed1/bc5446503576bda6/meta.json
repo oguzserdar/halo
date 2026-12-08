@@ -1,0 +1,44 @@
+{
+  "id": "bc5446503576bda6",
+  "module": "engine_5473e0",
+  "family": "shiftreg",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "clr_n",
+      "width": 1
+    },
+    {
+      "name": "wr",
+      "width": 1
+    },
+    {
+      "name": "ce",
+      "width": 1
+    },
+    {
+      "name": "par_in",
+      "width": 6
+    }
+  ],
+  "outputs": [
+    {
+      "name": "q",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "clr_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 267,
+  "sha256": {
+    "tb.v": "86a5123db1dc6caba379f99192ed28ece79337e5eb766a3df6b39bcede733599",
+    "vectors.hex": "b9f1d38dba4165a729ee57e2749ebba8b9fb9c66617201ca59439aa09f0046b0",
+    "spec.md": "a4c15fabf1425dd1bcc33112a9f8f28e930ea3dd4752dc2851b7d9ab9d1908f3"
+  }
+}

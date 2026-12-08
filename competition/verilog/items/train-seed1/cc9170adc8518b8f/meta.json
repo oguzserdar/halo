@@ -1,0 +1,27 @@
+{
+  "id": "cc9170adc8518b8f",
+  "module": "unit_6d5640",
+  "family": "zerocount",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "data",
+      "width": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pos",
+      "width": 2
+    }
+  ],
+  "clock": null,
+  "checks": 16,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 8,
+  "sha256": {
+    "tb.v": "b14f3dc7d8a8e70f8915e4860b61802731518ded2cd25ccd3b715f52fb60d939",
+    "vectors.hex": "4d8e1dd5ff6be669b16a251ce71f2667a0ec82fe7a69035837be858a5abe3ed9",
+    "spec.md": "d744a5779efd49100277f6c837f919005cb7c5b60a7e8a37153c650318a7e929"
+  }
+}

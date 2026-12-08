@@ -1,0 +1,28 @@
+module block_5f976d (
+    input clk,
+    input rst,
+    input a,
+    output q
+);
+  reg [1:0] st;
+  reg [0:0] o;
+  always @(posedge clk) begin
+    if (rst) st <= 2'd0;
+    else
+      case (st)
+        2'd0: case (a) 1'd0: st <= 2'd1; 1'd1: st <= 2'd0; endcase
+        2'd1: case (a) 1'd0: st <= 2'd2; 1'd1: st <= 2'd1; endcase
+        2'd2: case (a) 1'd0: st <= 2'd0; 1'd1: st <= 2'd1; endcase
+        default: st <= 2'd0;
+      endcase
+  end
+  always @* begin
+    case (st)
+      2'd0: o = 1'd1;
+      2'd1: o = 1'd0;
+      2'd2: o = 1'd0;
+      default: o = 1'd0;
+    endcase
+  end
+  assign q = o;
+endmodule

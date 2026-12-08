@@ -1,0 +1,35 @@
+{
+  "id": "sat_add_u8",
+  "module": "sat_add_u8",
+  "family": "adder",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 8
+    },
+    {
+      "name": "b",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "s",
+      "width": 8
+    },
+    {
+      "name": "ovf",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 122,
+  "sha256": {
+    "tb.v": "3cf77ddaee43c419c396c57400a51aba16f0fdd83759ad678ffc78bdf8a24bdf",
+    "vectors.hex": "2d557effc7cf10f89c05c919e557265c1354132c813fe38eaf6547c3505d25dc",
+    "spec.md": "8e146da563254772ced6039af86f7db2b610bcf84e0066195a10fcf3c789acc0"
+  }
+}

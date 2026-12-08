@@ -1,0 +1,140 @@
+{
+  "rule": "The active task sets by role, each with its expected item count, and the archived manifests. isolation.py loads all of them together; its active verdict fails if a role is missing or empty, a hand set is not listed exactly once under its own role, a set is missing, incomplete, unverified, has another count or header role, or if training shares an identity, operation, function or prompt text with any held set, or dev or val repeats an official or hand-heldout item (see isolation.py). The archived manifests are history: never edited, their exposure recorded, never failing the run. Every folder and every *.manifest.jsonl under items/ must be listed here.",
+  "active": {
+    "train": [
+      {
+        "set": "items-pool/train-seed11",
+        "count": 1500,
+        "seed": 11,
+        "exclude": [
+          "items/train-seed1/manifest.jsonl",
+          "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+          "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+          "items/eval-seed5/manifest.jsonl",
+          "items/val-seed4/manifest.jsonl",
+          "data/dev-source.manifest.jsonl"
+        ]
+      }
+    ],
+    "hand-train": [
+      {
+        "set": "hand-train",
+        "count": 16
+      }
+    ],
+    "official": [
+      {
+        "set": "items/eval-seed5",
+        "count": 200,
+        "seed": 5,
+        "exclude": [
+          "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+          "items/retired-0b63d4ba/dev-seed3.manifest.jsonl",
+          "data/dev-source.manifest.jsonl"
+        ]
+      }
+    ],
+    "hand-heldout": [
+      {
+        "set": "hand-heldout",
+        "count": 7
+      }
+    ],
+    "val": [
+      {
+        "set": "items/val-seed4",
+        "min": 95,
+        "max": 100,
+        "seed": 4,
+        "exclude": []
+      }
+    ],
+    "dev": [
+      {
+        "set": "items/dev-0b63d4ba",
+        "count": 213,
+        "seed": 3,
+        "exclude": [],
+        "source": {
+          "manifest": "data/dev-source.manifest.jsonl",
+          "sha256": "e8458716ad755e8b82fb412766a6464d14cecd2e97a6d4cd6eb5c610b96d138b"
+        }
+      }
+    ]
+  },
+  "historical": {
+    "manifests": [
+      "items/retired-0b63d4ba/eval-seed2.manifest.jsonl",
+      "items/retired-0b63d4ba/dev-seed3.manifest.jsonl"
+    ],
+    "once_official": [
+      "items/retired-0b63d4ba/eval-seed2.manifest.jsonl"
+    ],
+    "pinned": {
+      "items/retired-0b63d4ba/eval-seed2.manifest.jsonl": "36b4bf1130b727cdaa36387ef7834b216b7c22c77516eb12764e84f162a4a4ac",
+      "items/retired-0b63d4ba/dev-seed3.manifest.jsonl": "4b2daba144a271399fec20a3872be6a57e39278186f78ec6ca1011cd90908c88"
+    }
+  },
+  "text_threshold": 0.5,
+  "wire_bits": {
+    "rule": "owner decision 4 Dec: an output bit equal to one input bit, or to its inverse, on every input is a wire, not a function, and is not compared, in every layer; a bit that depends on two or more inputs is always compared; every skipped bit is counted per set pair in the report",
+    "applies_to": "all layers",
+    "skip": true
+  },
+  "allowed_partial": [
+    {
+      "name": "abs_diff8 less-than",
+      "kind": "less_than",
+      "layers": [
+        "same_shape"
+      ],
+      "held": [
+        "hand-heldout/abs_diff8"
+      ],
+      "held_bits": [
+        "a_lt_b[0]"
+      ],
+      "held_bit": null,
+      "train": [],
+      "train_family": "compare",
+      "train_params": {
+        "n": 8,
+        "signed": false
+      },
+      "train_relations": {
+        "lt": "equal",
+        "ge": "complement"
+      },
+      "reason": "owner decision 4 Dec: the hand-written held-out abs_diff8 keeps its 1-bit a_lt_b output; it is accepted only against a generated unsigned 8-bit training comparator, as equal to a port computing a < b or as the complement of a port computing a >= b, relations read on abs_diff8's operands (a, b), so a gt port fed (b, a) reads as lt; nothing else is accepted, and every match is recorded"
+    },
+    {
+      "name": "gray decode parity",
+      "kind": "parity",
+      "layers": [
+        "same_shape",
+        "common_width"
+      ],
+      "held": [
+        "hand-heldout/gray_decode6"
+      ],
+      "held_bits": [
+        "bin[0]"
+      ],
+      "held_family": "gray",
+      "held_params": {
+        "dir": "g2b"
+      },
+      "held_bit": 0,
+      "train": [
+        "hand-train/popcount8"
+      ],
+      "train_bits": [
+        "n[0]"
+      ],
+      "train_family": "bitcount",
+      "train_params": {},
+      "train_bit": 0,
+      "reason": "owner decision 4 Dec: bit 0 of a Gray-to-binary decode (the generated gray family in g2b mode, and hand-held-out gray_decode6's bin[0]) is the parity of all its inputs, which is bit 0 of a ones-count; it is accepted only against bit 0 of the generated bitcount family or hand-train popcount8's n[0], at any width and in the same_shape and common_width layers, equal for a ones-count or a zeros-count of even width and complemented for a zeros-count of odd width (where that complement occurs); nothing else is accepted, and every match is recorded"
+    }
+  ]
+}

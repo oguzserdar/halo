@@ -1,0 +1,39 @@
+{
+  "id": "e8af3bf9b2ad58a5",
+  "module": "block_925cad",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "lhs",
+      "width": 3
+    },
+    {
+      "name": "rhs",
+      "width": 3
+    }
+  ],
+  "outputs": [
+    {
+      "name": "le",
+      "width": 1
+    },
+    {
+      "name": "gt",
+      "width": 1
+    },
+    {
+      "name": "ge",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 64,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 28,
+  "sha256": {
+    "tb.v": "294246139ca90c8d5094bb78a0d1bcb2f33bd8a55bde730d5e5478542bc9de24",
+    "vectors.hex": "f10c30c532e294d4dbe23712c908a8a78b425f8af390a3a0532a3c131a7cc8cd",
+    "spec.md": "438db9e864033a6f047294bc8828acf3b0ff3e3164fe3c413c58dcef1d1b62c8"
+  }
+}

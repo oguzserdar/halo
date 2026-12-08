@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "checks": 729,
+    "constant_ceiling": 0.1989,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "divisor_high",
+      "divisor_low",
+      "drop_lsb_in",
+      "drop_msb_in",
+      "drop_top",
+      "pow2",
+      "round_up",
+      "signedness"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "constdiv",
+  "id": "a08fdcf8cf697e32",
+  "module": "unit_e70e07",
+  "params": {
+    "k": 5,
+    "n": 12,
+    "out": "remainder",
+    "signed": true
+  }
+}

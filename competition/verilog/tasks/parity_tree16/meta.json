@@ -1,0 +1,31 @@
+{
+  "id": "parity_tree16",
+  "module": "parity_tree16",
+  "family": "parity",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "data",
+      "width": 16
+    }
+  ],
+  "outputs": [
+    {
+      "name": "parity",
+      "width": 1
+    },
+    {
+      "name": "nib_par",
+      "width": 4
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 26,
+  "sha256": {
+    "tb.v": "2c4c1880d6d043b4a4ca96de9899c84438fb6d6ff0ff22d865d9c23f91a39994",
+    "vectors.hex": "77d9bb2cfe65aa1725e2efcc969c74c59a1245efd56c83309592c7aac7a42b3d",
+    "spec.md": "1a8554cec85793bb8e4f98e71203890c5cf8fdbfa37f26a587bdbc4b8d798974"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "checks": 749,
+    "constant_ceiling": 0.3939,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "eq_partial",
+      "lsb_ignore",
+      "narrow_diff",
+      "signedness",
+      "strictness",
+      "swap"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_f_ne_f_lt"
+    ]
+  },
+  "family": "compare",
+  "id": "d348c50aedfc87bf",
+  "module": "unit_cade73",
+  "params": {
+    "flags": [
+      "ne",
+      "lt"
+    ],
+    "n": 6,
+    "signed": true
+  }
+}

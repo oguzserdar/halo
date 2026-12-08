@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "checks": 1024,
+    "constant_ceiling": 0.1865,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "amt_plus1",
+      "dir_swap",
+      "drop_amt_lsb",
+      "drop_amt_msb",
+      "fill_ones",
+      "fill_zero",
+      "mod_amt",
+      "sign_bit"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "shifter",
+  "id": "b45ca00b7c788413",
+  "module": "core_cb955f",
+  "params": {
+    "dir": "right",
+    "kind": "arith",
+    "n": 7
+  }
+}

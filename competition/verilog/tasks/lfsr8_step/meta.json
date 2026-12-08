@@ -1,0 +1,44 @@
+{
+  "id": "lfsr8_step",
+  "module": "lfsr8_step",
+  "family": "lfsr",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "load",
+      "width": 1
+    },
+    {
+      "name": "en",
+      "width": 1
+    },
+    {
+      "name": "seed",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "q",
+      "width": 8
+    }
+  ],
+  "clock": "clk",
+  "checks": 192,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 8,
+  "sha256": {
+    "tb.v": "b5bb293350468e5105db74c5ca3ca642e935aa68c97e42b0ccff7a8c43f9ef02",
+    "vectors.hex": "f4503957eb7f1fe3055bc594f0b408558ca1306b42233722c6b34a99400b84c0",
+    "spec.md": "262aae9e19960f5bd846d32db6c2c9c15d8a35b61a01273f539b58495832ad0e"
+  }
+}

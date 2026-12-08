@@ -1,0 +1,31 @@
+{
+  "id": "76baddb24d2d5b1b",
+  "module": "logic_62172f",
+  "family": "prienc",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 9
+    }
+  ],
+  "outputs": [
+    {
+      "name": "enc",
+      "width": 4
+    },
+    {
+      "name": "v",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 512,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 256,
+  "sha256": {
+    "tb.v": "6c600b51f07d0c6bf9363b1692e68b9d9ec8fd0095f55f9b4ff48f5767f60eaa",
+    "vectors.hex": "03aaafb4fa33c487aadd87bd94cb353f15c1370a2767b1f10d1c1529d81f4870",
+    "spec.md": "dceb0c83f425d49aed086182d5c161a264b24156bbfc5911469381251b3a6f99"
+  }
+}

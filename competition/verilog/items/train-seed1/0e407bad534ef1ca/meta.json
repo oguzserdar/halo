@@ -1,0 +1,31 @@
+{
+  "id": "0e407bad534ef1ca",
+  "module": "stage_ac9143",
+  "family": "satarith",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 6
+    },
+    {
+      "name": "b",
+      "width": 6
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 6
+    }
+  ],
+  "clock": null,
+  "checks": 749,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 98,
+  "sha256": {
+    "tb.v": "427581ae89ed281a5a77d01ee327ad63c182ee850afc6d4d26b08aaa23ac09a4",
+    "vectors.hex": "ab4df6f3b4550218756d7e442189e55ca6691a651788e76ee3219fe5f112e323",
+    "spec.md": "aaaafd7716f9282731d25e73831517e6e805c8c8cdcfbf9f61ed1628a4e6441c"
+  }
+}

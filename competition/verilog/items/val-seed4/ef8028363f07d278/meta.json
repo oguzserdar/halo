@@ -1,0 +1,40 @@
+{
+  "id": "ef8028363f07d278",
+  "module": "logic_e4e346",
+  "family": "oneshot",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "clr_n",
+      "width": 1
+    },
+    {
+      "name": "go",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pulse",
+      "width": 1
+    },
+    {
+      "name": "end_p",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "clr_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 209,
+  "sha256": {
+    "tb.v": "72af198f0c9b2921ea1d3162ecf04da427f9614f161526902d68e8c2469873dd",
+    "vectors.hex": "59d15ef7de58fe201bee2e210fc2d20c25268e3e894232dbbaaeb833e9ce046b",
+    "spec.md": "0847d25371c1d0f9eede0b5e1221d69552270e3f53a8bec6e95e77ce30988e6d"
+  }
+}

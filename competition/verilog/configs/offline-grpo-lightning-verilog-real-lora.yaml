@@ -1,0 +1,118 @@
+# STEP 2 of the real run: offline GRPO with the simulator reward, starting from the SFT model (step 1,
+# configs/sft-lightning-verilog-lora.yaml). LoRA on attention + Mamba (PEFT) and routed experts (native grouped
+# expert-LoRA), the same targets and EP layout as the SFT step.
+# Start point: a NEW run whose model_name_or_path is the merged SFT checkpoint chosen on the val families. SFT saves
+# with merge_expert_lora_on_save, so each checkpoint is a folded, servable HF model; Halo's documented way to train on
+# from one is "start a new run from its merged weights (model_name_or_path: <checkpoint>, without
+# resume_from_checkpoint)" (halo/checkpoint/adapters.py:200-207 and agent-docs/reference/checkpoints.md:513-514 at
+# 2e91de0e). Resuming the SFT adapter is not used: resume continues the same run (its optimizer state, its script)
+# and rebuilds the model from the run's original base (checkpoints.md:510-512). Fresh GRPO adapters train on the
+# folded SFT weights, and with kl_beta > 0 the reference (adapters off, reference.py:120-121) is the SFT model.
+# Supported in code at Halo 2e91de0e, NOT MEASURED on Lightning for offline GRPO with LoRA (Halo measured LoRA SFT and
+# full-weight offline GRPO on Lightning separately): scripts/training/grpo/offline.py:137,
+# halo/entrypoints/script.py:160, halo/trainers/grpo/offline/reference.py:118-124.
+# Layout: 2 x H200, expert_parallel_size 2, as the SFT step (the owner's ep2 smoke ran the LoRA SFT recipe only; offline
+# GRPO at ep2 is NOT MEASURED). ep8 on 8 GPUs is the upstream shape.
+# NOT RUN.
+#
+# Teacher (OpenRouter) answers do not enter GRPO: the intake refuses teacher files, and they feed the SFT step only.
+#
+# Data. On-policy (intended): serve the chosen SFT checkpoint with vLLM, sample the train pool again with
+# --max-tokens 16384 and a new run seed, then build pass-only groups:
+#   python3 eval/sample_completions.py --base-url <server> --model <SFT checkpoint path> \
+#     --model-revision <SFT checkpoint id> --tasks <train items folder> --n 16 --max-requests 9600 \
+#     --max-tokens 16384 --seed <new run seed> --out data/train/sft_completions.jsonl
+#   (600 pool items x 16 = 9,600 requests; refused before the first unless the isolation report passes)
+#   python3 build_offline_grpo.py --tasks <train items folder> --completions data/train/sft_completions.jsonl \
+#     --model-revision <SFT checkpoint id> --max-family-share 0.2 \
+#     --out data/train/lightning_offline_grpo.jsonl --manifest data/train/grpo_manifest.json
+# Fallback: rows built from the BASE samples that fed the SFT step are OFF-POLICY for this start point (the SFT model
+# did not write them); say so wherever results are reported.
+# The builder's last line gives the steps: steps per pass = completion rows written // 64, and the CLI overrides for
+# 2 and 3 passes with 6-8 saves. Pass them at launch; max_steps and save_steps below are placeholders.
+# GATE, before this launch: check_render_tokens.py (inside Halo's image) must exit 0 on these rows and the sampled
+#   records' token ids; it checks that Halo trains exactly the tokens vLLM sampled.
+# Launch on 2 x H200 from this recipe checkout, outputs and caches on the external scratch volume:
+#   HF_HOME=/scratch/halo-verilog/hf HF_DATASETS_CACHE=/scratch/halo-verilog/datasets \
+#   torchrun --nproc_per_node=2 "$HALO_CHECKOUT/scripts/training/grpo/offline.py" <this file> \
+#     --model_name_or_path=/scratch/halo-verilog/checkpoints/sft-lightning-verilog-lora/checkpoint-<N> \
+#     --max_steps=<from the builder> --save_steps=<from the builder> 2>&1 | tee /scratch/halo-verilog/logs/grpo-lora.log
+
+model_name_or_path: /scratch/halo-verilog/checkpoints/sft-lightning-verilog-lora/checkpoint-SELECTED   # PLACEHOLDER:
+                                       #   the merged SFT checkpoint chosen on the val families (override at launch)
+moe_balancing: none
+expert_parallel_size: 2                # 2 x H200, one EP group filling the node (allowed: pure EP at ep_size == 2,
+                                       #   agent-docs/parallelism/README.md; parallelism_config.py:300 at 80c3e90);
+                                       #   upstream ep8 on 8 GPUs. NOT MEASURED for offline GRPO
+
+dataset:
+- data/train/lightning_offline_grpo.jsonl
+# No test_size: every built group trains. offline.py indexes ds["test"]; with a dataset list and no test_size Halo
+# gives the test split a copy of the first 100 train rows (halo/data/sources/corpus.py:226 at 2e91de0e), and no eval
+# runs (eval_steps below is past any max_steps).
+
+loss_type: dapo
+initial_min_log_prob: -0.5
+use_chunked_grpo_logprobs: true
+# drop_degenerate_groups stays off: build_offline_grpo.py already drops tied groups, and with it on a test split
+# holding one tied group would make Halo raise (halo/trainers/grpo/offline/group_rows.py:110-127).
+# kl_beta stays 0.0 here. With PEFT adapters Halo scores the KL reference on the live model with its adapters
+# switched off (ReferenceMode.ADAPTERS_OFF, reference.py:120-121), so no second model loads; the cost is an extra
+# forward per row. The smoke run takes one kl_beta 0.05 step; whether a small kl_beta protects the general check is
+# decided on the val families, never on the official eval.
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32        # 1 x 32 x 2 ranks = 64 completion rows an optimizer step (as planned on 8
+                                       #   GPUs); 32 micro-steps a step, time NOT MEASURED
+max_steps: 16                          # PLACEHOLDER: override with the builder's --max_steps (2-3 passes of the rows)
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 2.0e-05                 # ASSUMPTION: no measured LoRA offline-GRPO rate on Lightning; LoRA SFT uses 1e-4
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 2                        # about 5% of a 40-step run; a fraction below 1 is documented for SFT only
+
+max_prompt_length: 1024
+max_completion_length: 16384           # sampling runs at max_tokens 16384 (4,096 cut about 10% of answers). MEMORY
+                                       #   RISK, NOT MEASURED: Halo's Lightning offline GRPO row used short GSM8K
+                                       #   answers (44.5 GiB reserved, nemotron-h.md:56); the nearest measured length
+                                       #   is LoRA SFT at 16,384 packed tokens, 55.6 GiB reserved on H200 (:54). A
+                                       #   17.4k-token row plus the logprob pass, and a KL reference forward when
+                                       #   kl_beta > 0, may not fit an 80 GB H100; use H200 or check the smoke run.
+                                       #   At ep2 each rank also holds 64 experts, not 16 (the SFT smoke's 67.8 GB
+                                       #   peak includes that)
+
+output_dir: /scratch/halo-verilog/checkpoints/offline-grpo-lightning-verilog-lora
+save_steps: 2                          # PLACEHOLDER: override with the builder's --save_steps (6-8 saves)
+save_total_limit: 8                    # every save is kept: the checkpoint is chosen on the val families and the
+                                       #   general gate. Each folded save is ~59 GiB (nemotron-h.md:59), so up to
+                                       #   ~470 GiB on scratch
+save_only_model: true
+eval_strategy: steps                   # internal eval stays off (eval_steps past max_steps): the val families and the
+eval_steps: 1000                       #   general check choose the checkpoint, outside training
+generate_eval_examples: false
+
+logging_steps: 1
+logging_first_step: true
+report_to: []
+
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+
+use_peft: true
+lora_r: 32                             # as the Lightning LoRA SFT recipe: a multiple of 8
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- in_proj
+- out_proj
+- up_proj                              # peeled to native EP expert-LoRA
+- down_proj
+merge_expert_lora_on_save: true        # fold adapters into the base at save -> a servable checkpoint for the tuned eval
+pad_token: <unk>

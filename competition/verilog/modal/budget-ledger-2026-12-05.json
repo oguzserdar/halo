@@ -1,0 +1,1089 @@
+{
+ "reservations": [
+  {
+   "run": "20261205-023644-516a25",
+   "kind": "sft",
+   "cap_usd": "9.00",
+   "charged_usd": "2.74",
+   "app_id": "ap-QRw0rISOYMhxtoqMV26rub",
+   "launched_utc": "2026-12-05T09:36:00+00:00",
+   "note": "launched before the ledger existed; app id and stamp from sft-run.log, launch time from the stamp (local -0700), rounded down",
+   "charged_basis": "billed",
+   "billed_evidence": "billed app ap-QRw0rISOYMhxtoqMV26rub",
+   "hold_before_billing": "2.98"
+  },
+  {
+   "run": "pair-f5edae56-base",
+   "kind": "eval",
+   "cap_usd": "6.01",
+   "charged_usd": "1.42",
+   "pair": "f5edae56",
+   "plan": "chip/eval-base-dev-n1-8k.json",
+   "claimed_by": "20261205-030553-097163",
+   "launched_utc": "2026-12-05T10:05:44.185150+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T10:15:38+00:00",
+    "seconds": 593.8,
+    "evidence": "sample-results/20261205-030553-097163: every downloaded file is timed 03:15:37-38 local, after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "1.80"
+  },
+  {
+   "run": "pair-f5edae56-sft",
+   "kind": "eval",
+   "cap_usd": "6.01",
+   "charged_usd": "1.14",
+   "pair": "f5edae56",
+   "plan": "chip/eval-sft-dev-n1-8k.json",
+   "claimed_by": "20261205-030553-8aad91",
+   "launched_utc": "2026-12-05T10:05:44.185241+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T10:13:44+00:00",
+    "seconds": 479.8,
+    "evidence": "sample-results/20261205-030553-8aad91: every downloaded file is timed 03:13:43-44 local, after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "1.45"
+  },
+  {
+   "run": "single-30860bd8",
+   "kind": "eval",
+   "cap_usd": "7.33",
+   "charged_usd": "0.00",
+   "pair": "30860bd8",
+   "plan": "chip/eval-base-dev-n1-think.json",
+   "claimed_by": "20261205-034458-fb73be",
+   "launched_utc": "2026-12-05T10:44:50.179341+00:00",
+   "charged_basis": "billed",
+   "billed_evidence": "orphan: no recorded end; its cost is inside halo-chip-e's billed total"
+  },
+  {
+   "run": "single-100a4839",
+   "kind": "eval",
+   "cap_usd": "7.33",
+   "charged_usd": "2.40",
+   "pair": "100a4839",
+   "plan": "chip/eval-base-dev-n1-think.json",
+   "claimed_by": "20261205-040757-61bbe2",
+   "launched_utc": "2026-12-05T11:07:49.120083+00:00",
+   "ended_utc": "2026-12-05T11:24:38.781299+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T11:24:38.781299+00:00",
+    "seconds": 1009.7,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.05"
+  },
+  {
+   "run": "single-cf744661",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "1.79",
+   "pair": "cf744661",
+   "plan": "eval-base-dev-n1-off32k.json",
+   "claimed_by": "20261205-051515-2e89f6",
+   "launched_utc": "2026-12-05T12:15:05.460676+00:00",
+   "ended_utc": "2026-12-05T12:27:37.764717+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T12:27:37.764717+00:00",
+    "seconds": 752.3,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "2.28"
+  },
+  {
+   "run": "single-fd8d899a",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "3.41",
+   "pair": "fd8d899a",
+   "plan": "eval-base-dev-n1-think-32k.json",
+   "claimed_by": "20261205-051515-9a4b46",
+   "launched_utc": "2026-12-05T12:15:05.460675+00:00",
+   "ended_utc": "2026-12-05T12:38:57.900686+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T12:38:57.900686+00:00",
+    "seconds": 1432.4,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "4.33"
+  },
+  {
+   "run": "shards-82c16539-0",
+   "kind": "eval",
+   "cap_usd": "13.36",
+   "charged_usd": "3.69",
+   "pair": "82c16539",
+   "plan": "f-base-train-think-n4-32k-pilot150-shard0of2.json",
+   "claimed_by": "20261205-054343-7c4d69",
+   "launched_utc": "2026-12-05T12:43:37.864225+00:00",
+   "ended_utc": "2026-12-05T13:09:28.297225+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T13:09:28.297225+00:00",
+    "seconds": 1550.4,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "4.69"
+  },
+  {
+   "run": "shards-82c16539-1",
+   "kind": "eval",
+   "cap_usd": "13.36",
+   "charged_usd": "3.13",
+   "pair": "82c16539",
+   "plan": "f-base-train-think-n4-32k-pilot150-shard1of2.json",
+   "claimed_by": "20261205-054343-5178cb",
+   "launched_utc": "2026-12-05T12:43:37.864202+00:00",
+   "ended_utc": "2026-12-05T13:05:34.977950+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T13:05:34.977950+00:00",
+    "seconds": 1317.1,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.98"
+  },
+  {
+   "run": "20261205-063239-f2ad50",
+   "kind": "sft",
+   "cap_usd": "19.04",
+   "charged_usd": "0.04",
+   "approval": "owner 5 Dec ~13:00 UTC: SFT v2 (config f9423555) only, up to $25",
+   "gpus": 2,
+   "launched_utc": "2026-12-05T13:32:35.986110+00:00",
+   "app_id": "ap-cxpNj6wW4BLM2vKzbKuUwQ",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T13:38:29.344837+00:00",
+    "seconds": 353.4,
+    "evidence": "modal_G launch failed at container startup (no budget_ledger in the image); the lead stopped app ap-cxpNj6wW4BLM2vKzbKuUwQ and the launcher before this; no spend.json was written, so the end is taken as the time of this hold, after the stop: an upper bound at modal_G 2 x H200 published rates"
+   },
+   "billed_evidence": "billed app ap-cxpNj6wW4BLM2vKzbKuUwQ",
+   "hold_before_billing": "1.12"
+  },
+  {
+   "run": "20261205-063946-603463",
+   "kind": "sft",
+   "cap_usd": "19.04",
+   "charged_usd": "3.17",
+   "approval": "owner 5 Dec ~13:00 UTC: SFT v2 (config f9423555) only, up to $25",
+   "gpus": 2,
+   "launched_utc": "2026-12-05T13:39:44.174071+00:00",
+   "app_id": "ap-xDVkTfksZ6TAOWgXySmkD8",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "source": "~/Documents/halo-entry/chip/G-results/20261205-063946-603463/spend.json",
+    "ended_utc": "2026-12-05T13:57:20.611224+00:00"
+   },
+   "billed_evidence": "billed app ap-xDVkTfksZ6TAOWgXySmkD8",
+   "hold_before_billing": "3.34"
+  },
+  {
+   "run": "single-adaf436b-0",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "0",
+   "pair": "adaf436b",
+   "plan": "eval-sft2-dev-n1-think-32k-20261205-063946-603463-step38.json",
+   "charged_basis": "released",
+   "released": "launch exit 1 before renting anything"
+  },
+  {
+   "run": "single-adaf436b-1",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "0",
+   "pair": "adaf436b",
+   "plan": "eval-sft2-dev-n1-think-32k-20261205-063946-603463-step76.json",
+   "charged_basis": "released",
+   "released": "launch exit 1 before renting anything"
+  },
+  {
+   "run": "single-adaf436b-2",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "0",
+   "pair": "adaf436b",
+   "plan": "eval-sft2-dev-n1-think-32k-20261205-063946-603463-step114.json",
+   "charged_basis": "released",
+   "released": "launch exit 1 before renting anything"
+  },
+  {
+   "run": "single-678da88e-0",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "1.93",
+   "pair": "678da88e",
+   "plan": "~/Documents/halo-entry/chip/sft2-evals-run2/eval-sft2-dev-n1-think-32k-20261205-063946-603463-step38.json",
+   "claimed_by": "20261205-070359-1f8d52",
+   "launched_utc": "2026-12-05T14:03:47.333511+00:00",
+   "ended_utc": "2026-12-05T14:17:15.665364+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T14:17:15.665364+00:00",
+    "seconds": 808.3,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "2.45"
+  },
+  {
+   "run": "single-678da88e-1",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.08",
+   "pair": "678da88e",
+   "plan": "~/Documents/halo-entry/chip/sft2-evals-run2/eval-sft2-dev-n1-think-32k-20261205-063946-603463-step76.json",
+   "claimed_by": "20261205-070358-74fde3",
+   "launched_utc": "2026-12-05T14:03:47.333514+00:00",
+   "ended_utc": "2026-12-05T14:18:19.989511+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T14:18:19.989511+00:00",
+    "seconds": 872.7,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "2.64"
+  },
+  {
+   "run": "single-678da88e-2",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "1.80",
+   "pair": "678da88e",
+   "plan": "~/Documents/halo-entry/chip/sft2-evals-run2/eval-sft2-dev-n1-think-32k-20261205-063946-603463-step114.json",
+   "claimed_by": "20261205-070358-4508ce",
+   "launched_utc": "2026-12-05T14:03:47.333514+00:00",
+   "ended_utc": "2026-12-05T14:16:25.554603+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T14:16:25.554603+00:00",
+    "seconds": 758.2,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "2.29"
+  },
+  {
+   "run": "pair-8e683d93-base",
+   "kind": "eval",
+   "cap_usd": "8.01",
+   "charged_usd": "1.93",
+   "pair": "8e683d93",
+   "plan": "eval-base-val-n1-think-32k.json",
+   "claimed_by": "20261205-072846-8d510a",
+   "launched_utc": "2026-12-05T14:28:40.830199+00:00",
+   "ended_utc": "2026-12-05T14:42:09.227582+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T14:42:09.227582+00:00",
+    "seconds": 808.4,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "2.45"
+  },
+  {
+   "run": "pair-8e683d93-sft",
+   "kind": "eval",
+   "cap_usd": "8.01",
+   "charged_usd": "1.17",
+   "pair": "8e683d93",
+   "plan": "eval-sft2-val-n1-think-32k-20261205-063946-603463-step38.json",
+   "claimed_by": "20261205-072847-fa3339",
+   "launched_utc": "2026-12-05T14:28:40.830198+00:00",
+   "ended_utc": "2026-12-05T14:36:53.918917+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T14:36:53.918917+00:00",
+    "seconds": 493.1,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "1.49"
+  },
+  {
+   "run": "20261205-073937-db7549",
+   "kind": "sft",
+   "cap_usd": "6.69",
+   "charged_usd": "1.79",
+   "gpus": 2,
+   "launched_utc": "2026-12-05T14:39:34.876808+00:00",
+   "app_id": "ap-QUrDTlq0swEzAUG78qC9j8",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "source": "~/Documents/halo-entry/chip/G-results/20261205-073937-db7549/spend.json",
+    "ended_utc": "2026-12-05T14:49:45.903268+00:00"
+   },
+   "billed_evidence": "billed app ap-QUrDTlq0swEzAUG78qC9j8",
+   "hold_before_billing": "1.94"
+  },
+  {
+   "run": "single-1490cee3-0",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.76",
+   "pair": "1490cee3",
+   "plan": "~/Documents/halo-entry/chip/sft3-evals/eval-sft-dev-n1-think-32k-20261205-073937-db7549-step19.json",
+   "claimed_by": "20261205-075312-0b9a9c",
+   "launched_utc": "2026-12-05T14:53:02.205580+00:00",
+   "ended_utc": "2026-12-05T15:12:21.982735+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T15:12:21.982735+00:00",
+    "seconds": 1159.8,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.51"
+  },
+  {
+   "run": "single-1490cee3-1",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.71",
+   "pair": "1490cee3",
+   "plan": "~/Documents/halo-entry/chip/sft3-evals/eval-sft-dev-n1-think-32k-20261205-073937-db7549-step38.json",
+   "claimed_by": "20261205-075312-85801b",
+   "launched_utc": "2026-12-05T14:53:02.205577+00:00",
+   "ended_utc": "2026-12-05T15:11:59.272483+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T15:11:59.272483+00:00",
+    "seconds": 1137.1,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.44"
+  },
+  {
+   "run": "20261205-081311-a9049d",
+   "kind": "sft",
+   "cap_usd": "9.07",
+   "charged_usd": "2.21",
+   "gpus": 2,
+   "launched_utc": "2026-12-05T15:13:08.453159+00:00",
+   "app_id": "ap-dwD6XsGWheNi5Lhns2l8gp",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "source": "~/Documents/halo-entry/chip/G-results/20261205-081311-a9049d/spend.json",
+    "ended_utc": "2026-12-05T15:25:40.683790+00:00"
+   },
+   "billed_evidence": "billed app ap-dwD6XsGWheNi5Lhns2l8gp",
+   "hold_before_billing": "2.38"
+  },
+  {
+   "run": "single-1914e650-0",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.39",
+   "pair": "1914e650",
+   "plan": "~/Documents/halo-entry/chip/sft4-evals/eval-sft-dev-n1-think-32k-20261205-081311-a9049d-step26.json",
+   "claimed_by": "20261205-082928-bb939f",
+   "launched_utc": "2026-12-05T15:29:18.222573+00:00",
+   "ended_utc": "2026-12-05T15:46:04.862948+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T15:46:04.862948+00:00",
+    "seconds": 1006.6,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.04"
+  },
+  {
+   "run": "single-1914e650-1",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.16",
+   "pair": "1914e650",
+   "plan": "~/Documents/halo-entry/chip/sft4-evals/eval-sft-dev-n1-think-32k-20261205-081311-a9049d-step52.json",
+   "claimed_by": "20261205-082928-f5d8da",
+   "launched_utc": "2026-12-05T15:29:18.222575+00:00",
+   "ended_utc": "2026-12-05T15:44:24.039592+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T15:44:24.039592+00:00",
+    "seconds": 905.8,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "2.74"
+  },
+  {
+   "run": "single-deba9bdb",
+   "kind": "eval",
+   "cap_usd": "8.01",
+   "charged_usd": "1.74",
+   "pair": "deba9bdb",
+   "plan": "v3val/eval-sft3-val-n1-think-32k-step19.json",
+   "claimed_by": "20261205-084939-4da506",
+   "launched_utc": "2026-12-05T15:49:33.745132+00:00",
+   "ended_utc": "2026-12-05T16:01:45.449387+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T16:01:45.449387+00:00",
+    "seconds": 731.7,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "2.21"
+  },
+  {
+   "run": "shards-52db1adb-0",
+   "kind": "eval",
+   "cap_usd": "13.36",
+   "charged_usd": "3.03",
+   "pair": "52db1adb",
+   "plan": "f-base-train-think-n4-32k-rest450-shard0of6.json",
+   "claimed_by": "20261205-085851-010efa",
+   "launched_utc": "2026-12-05T15:58:44.814868+00:00",
+   "ended_utc": "2026-12-05T16:19:58.769733+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T16:19:58.769733+00:00",
+    "seconds": 1274.0,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.85"
+  },
+  {
+   "run": "shards-52db1adb-1",
+   "kind": "eval",
+   "cap_usd": "13.36",
+   "charged_usd": "3.11",
+   "pair": "52db1adb",
+   "plan": "f-base-train-think-n4-32k-rest450-shard1of6.json",
+   "claimed_by": "20261205-085851-c6adf5",
+   "launched_utc": "2026-12-05T15:58:44.814746+00:00",
+   "ended_utc": "2026-12-05T16:20:30.325578+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T16:20:30.325578+00:00",
+    "seconds": 1305.5,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.95"
+  },
+  {
+   "run": "shards-52db1adb-2",
+   "kind": "eval",
+   "cap_usd": "13.36",
+   "charged_usd": "3.45",
+   "pair": "52db1adb",
+   "plan": "f-base-train-think-n4-32k-rest450-shard2of6.json",
+   "claimed_by": "20261205-085851-9e8258",
+   "launched_utc": "2026-12-05T15:58:44.819100+00:00",
+   "ended_utc": "2026-12-05T16:22:57.037902+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T16:22:57.037902+00:00",
+    "seconds": 1452.2,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "4.39"
+  },
+  {
+   "run": "shards-52db1adb-3",
+   "kind": "eval",
+   "cap_usd": "13.36",
+   "charged_usd": "4.52",
+   "pair": "52db1adb",
+   "plan": "f-base-train-think-n4-32k-rest450-shard3of6.json",
+   "claimed_by": "20261205-085851-57da9c",
+   "launched_utc": "2026-12-05T15:58:44.815718+00:00",
+   "ended_utc": "2026-12-05T16:30:25.682883+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T16:30:25.682883+00:00",
+    "seconds": 1900.9,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "5.74"
+  },
+  {
+   "run": "shards-52db1adb-4",
+   "kind": "eval",
+   "cap_usd": "13.36",
+   "charged_usd": "3.34",
+   "pair": "52db1adb",
+   "plan": "f-base-train-think-n4-32k-rest450-shard4of6.json",
+   "claimed_by": "20261205-085851-e101f5",
+   "launched_utc": "2026-12-05T15:58:44.814988+00:00",
+   "ended_utc": "2026-12-05T16:22:08.801790+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T16:22:08.801790+00:00",
+    "seconds": 1404.0,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "4.24"
+  },
+  {
+   "run": "shards-52db1adb-5",
+   "kind": "eval",
+   "cap_usd": "13.36",
+   "charged_usd": "3.18",
+   "pair": "52db1adb",
+   "plan": "f-base-train-think-n4-32k-rest450-shard5of6.json",
+   "claimed_by": "20261205-085851-f5721d",
+   "launched_utc": "2026-12-05T15:58:44.814899+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T16:21:00+00:00",
+    "seconds": 1335.2,
+    "evidence": "rest450.log: Sandbox.create raised ResourceExhaustedError, no sandbox created (line 153), between shard 0's download (files up to 16:20:03.2 UTC, line 129) and shard 1's (files up to 16:20:33.95 UTC, line 154); 16:21:00 UTC is after both"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "4.04"
+  },
+  {
+   "run": "single-e89ae63e",
+   "kind": "eval",
+   "cap_usd": "13.36",
+   "charged_usd": "2.86",
+   "pair": "e89ae63e",
+   "plan": "f-base-train-think-n4-32k-rest450-shard5of6.json",
+   "claimed_by": "20261205-093159-0c85c0",
+   "launched_utc": "2026-12-05T16:31:53.961171+00:00",
+   "ended_utc": "2026-12-05T16:51:58.481665+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-05T16:51:58.481665+00:00",
+    "seconds": 1204.5,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.64"
+  },
+  {
+   "run": "20261205-101949-2251de",
+   "kind": "sft",
+   "cap_usd": "23.79",
+   "charged_usd": "3.11",
+   "approval": "owner 5 Dec ~17:15 UTC: \"one-off cap of 23.79 for this scaled v3 job only. launch it, then the dev and val evals on both checkpoints\"",
+   "gpus": 2,
+   "launched_utc": "2026-12-05T17:19:46.070459+00:00",
+   "app_id": "ap-PgoiFoN5o2GeHNhkxBEjTx",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "source": "~/Documents/halo-entry/chip/G-results/20261205-101949-2251de/spend.json",
+    "ended_utc": "2026-12-05T17:37:11.831739+00:00"
+   },
+   "billed_evidence": "billed app ap-PgoiFoN5o2GeHNhkxBEjTx",
+   "hold_before_billing": "3.31"
+  },
+  {
+   "run": "20261205-193526-7ee1f3",
+   "kind": "sft",
+   "cap_usd": "23.79",
+   "charged_usd": "4.88",
+   "approval": "owner 5 Dec ~17:45 UTC: \"option 1. guard at 95%, astra checks the one-line change, then rerun v3-full with a new one-off cap of 23.79 for this rerun only. same plan, then the four evals\"",
+   "gpus": 2,
+   "launched_utc": "2026-12-06T02:35:22.918861+00:00",
+   "app_id": "ap-ebu2PYwP4z7QS6jBhz7OIG",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "source": "~/Documents/halo-entry/chip/G-results/20261205-193526-7ee1f3/spend.json",
+    "ended_utc": "2026-12-06T03:01:53.679712+00:00"
+   },
+   "billed_evidence": "billed app ap-ebu2PYwP4z7QS6jBhz7OIG",
+   "hold_before_billing": "5.03"
+  },
+  {
+   "run": "single-b453ff30",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.74",
+   "pair": "b453ff30",
+   "plan": "evals4/eval-base-dev-n1-think-32k-s2234.json",
+   "claimed_by": "20261205-193928-32ec67",
+   "launched_utc": "2026-12-06T02:39:18.652606+00:00",
+   "ended_utc": "2026-12-06T02:58:28.230990+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T02:58:28.230990+00:00",
+    "seconds": 1149.6,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.48"
+  },
+  {
+   "run": "single-50b1b46c",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.72",
+   "pair": "50b1b46c",
+   "plan": "evals4/eval-base-dev-n1-think-32k-s3234.json",
+   "claimed_by": "20261205-193932-f5a2c9",
+   "launched_utc": "2026-12-06T02:39:22.917839+00:00",
+   "ended_utc": "2026-12-06T02:58:25.534046+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T02:58:25.534046+00:00",
+    "seconds": 1142.6,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.46"
+  },
+  {
+   "run": "single-4856b1da-0",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.77",
+   "pair": "4856b1da",
+   "plan": "evals4/eval-v3full-dev-s1234-step79.json",
+   "claimed_by": "20261205-200634-a1ec2f",
+   "launched_utc": "2026-12-06T03:06:23.748521+00:00",
+   "ended_utc": "2026-12-06T03:25:49.296495+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T03:25:49.296495+00:00",
+    "seconds": 1165.5,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.52"
+  },
+  {
+   "run": "single-4856b1da-1",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.48",
+   "pair": "4856b1da",
+   "plan": "evals4/eval-v3full-dev-s1234-step158.json",
+   "claimed_by": "20261205-200634-05d436",
+   "launched_utc": "2026-12-06T03:06:23.748513+00:00",
+   "ended_utc": "2026-12-06T03:23:46.412925+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T03:23:46.412925+00:00",
+    "seconds": 1042.7,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.15"
+  },
+  {
+   "run": "single-e7a84422-0",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.57",
+   "pair": "e7a84422",
+   "plan": "evals4/eval-v3full-dev-s2234-step79.json",
+   "claimed_by": "20261205-200638-2a8d7f",
+   "launched_utc": "2026-12-06T03:06:27.985772+00:00",
+   "ended_utc": "2026-12-06T03:24:29.343615+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T03:24:29.343615+00:00",
+    "seconds": 1081.4,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.27"
+  },
+  {
+   "run": "single-e7a84422-1",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.57",
+   "pair": "e7a84422",
+   "plan": "evals4/eval-v3full-dev-s2234-step158.json",
+   "claimed_by": "20261205-200638-2c57b9",
+   "launched_utc": "2026-12-06T03:06:27.987280+00:00",
+   "ended_utc": "2026-12-06T03:24:29.085709+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T03:24:29.085709+00:00",
+    "seconds": 1081.1,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.27"
+  },
+  {
+   "run": "single-156e8fa8",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.78",
+   "pair": "156e8fa8",
+   "plan": "evals4/eval-v3-dev-s2234-step19.json",
+   "claimed_by": "20261205-202724-555090",
+   "launched_utc": "2026-12-06T03:27:14.202892+00:00",
+   "ended_utc": "2026-12-06T03:46:42.208900+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T03:46:42.208900+00:00",
+    "seconds": 1168.0,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.53"
+  },
+  {
+   "run": "single-3393a8c1-0",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.60",
+   "pair": "3393a8c1",
+   "plan": "evals4/eval-v3full-dev-s3234-step79.json",
+   "claimed_by": "20261205-202736-f01087",
+   "launched_utc": "2026-12-06T03:27:25.767013+00:00",
+   "ended_utc": "2026-12-06T03:45:37.961432+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T03:45:37.961432+00:00",
+    "seconds": 1092.2,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.30"
+  },
+  {
+   "run": "single-3393a8c1-1",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.47",
+   "pair": "3393a8c1",
+   "plan": "evals4/eval-v3full-dev-s3234-step158.json",
+   "claimed_by": "20261205-202736-12c6fc",
+   "launched_utc": "2026-12-06T03:27:25.767183+00:00",
+   "ended_utc": "2026-12-06T03:44:44.931272+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T03:44:44.931272+00:00",
+    "seconds": 1039.2,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.14"
+  },
+  {
+   "run": "single-3393a8c1-2",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.68",
+   "pair": "3393a8c1",
+   "plan": "evals4/eval-v3-dev-s3234-step19.json",
+   "claimed_by": "20261205-202736-c20c1a",
+   "launched_utc": "2026-12-06T03:27:25.767172+00:00",
+   "ended_utc": "2026-12-06T03:46:11.864109+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T03:46:11.864109+00:00",
+    "seconds": 1126.1,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "3.41"
+  },
+  {
+   "run": "single-380709a0",
+   "kind": "eval",
+   "cap_usd": "8.01",
+   "charged_usd": "1.64",
+   "pair": "380709a0",
+   "plan": "evals4/eval-v3full-val-step158.json",
+   "claimed_by": "20261205-205106-cf2699",
+   "launched_utc": "2026-12-06T03:51:00.027103+00:00",
+   "ended_utc": "2026-12-06T04:02:28.259266+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T04:02:28.259266+00:00",
+    "seconds": 688.2,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "billed_evidence": "halo-chip-e billed 89.1679 from 2026-12-05T10h split by held bound",
+   "hold_before_billing": "2.08"
+  },
+  {
+   "run": "20261206-002817-5cd71f",
+   "kind": "sft",
+   "cap_usd": "30.31",
+   "charged_usd": "4.34",
+   "approval": "owner 5 Dec ~22:45 UTC: \"ok on the training cap, one-off up to ~30 for this test run only, real bill ~7, stays inside the 220\"; 6 Dec ~00:30: \"raise to 30.31, go\" (the built rows quote $30.31)",
+   "gpus": 2,
+   "launched_utc": "2026-12-06T07:27:47.434992+00:00",
+   "claimed_by": "20261206-002817-5cd71f",
+   "app_id": "ap-4Dla7ZEku9mhhbUUsvHXDZ",
+   "charged_basis": "upper_bound",
+   "hold_evidence": {
+    "source": "~/Documents/halo-entry/chip/G-results/20261206-002817-5cd71f/spend.json",
+    "ended_utc": "2026-12-06T07:50:39.056466+00:00"
+   }
+  },
+  {
+   "run": "external-before-and-outside-ledger",
+   "kind": "external",
+   "cap_usd": "25.72",
+   "charged_usd": "25.72",
+   "charged_basis": "billed",
+   "billed_evidence": "owner's Modal December total 132.82 minus this ledger's billed runs"
+  },
+  {
+   "run": "single-5d1819fb",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "3.24",
+   "pair": "5d1819fb",
+   "plan": "evals4/eval-v3gptoss-dev-s1234-step194.json",
+   "claimed_by": "20261206-005436-de95f9",
+   "launched_utc": "2026-12-06T07:54:25.345836+00:00",
+   "ended_utc": "2026-12-06T08:12:15.834666+00:00",
+   "charged_basis": "upper_bound",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T08:12:15.834666+00:00",
+    "seconds": 1070.5,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   }
+  },
+  {
+   "run": "single-22ab9e99",
+   "kind": "eval",
+   "cap_usd": "9.54",
+   "charged_usd": "4.28",
+   "pair": "22ab9e99",
+   "plan": "evals5/hard157-base.json",
+   "claimed_by": "20261206-021031-51f7ea",
+   "launched_utc": "2026-12-06T09:10:24.407356+00:00",
+   "ended_utc": "2026-12-06T09:34:00.655742+00:00",
+   "charged_basis": "upper_bound",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T09:34:00.655742+00:00",
+    "seconds": 1416.2,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   }
+  },
+  {
+   "run": "single-4953da8b-0",
+   "kind": "eval",
+   "cap_usd": "9.54",
+   "charged_usd": "3.46",
+   "pair": "4953da8b",
+   "plan": "evals5/hard157-v3full.json",
+   "claimed_by": "20261206-021034-32514b",
+   "launched_utc": "2026-12-06T09:10:26.929597+00:00",
+   "ended_utc": "2026-12-06T09:29:31.539522+00:00",
+   "charged_basis": "upper_bound",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T09:29:31.539522+00:00",
+    "seconds": 1144.6,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   }
+  },
+  {
+   "run": "single-4953da8b-1",
+   "kind": "eval",
+   "cap_usd": "9.54",
+   "charged_usd": "3.36",
+   "pair": "4953da8b",
+   "plan": "evals5/hard157-gptoss.json",
+   "claimed_by": "20261206-021034-7ef862",
+   "launched_utc": "2026-12-06T09:10:26.929842+00:00",
+   "ended_utc": "2026-12-06T09:28:56.694401+00:00",
+   "charged_basis": "upper_bound",
+   "hold_evidence": {
+    "ended_utc": "2026-12-06T09:28:56.694401+00:00",
+    "seconds": 1109.8,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   }
+  },
+  {
+   "run": "external-2026-12-07",
+   "kind": "external",
+   "cap_usd": "2.70",
+   "charged_usd": "2.51",
+   "evidence": "7 Dec Modal spend outside this ledger: speedup tests ap-L5cy 0.4043 + ap-SYLe 0.5759, B200 ap-FS5o 1.5042 (Fable-checked billing), volume sha 0.0003, chip CPU gate ap-HMZ9 (<=0.12); settle to billed",
+   "charged_basis": "billed",
+   "settle_note": "settled 8 Dec from modal billing report, app total"
+  },
+  {
+   "run": "20261207-163023-838647",
+   "kind": "sft",
+   "cap_usd": "28.05",
+   "charged_usd": "8.86",
+   "approval": "owner 6 Dec: \"if the test hits ~116 or more go with b, cap at 2x the measured rate\"; 6 Dec (after the test missed): \"not giving up on the big run ... big run on lightning's own traces at scale\"; 6 Dec: keep 2 checkpoints (half and end), not 4 (Modal volume storage); quote before spend",
+   "gpus": 2,
+   "launched_utc": "2026-12-07T23:30:18.122291+00:00",
+   "claimed_by": "20261207-163023-838647",
+   "app_id": "ap-AuZ5OsdPnDikwYg4sho0YO",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "source": "~/Documents/halo-entry/chip/G-results/20261207-163023-838647/spend.json",
+    "ended_utc": "2026-12-08T00:18:36.990408+00:00"
+   },
+   "settle_note": "settled 8 Dec from modal billing report, app total"
+  },
+  {
+   "run": "single-340a68bb-0",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.96",
+   "pair": "340a68bb",
+   "plan": "evals6/eval-sft-dev-n1-think-32k-20261207-163023-838647-step216.json",
+   "claimed_by": "20261207-173847-e79914",
+   "launched_utc": "2026-12-08T00:38:35.390200+00:00",
+   "ended_utc": "2026-12-08T00:58:47.855918+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-08T00:58:47.855918+00:00",
+    "seconds": 1212.5,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   }
+  },
+  {
+   "run": "single-340a68bb-1",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.96",
+   "pair": "340a68bb",
+   "plan": "evals6/eval-sft-dev-n1-think-32k-20261207-163023-838647-step431.json",
+   "claimed_by": "20261207-173847-1d2a03",
+   "launched_utc": "2026-12-08T00:38:35.390772+00:00",
+   "ended_utc": "2026-12-08T00:58:49.525985+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-08T00:58:49.525985+00:00",
+    "seconds": 1214.1,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   }
+  },
+  {
+   "run": "pair-bdbbc030-base",
+   "kind": "eval",
+   "cap_usd": "10.69",
+   "charged_usd": "3.70",
+   "pair": "bdbbc030",
+   "plan": "evals7/official-base-s1234.json",
+   "claimed_by": "20261207-191858-36096a",
+   "launched_utc": "2026-12-08T02:18:48.406719+00:00",
+   "ended_utc": "2026-12-08T02:43:03.086468+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-08T02:43:03.086468+00:00",
+    "seconds": 1454.7,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "settle_note": "settled 8 Dec from modal billing report (billing/hourly-2026-12-07.json, hourly-2026-12-08.json); halo-chip-e 02-04 UTC $16.05 split by sandbox seconds"
+  },
+  {
+   "run": "pair-bdbbc030-sft",
+   "kind": "eval",
+   "cap_usd": "10.69",
+   "charged_usd": "2.84",
+   "pair": "bdbbc030",
+   "plan": "evals7/official-v3full158-s1234.json",
+   "claimed_by": "20261207-191859-a0af31",
+   "launched_utc": "2026-12-08T02:18:48.406013+00:00",
+   "ended_utc": "2026-12-08T02:37:27.430670+00:00",
+   "charged_basis": "billed",
+   "hold_evidence": {
+    "ended_utc": "2026-12-08T02:37:27.430670+00:00",
+    "seconds": 1119.0,
+    "evidence": "recorded by modal_sample after the sandbox was waited for"
+   },
+   "settle_note": "settled 8 Dec from modal billing report (billing/hourly-2026-12-07.json, hourly-2026-12-08.json); halo-chip-e 02-04 UTC $16.05 split by sandbox seconds"
+  },
+  {
+   "run": "pair-f56fa7ac-base",
+   "kind": "eval",
+   "cap_usd": "10.69",
+   "charged_usd": "3.76",
+   "pair": "f56fa7ac",
+   "plan": "evals7/official-base-s2234.json",
+   "claimed_by": "20261207-203613-e95acd",
+   "launched_utc": "2026-12-08T03:36:03.352200+00:00",
+   "ended_utc": "2026-12-08T04:00:44.965480+00:00",
+   "charged_basis": "billed",
+   "settle_note": "settled 8 Dec from modal billing report (billing/hourly-2026-12-07.json, hourly-2026-12-08.json); halo-chip-e 02-04 UTC $16.05 split by sandbox seconds"
+  },
+  {
+   "run": "pair-f56fa7ac-sft",
+   "kind": "eval",
+   "cap_usd": "10.69",
+   "charged_usd": "2.81",
+   "pair": "f56fa7ac",
+   "plan": "evals7/official-v3full158-s2234.json",
+   "claimed_by": "20261207-203614-259444",
+   "launched_utc": "2026-12-08T03:36:03.352528+00:00",
+   "ended_utc": "2026-12-08T03:54:29.551817+00:00",
+   "charged_basis": "billed",
+   "settle_note": "settled 8 Dec from modal billing report (billing/hourly-2026-12-07.json, hourly-2026-12-08.json); halo-chip-e 02-04 UTC $16.05 split by sandbox seconds"
+  },
+  {
+   "run": "20261207-204447-75a39a",
+   "kind": "sft",
+   "cap_usd": "10.06",
+   "charged_usd": "4.35",
+   "approval": "owner 8 Dec: \"try option 3 once: lr 1e-4 -> 1.5e-4, packed, everything else exactly v3full. measure its own cap from v3full's run time before asking, keep the official seed 1234 fully covered\"",
+   "gpus": 2,
+   "launched_utc": "2026-12-08T03:44:43.249404+00:00",
+   "claimed_by": "20261207-204447-75a39a",
+   "app_id": "ap-8HGRrGssSFqIccwVcS1wfl",
+   "charged_basis": "billed",
+   "settle_note": "settled 8 Dec from modal billing report, app total"
+  },
+  {
+   "run": "single-aa5b3619",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "2.94",
+   "pair": "aa5b3619",
+   "plan": "evals8/eval-sft-dev-n1-think-32k-20261207-204447-75a39a-step158.json",
+   "claimed_by": "20261207-211023-7f878b",
+   "launched_utc": "2026-12-08T04:10:10.112203+00:00",
+   "ended_utc": "2026-12-08T04:29:27.192565+00:00",
+   "charged_basis": "billed",
+   "settle_note": "settled 8 Dec from modal billing report (billing/hourly-2026-12-07.json, hourly-2026-12-08.json); halo-chip-e 02-04 UTC $16.05 split by sandbox seconds"
+  },
+  {
+   "run": "pair-e4a8db53-base",
+   "kind": "eval",
+   "cap_usd": "10.69",
+   "charged_usd": "3.11",
+   "pair": "e4a8db53",
+   "plan": "evals7/official-base-s3234.json",
+   "claimed_by": "20261207-233410-0c8094",
+   "launched_utc": "2026-12-08T06:33:58.407579+00:00",
+   "ended_utc": "2026-12-08T06:54:43.113977+00:00",
+   "charged_basis": "billed",
+   "settle_note": "settled 8 Dec from modal billing report (billing/hourly-2026-12-08.json); halo-chip-e 06 UTC $5.79 split by sandbox seconds"
+  },
+  {
+   "run": "pair-e4a8db53-sft",
+   "kind": "eval",
+   "cap_usd": "10.69",
+   "charged_usd": "2.69",
+   "pair": "e4a8db53",
+   "plan": "evals7/official-v3full158-s3234.json",
+   "claimed_by": "20261207-233410-753ad8",
+   "launched_utc": "2026-12-08T06:33:58.409509+00:00",
+   "ended_utc": "2026-12-08T06:51:53.952421+00:00",
+   "charged_basis": "billed",
+   "settle_note": "settled 8 Dec from modal billing report (billing/hourly-2026-12-08.json); halo-chip-e 06 UTC $5.79 split by sandbox seconds"
+  }
+ ],
+ "ceiling_usd": "220",
+ "ceiling_source": "owner, 6 Dec ~00:45 MST: $220 is all Modal spend ever; ledger settled to Modal billing"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "f48995ea3d47f876",
+  "module": "stage_7b58d1",
+  "family": "bitfield",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 12
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 9
+    }
+  ],
+  "clock": null,
+  "checks": 528,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 7,
+  "sha256": {
+    "tb.v": "4db4a392765d6c34a4c123d4128c4077ce5acf2c129258734e120b50a70ce848",
+    "vectors.hex": "17be35491fdd11dd3596a96c10de4fe73b87d423aac399b6496c77e951eb859f",
+    "spec.md": "3c4ac56413c824b56717b44817405b85cb647632b8c7b7a7a31ccf413419cf1c"
+  }
+}

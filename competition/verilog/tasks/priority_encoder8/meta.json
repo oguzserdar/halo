@@ -1,0 +1,31 @@
+{
+  "id": "priority_encoder8",
+  "module": "priority_encoder8",
+  "family": "encoder",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "req",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "idx",
+      "width": 3
+    },
+    {
+      "name": "valid",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 128,
+  "sha256": {
+    "tb.v": "03643d211c1afe0d01eaecfe1de6f91bf4c5e4e0e556b5a7bf818996131419b1",
+    "vectors.hex": "b373ff33da714e0a0b4a1a1ba03812aab39821e70f1fed64c6cd495b298cd03e",
+    "spec.md": "3f4f95d885976f98e680d3791c1677592eedfcb3ecfb4e3478d557784b900181"
+  }
+}

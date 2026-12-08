@@ -1,0 +1,35 @@
+{
+  "id": "ed806ec7dde204f0",
+  "module": "engine_d6a69c",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "p",
+      "width": 4
+    },
+    {
+      "name": "q",
+      "width": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "differ",
+      "width": 1
+    },
+    {
+      "name": "less",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 120,
+  "sha256": {
+    "tb.v": "e4d7fc44ac72eda76474f8374fb157d5fc20af67fbbaf0754a3e870b9bc55284",
+    "vectors.hex": "9a826c6d723738c29338d00c0ed612019ae7c4adb01255189e96efcf72b819e4",
+    "spec.md": "55948bbe17c33318e1e2c7e0b6366145e135de664d125c6c88a136517d6967d3"
+  }
+}

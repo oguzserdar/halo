@@ -1,0 +1,15 @@
+{
+  "rule": "Split by circuit operation (operations.json). No held-out operation appears in train, and train/held-out task ids are disjoint. tests/test_repo.py and tests/test_operations.py enforce both. leading_zeros8 moved to train on 4 Dec: a leading-zero count is the priority-encoder index, a training operation. Tasks under excluded are in no split: never trained on, never evaluated.",
+  "train": [
+    "priority_encoder8", "sat_counter4", "barrel_rotate8", "bcd_increment2", "onehot_mux4x8",
+    "popcount8", "sat_add_u8", "bin_to_thermo4", "sevenseg_hex", "signed_cmp8", "fifo4_flags", "edge_detector",
+    "lfsr8_step", "sipo_shift8", "tick_div5", "leading_zeros8"
+  ],
+  "excluded": {
+    "parity_tree16": "its 16-bit XOR is the overall-parity output of 16-bit Hamming decoding, a held-out operation (owner, 4 Dec)"
+  },
+  "heldout": [
+    "gray_encode6", "gray_decode6", "hamming74_encode", "hamming74_decode", "abs_diff8",
+    "debounce4", "seq_detect1011"
+  ]
+}

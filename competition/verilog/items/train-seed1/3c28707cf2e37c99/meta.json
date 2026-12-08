@@ -1,0 +1,40 @@
+{
+  "id": "3c28707cf2e37c99",
+  "module": "stage_be2104",
+  "family": "counter",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "clr_n",
+      "width": 1
+    },
+    {
+      "name": "ce",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "q",
+      "width": 4
+    },
+    {
+      "name": "tc",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "clr_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 93,
+  "sha256": {
+    "tb.v": "fc43889dc709376406f691d69ee20ffa40bf8ac97f0effa28dbfcbef05eeb335",
+    "vectors.hex": "bf5bd11279c51bf6d61c629205453f405f7be2cf03e7c00d446b23edfd8c6a8e",
+    "spec.md": "12bd35b2f3b58c9b23c0a10ef682a468bade58de2450c02bc530af63a68ebd28"
+  }
+}

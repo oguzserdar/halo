@@ -1,0 +1,84 @@
+# SMOKE run of the LoRA recipe: does our scored data reach Halo, do the adapters move, does the one save at the end
+# reload and generate? Not a quality run. Same parallelism and LoRA keys as the real LoRA config, but it starts from
+# the base release (the real run starts from the merged SFT checkpoint), so it can run before the SFT step ends.
+# Derived from Halo 2e91de0e examples/grpo/offline/nemotron_h/offline-grpo-nemotron-3.5-lightning-gsm8k-ep8.yaml
+# (Apache-2.0 + White Circle Supplemental Terms). Every changed line says what changed and why.
+# Data: the calibration rows, built by build_offline_grpo.py from the calibration sample (PAID_STEP.md).
+# Launch on 2 x H200 (the real LoRA layout; ep8 on 8 GPUs is upstream), from this recipe checkout, with HALO_CHECKOUT pointing to Halo at 2e91de0e and outputs and
+# caches on the external scratch volume:
+#   export HF_HOME=/scratch/halo-verilog/hf HF_DATASETS_CACHE=/scratch/halo-verilog/datasets
+#   torchrun --nproc_per_node=2 "$HALO_CHECKOUT/scripts/training/grpo/offline.py" <this file> \
+#     2>&1 | tee /scratch/halo-verilog/logs/smoke.log
+# Then ONE kl_beta 0.05 step, a separate launch: KL with PEFT plus expert LoRA has never run on Lightning, and the
+# reference is the live model with its adapters off (reference.py:120-121). Scalar fields override on the command line
+# (agent-docs/reference/configuration-reference.md, CLI overrides):
+#   torchrun --nproc_per_node=2 "$HALO_CHECKOUT/scripts/training/grpo/offline.py" <this file> \
+#     --kl_beta=0.05 --max_steps=3 --warmup_steps=0 --save_steps=1000 \
+#     --output_dir=/scratch/halo-verilog/checkpoints/smoke-kl 2>&1 | tee /scratch/halo-verilog/logs/smoke-kl.log
+#   Three steps with no warmup: at step 1 the adapters may still equal the base, so KL can read 0 there.
+#   Pass if every step logs a finite loss and grad norm, and the KL term is finite and nonzero by the last step.
+# NOT RUN. No GPU was used to write this file.
+
+model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+moe_balancing: none                   # as upstream
+expert_parallel_size: 2               # CHANGED from 8 (upstream, 16 experts a rank): 2 x H200, 64 experts a rank,
+                                      #   as the real LoRA configs; offline GRPO at ep2 NOT MEASURED
+
+dataset:
+- data/calibration/lightning_offline_grpo.jsonl   # Calibration rows generated from this checkout
+# CHANGED: no test_size, so no group is held back for an eval that never runs. offline.py indexes ds["test"]; with a
+# dataset list and no test_size Halo copies the first 100 train rows into it (halo/data/sources/corpus.py:226).
+
+loss_type: dapo                        # as upstream
+initial_min_log_prob: -0.5             # as upstream
+use_chunked_grpo_logprobs: true        # as upstream
+# advantage_method and kl_beta stay at their defaults (quantile_norm, 0.0), as upstream leaves them; the kl_beta 0.05
+# step is the separate launch in the header.
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4         # CHANGED from 8: 1 x 4 x 2 ranks = 8 rows a step, so ~120 rows give ~15 steps
+max_steps: 10                          # CHANGED: offline.md:155 "Run max_steps: 10 with save_strategy: no"
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true                  # as upstream: EP requires reentrant GC
+learning_rate: 5.0e-06                 # as upstream
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 2                        # CHANGED from 10: the run is 10 steps
+
+max_prompt_length: 1024                # CHANGED from 512: our longest prompt is 1,122 chars; avoid left-truncation
+max_completion_length: 16384           # CHANGED from 6144: sampling runs at max_tokens 16384, as the real run. Memory
+                                       #   at this length is NOT MEASURED (see the real LoRA config); read reserved
+                                       #   memory from this run before the real one
+
+output_dir: /scratch/halo-verilog/checkpoints/smoke-offline-grpo-lightning-verilog   # CHANGED: external scratch
+save_steps: 10                         # CHANGED: one save at the last step, to test the merged checkpoint reloads
+save_total_limit: 1
+save_only_model: true
+eval_strategy: steps                   # as upstream's value; eval_steps past max_steps, so no eval runs
+eval_steps: 1000
+generate_eval_examples: false          # CHANGED: no generation callback (num_eval_examples must then stay default)
+
+logging_steps: 1
+logging_first_step: true
+report_to: []                          # CHANGED from wandb: no account needed (value used by 8 upstream examples)
+
+dataloader_num_workers: 2
+remove_unused_columns: false           # as upstream: keeps task_id beside prompt/completions/rewards
+dataloader_drop_last: true
+
+use_peft: true                         # CHANGED: the LoRA recipe, as the real LoRA config
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- in_proj
+- out_proj
+- up_proj
+- down_proj
+merge_expert_lora_on_save: true
+pad_token: <unk>                       # as upstream

@@ -1,0 +1,27 @@
+{
+  "id": "4a6d8c8a0f17a82d",
+  "module": "block_cab586",
+  "family": "gray",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 27
+    }
+  ],
+  "outputs": [
+    {
+      "name": "z",
+      "width": 27
+    }
+  ],
+  "clock": null,
+  "checks": 810,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 2,
+  "sha256": {
+    "tb.v": "23c6e092405afa4ceb97b214c85ef0de2a89f3b81568488a157e7002ab705fec",
+    "vectors.hex": "5e7225741010c841b17806d81a21fc24d3383e115b545d7d2ec528fcc30a9851",
+    "spec.md": "5fc271073b9212797a1f5a082ec4a60c3ef330424556de6242403822d5f37d3b"
+  }
+}

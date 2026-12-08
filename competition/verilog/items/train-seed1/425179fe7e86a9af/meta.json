@@ -1,0 +1,52 @@
+{
+  "id": "425179fe7e86a9af",
+  "module": "engine_b4475d",
+  "family": "handshake",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst_n",
+      "width": 1
+    },
+    {
+      "name": "s_valid",
+      "width": 1
+    },
+    {
+      "name": "s_data",
+      "width": 2
+    },
+    {
+      "name": "m_ready",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "s_ready",
+      "width": 1
+    },
+    {
+      "name": "m_valid",
+      "width": 1
+    },
+    {
+      "name": "m_data",
+      "width": 2
+    }
+  ],
+  "clock": "clk",
+  "checks": 321,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 78,
+  "sha256": {
+    "tb.v": "1ea83e6b2bb27d34090cc5f3622368a6316f112c79aac2fced59403573e2ce22",
+    "vectors.hex": "7d742124e565cfbc6c2ca6d8d962b1fffaecd3fe4cbd472d4b213ad71179e04e",
+    "spec.md": "97de168aeb59e300a1185393ff93b1e49037f84c615f7283e4d26180adba7064"
+  }
+}

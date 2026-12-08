@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "checks": 128,
+    "constant_ceiling": 0.0078,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "far",
+      "lsb_pass",
+      "mid_pass",
+      "mid_xnor",
+      "msb_xor",
+      "reverse",
+      "shift_left",
+      "wrap"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "swap_halves"
+    ]
+  },
+  "family": "gray",
+  "id": "1fc339d1ec243c11",
+  "module": "stage_501843",
+  "params": {
+    "dir": "b2g",
+    "n": 7
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "edge_detector",
+  "module": "edge_detector",
+  "family": "edge",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "d",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "rise",
+      "width": 1
+    },
+    {
+      "name": "fall",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 192,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 118,
+  "sha256": {
+    "tb.v": "7a761f9b789b6de25a6a55c7f28892840e7e4218660554d1e6ebd12d9db77d8d",
+    "vectors.hex": "a277ab462b1539df8051d1a6219f70b8eb565b956ed0392b24624ba0da4adaa0",
+    "spec.md": "d55fa66bc18e7e2a1828986e07eee50fb0735b5ea67916129f68f4d931fa309b"
+  }
+}

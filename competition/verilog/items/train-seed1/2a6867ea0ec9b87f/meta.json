@@ -1,0 +1,36 @@
+{
+  "id": "2a6867ea0ec9b87f",
+  "module": "logic_02c5e5",
+  "family": "traffic",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "walk",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "lights",
+      "width": 3
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 191,
+  "sha256": {
+    "tb.v": "9482df606525946c73d6724259119fa5ebde39c5e9bd8cf60c351f760ee8a307",
+    "vectors.hex": "559b826584fc8d53c1be8bb7f35bbccde9f8a050798a4742f735b9e93cc6d12b",
+    "spec.md": "a70c205f95a3566d51617c61e555ca75be05389db46f0b5a15aa4ffedd618637"
+  }
+}

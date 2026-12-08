@@ -1,0 +1,197 @@
+{
+ "base-dev-s1234": {
+  "raw_file": "20261205-051515-9a4b46/base-dev-s1234.jsonl",
+  "raw_sha256": "67240f49cf2fc69bd911388839742d0172b2e3584d1fb67d2539f0e9914d06f4",
+  "answers": 213
+ },
+ "base-dev-s2234": {
+  "raw_file": "20261205-193928-32ec67/base-dev-s2234.jsonl",
+  "raw_sha256": "e152c4cb5f5efa66b52a77c0b5c33d6621cadd26ae80f5d2e7d330a13b322ed2",
+  "answers": 213
+ },
+ "base-dev-s3234": {
+  "raw_file": "20261205-193932-f5a2c9/base-dev-s3234.jsonl",
+  "raw_sha256": "a1e40e79d7576f3d7313495ebfaeb2b096807081b7702775a1cb1d8d45093663",
+  "answers": 213
+ },
+ "v3full158-dev-s1234": {
+  "raw_file": "20261205-200634-05d436/sft-dev-s1234.jsonl",
+  "raw_sha256": "f62281958fb23fff829a5c333934f51b66b2f7c860c0608a2b4afee61eb4f988",
+  "answers": 213
+ },
+ "v3full158-dev-s2234": {
+  "raw_file": "20261205-200638-2c57b9/sft-dev-s2234.jsonl",
+  "raw_sha256": "448dba45f748db0f53cb59e7128a5530b7404fb748d61509e4702bfc508f6546",
+  "answers": 213
+ },
+ "v3full158-dev-s3234": {
+  "raw_file": "20261205-202736-12c6fc/sft-dev-s3234.jsonl",
+  "raw_sha256": "6d2b642dd292af52b4efaf8987daebccf0a354139b6818b9f9cabe8c92617d49",
+  "answers": 213
+ },
+ "base-official-s1234": {
+  "raw_file": "20261207-191858-36096a/base-official-s1234.jsonl",
+  "raw_sha256": "e4195c67dbdf8b5010137fe137fb3e387da77b3835282aabb76256c7b61ad5bb",
+  "answers": 199
+ },
+ "v3full158-official-s1234": {
+  "raw_file": "20261207-191859-a0af31/sft-official-s1234.jsonl",
+  "raw_sha256": "8e5a0e4df276581a58a4f09da1e0bb29724964b68aa35ec25cd413c0e5dccf5f",
+  "answers": 200
+ },
+ "base-official-s2234": {
+  "raw_file": "20261207-203613-e95acd/base-official-s2234.jsonl",
+  "raw_sha256": "51e6e3159266776971f10c95e47f09a278eadd3ff61305d1f5c786963681a020",
+  "answers": 200
+ },
+ "v3full158-official-s2234": {
+  "raw_file": "20261207-203614-259444/sft-official-s2234.jsonl",
+  "raw_sha256": "0782c64d258476af9f895cc9be6f5afe8bb4ce86b4a08617529e650e2bae188d",
+  "answers": 200
+ },
+ "base-official-s3234": {
+  "raw_file": "20261207-233410-0c8094/base-official-s3234.jsonl",
+  "raw_sha256": "c58d01e787c1cbb5d38ed158719db80fe860cff7d30491dd83ad1c6c65ee4a98",
+  "answers": 200
+ },
+ "v3full158-official-s3234": {
+  "raw_file": "20261207-233410-753ad8/sft-official-s3234.jsonl",
+  "raw_sha256": "7b3975b3955f144de9e12396c840052502bb0e69776e83d7b272bc04b3857c7e",
+  "answers": 199
+ },
+ "base-val-s1234": {
+  "raw_file": "20261205-072846-8d510a/base-val-s1234.jsonl",
+  "raw_sha256": "d0dc07b7741544272721fe6091f0fb6ab33229119706cbc3263b0f80e4db3246",
+  "answers": 100
+ },
+ "v3full158-val-s1234": {
+  "raw_file": "20261205-205106-cf2699/sft-val-s1234.jsonl",
+  "raw_sha256": "66231d4c1ab0de632f6c5c24587a7bd9384be01fa73acef384bcc54e06b9ccd6",
+  "answers": 100
+ },
+ "v2kimi38-dev-s1234": {
+  "raw_file": "20261205-070359-1f8d52/sft-dev-s1234.jsonl",
+  "raw_sha256": "e5fac46275e5fa90917085c43dcf72d6e417c6e4856bc5dce3d1b26136333512",
+  "answers": 213
+ },
+ "v2kimi76-dev-s1234": {
+  "raw_file": "20261205-070358-74fde3/sft-dev-s1234.jsonl",
+  "raw_sha256": "7d361dcd788ab4e0eaa195c822f603dfaaa991fff37188fe80c4965ccbd02c9a",
+  "answers": 213
+ },
+ "v2kimi114-dev-s1234": {
+  "raw_file": "20261205-070358-4508ce/sft-dev-s1234.jsonl",
+  "raw_sha256": "2c891424a671a16ccd81b0acf710dcbe482ecd596fc51d66ed906e3c13fdb148",
+  "answers": 213
+ },
+ "v3own19-dev-s1234": {
+  "raw_file": "20261205-075312-0b9a9c/sft-dev-s1234.jsonl",
+  "raw_sha256": "49686c1fd3a87e374af1d2ab959caabccc32cad5c3707236ef548b7ef3b0ff79",
+  "answers": 213
+ },
+ "v3own38-dev-s1234": {
+  "raw_file": "20261205-075312-85801b/sft-dev-s1234.jsonl",
+  "raw_sha256": "ecb7350d0308d71e9dba5db53ba219df29e910a508e9414eaaf055dbfbe09384",
+  "answers": 213
+ },
+ "v4mix26-dev-s1234": {
+  "raw_file": "20261205-082928-bb939f/sft-dev-s1234.jsonl",
+  "raw_sha256": "2d5a69204ed1fa4af5632a8215c5cf92443b0a18496e29a316adc64f11230906",
+  "answers": 213
+ },
+ "v4mix52-dev-s1234": {
+  "raw_file": "20261205-082928-f5d8da/sft-dev-s1234.jsonl",
+  "raw_sha256": "28c8c37a19262b631db18311ef148bd7633336c0d85311d46eb123420c07797d",
+  "answers": 213
+ },
+ "v3full79-dev-s1234": {
+  "raw_file": "20261205-200634-a1ec2f/sft-dev-s1234.jsonl",
+  "raw_sha256": "322adeb5c33c5763e5bcc53af54399d083402d89b1114068bdfcc31cab95917e",
+  "answers": 213
+ },
+ "v3gptoss194-dev-s1234": {
+  "raw_file": "20261206-005436-de95f9/sft-dev-s1234.jsonl",
+  "raw_sha256": "3e1a9ab59e77705d77353e8d56a328558d26b38a953ad04178a4645b85d87933",
+  "answers": 213
+ },
+ "v5repair216-dev-s1234": {
+  "raw_file": "20261207-173847-e79914/sft-dev-s1234.jsonl",
+  "raw_sha256": "c42f5157de28a029f709806490d35d9d65df97cbd2057ff9f70dcd4e58cc871a",
+  "answers": 213
+ },
+ "v5repair431-dev-s1234": {
+  "raw_file": "20261207-173847-1d2a03/sft-dev-s1234.jsonl",
+  "raw_sha256": "be67857eafd3f412bacde0afbb47049dd42aef8a1531e01d38c44665192a58d1",
+  "answers": 213
+ },
+ "v6lr158-dev-s1234": {
+  "raw_file": "20261207-211023-7f878b/sft-dev-s1234.jsonl",
+  "raw_sha256": "ca1646701b8788ab43b4d5ccf0e6a2fa9ad7c2ebfa926e14d196e755cff33941",
+  "answers": 213
+ },
+ "v3full79-dev-s2234": {
+  "raw_file": "20261205-200638-2a8d7f/sft-dev-s2234.jsonl",
+  "raw_sha256": "1064a97ff77e94172cf774205e629ec9743cf2c9306df40be3be6186c4b3c753",
+  "answers": 213
+ },
+ "v3full79-dev-s3234": {
+  "raw_file": "20261205-202736-f01087/sft-dev-s3234.jsonl",
+  "raw_sha256": "2ebcca4f1959937d72779d8757908a11b99c759beb26b73910b5f9122bf373ce",
+  "answers": 213
+ },
+ "v3own19-dev-s2234": {
+  "raw_file": "20261205-202724-555090/sft-dev-s2234.jsonl",
+  "raw_sha256": "02c7a8499183a59fdebf613da7f3f65978f15ecbbed9bfa27c775a071ff9b026",
+  "answers": 213
+ },
+ "v3own19-dev-s3234": {
+  "raw_file": "20261205-202736-c20c1a/sft-dev-s3234.jsonl",
+  "raw_sha256": "f2f3a7910bfc5a1164258e15722d64b933a7fe4c07bbfd4588793e685c458e13",
+  "answers": 213
+ },
+ "v2kimi38-val-s1234": {
+  "raw_file": "20261205-072847-fa3339/sft-val-s1234.jsonl",
+  "raw_sha256": "8862751f739c1c1a421c82e2f0b551649701968018c87684c7c5a52cfa3ba2fa",
+  "answers": 100
+ },
+ "v3own19-val-s1234": {
+  "raw_file": "20261205-084939-4da506/sft-val-s1234.jsonl",
+  "raw_sha256": "49e611f619c7e62f0ebce45f207c806f31197d5d705658d56632f89b797b2881",
+  "answers": 100
+ },
+ "base-dev-s1234-thinkoff32k": {
+  "raw_file": "20261205-051515-2e89f6/base-dev-s1234.jsonl",
+  "raw_sha256": "c028515ae7d0924593802d9b4eb7a8c198719e1da8cda942e72cabd710a1e76f",
+  "answers": 213
+ },
+ "base-dev-s1234-thinkoff8k-t08": {
+  "raw_file": "20261205-030553-097163/base-dev-s1234.jsonl",
+  "raw_sha256": "bc8ef8c9cc6e707bca11a400935c7360682a996a78ac2b636dcccdb2d3777600",
+  "answers": 213
+ },
+ "v1kimi110-dev-s1234-thinkoff8k-t08": {
+  "raw_file": "20261205-030553-8aad91/sft-dev-s1234.jsonl",
+  "raw_sha256": "0e53b80c6487abb64cb7da5be1652d04506086e45554d933214dbae6da3c43a1",
+  "answers": 213
+ },
+ "base-dev-s1234-think16k-t08-stopped": {
+  "raw_file": "20261205-040757-61bbe2/base-dev-s1234.jsonl",
+  "raw_sha256": "9a9c7c4650b1dfd668123c20832de80d318c60ce6843cdf54f71a9a449db3b33",
+  "answers": 76
+ },
+ "base-train-s6206-hard157": {
+  "raw_file": "20261206-021031-51f7ea/base-hard157-think-n1-32k-s6206.jsonl",
+  "raw_sha256": "4e89e99e9686316e50bc4b122750374245572df6dc5876c414a0c3d5835a08f6",
+  "answers": 157
+ },
+ "v3full158-train-s6206-hard157": {
+  "raw_file": "20261206-021034-32514b/sft-hard157-think-n1-32k-s6206.jsonl",
+  "raw_sha256": "ceffdb38e17c0d85eeb7302a4f7031b1b89c85ef9ee65fdde34f8038437da616",
+  "answers": 157
+ },
+ "v3gptoss194-train-s6206-hard157": {
+  "raw_file": "20261206-021034-7ef862/sft-hard157-think-n1-32k-s6206.jsonl",
+  "raw_sha256": "56241c0606fb34d25739c28169947f2d0e3426c6d26bccbc77238d91ea5314a6",
+  "answers": 157
+ }
+}

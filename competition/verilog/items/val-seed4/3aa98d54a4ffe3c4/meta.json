@@ -1,0 +1,31 @@
+{
+  "id": "3aa98d54a4ffe3c4",
+  "module": "unit_d2c365",
+  "family": "bitfield",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "word",
+      "width": 9
+    },
+    {
+      "name": "field",
+      "width": 2
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "width": 9
+    }
+  ],
+  "clock": null,
+  "checks": 522,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 6,
+  "sha256": {
+    "tb.v": "b8e5fe7b80796a2df85802dd9ec70b45d1a00d92069c2bbbd63792806130c547",
+    "vectors.hex": "29ec67e2746864adeba1f020ce9fadc7c6e2a0d09d38d4a562bd31d56305d7dd",
+    "spec.md": "3afcc8b5d241a68110c5e5098d51f35263244efc92adaafc996aebfd191d081f"
+  }
+}

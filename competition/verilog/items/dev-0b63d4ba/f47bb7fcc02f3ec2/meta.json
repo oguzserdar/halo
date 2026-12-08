@@ -1,0 +1,27 @@
+{
+  "id": "f47bb7fcc02f3ec2",
+  "module": "logic_613b4a",
+  "family": "gray",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "din",
+      "width": 25
+    }
+  ],
+  "outputs": [
+    {
+      "name": "dout",
+      "width": 25
+    }
+  ],
+  "clock": null,
+  "checks": 802,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 2,
+  "sha256": {
+    "tb.v": "2dd408b3f6e55aa0f87e8e91b5417393c148123780666ee2bf82c44015cf002d",
+    "vectors.hex": "dc61450e0480c830f284973d70e1de284854a1bf07d2eb73743b0e5f387e41e1",
+    "spec.md": "6b6fd0299c665462c8dfd9324430dcce4f94df0a1a31c6118f53ac324dee7fb4"
+  }
+}

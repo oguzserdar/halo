@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "checks": 749,
+    "constant_ceiling": 0.6262,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "lsb_ignore",
+      "narrow_diff",
+      "signedness",
+      "strictness",
+      "swap"
+    ],
+    "mutants_unproven": [
+      "eq_partial"
+    ],
+    "required_caught": [
+      "swap_f_lt_f_ge"
+    ]
+  },
+  "family": "compare",
+  "id": "09f49ac55b073e81",
+  "module": "cell_d067a8",
+  "params": {
+    "flags": [
+      "lt",
+      "ge"
+    ],
+    "n": 8,
+    "signed": true
+  }
+}

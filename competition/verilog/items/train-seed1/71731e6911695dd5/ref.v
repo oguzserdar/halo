@@ -1,0 +1,16 @@
+module logic_0437e8 (
+    input [5:0] crc_in,
+    input [3:0] data,
+    output reg [5:0] crc_out
+);
+  integer i;
+  reg fb;
+  always @* begin
+    crc_out = crc_in;
+    for (i = 0; i < 4; i = i + 1) begin
+      fb = crc_out[0] ^ data[i];
+      crc_out = {1'b0, crc_out[5:1]};
+      if (fb) crc_out = crc_out ^ 6'b100111;
+    end
+  end
+endmodule

@@ -1,0 +1,35 @@
+{
+  "id": "abs_diff8",
+  "module": "abs_diff8",
+  "family": "abs_diff",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 8
+    },
+    {
+      "name": "b",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "d",
+      "width": 8
+    },
+    {
+      "name": "a_lt_b",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 5,
+  "sha256": {
+    "tb.v": "23367e82c75252633a5ffc563cc96f02d9e9be0d31eb9ba3bd995f407c5e50dd",
+    "vectors.hex": "a337afa16303d3c3b83365f7fae9f8e3e63bd0a02d7687270212d29f86404dc9",
+    "spec.md": "e1a9765222aa521c8f3ae6607c69af1c8cbbd444bc025a883d6a709d73d9f515"
+  }
+}

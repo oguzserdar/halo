@@ -1,0 +1,39 @@
+{
+  "id": "0d0fd2f6d588bc58",
+  "module": "stage_45deaf",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "p",
+      "width": 5
+    },
+    {
+      "name": "q",
+      "width": 5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "is_eq",
+      "width": 1
+    },
+    {
+      "name": "is_lt",
+      "width": 1
+    },
+    {
+      "name": "is_le",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 1024,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 496,
+  "sha256": {
+    "tb.v": "8cddff2f90a2305e09edd880d2fa8136b57ec06534ff07d15d612d7274343070",
+    "vectors.hex": "9cef8325e940b62c06a0c4608bfef396dace5a97fd83cf491b0d1373718d273c",
+    "spec.md": "02dea874c38498fc3d545bef71ef702ded850961659aa524a5b031284042525a"
+  }
+}

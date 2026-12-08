@@ -1,0 +1,40 @@
+{
+  "id": "059236c40838f17a",
+  "module": "core_bbae55",
+  "family": "vending",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "rst",
+      "width": 1
+    },
+    {
+      "name": "coin",
+      "width": 2
+    }
+  ],
+  "outputs": [
+    {
+      "name": "vend",
+      "width": 1
+    },
+    {
+      "name": "change",
+      "width": 3
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "rst",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 208,
+  "sha256": {
+    "tb.v": "ec62ef514be484ed9885ba69682d4345aed5d389f58741412c41656727b43ba9",
+    "vectors.hex": "ef36f9431ddda46b960a3f79bf2fc1d53ef6efb1d5126e92e589387b21132fea",
+    "spec.md": "b792bbeed1733a974206b9429caa1e726d81790c170dec9031543a0ebecef499"
+  }
+}

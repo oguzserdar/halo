@@ -1,0 +1,39 @@
+{
+  "id": "e726a3f6b1e566b1",
+  "module": "block_81ac41",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 8
+    },
+    {
+      "name": "b",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "f_eq",
+      "width": 1
+    },
+    {
+      "name": "f_le",
+      "width": 1
+    },
+    {
+      "name": "f_ge",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 749,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 291,
+  "sha256": {
+    "tb.v": "e2567b1d64ef0b00b2de374c46293469d07935ea540a2910c3b6fa1b9743daf4",
+    "vectors.hex": "f3a8443c00d64f67d71e04192678c98d199518e230561c2f17c7785451f80143",
+    "spec.md": "13412f792c2149538ad7df69f8cccc55cf935367fe5239dfbda7a0a53e5c5c38"
+  }
+}

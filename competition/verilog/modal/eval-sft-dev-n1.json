@@ -1,0 +1,29 @@
+{
+ "serve": {
+  "model": "/g/runs/20261205-023644-516a25/sft/checkpoint-110",
+  "revision": "/g/runs/20261205-023644-516a25/sft/checkpoint-110",
+  "served_name": "lightning-sft"
+ },
+ "steps": [
+  [
+   "sft-dev-s1234",
+   "sample",
+   [
+    "--model-revision",
+    "/g/runs/20261205-023644-516a25/sft/checkpoint-110",
+    "--tasks",
+    "items/dev-0b63d4ba",
+    "--n",
+    "1",
+    "--seed",
+    "1234",
+    "--max-tokens",
+    "16384",
+    "--max-requests",
+    "213",
+    "--out",
+    "{out}/sft-dev-s1234.jsonl"
+   ]
+  ]
+ ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "691aa67608dc411f",
+  "module": "unit_8085c4",
+  "family": "bitcount",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "a",
+      "width": 10
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 4
+    }
+  ],
+  "clock": null,
+  "checks": 1024,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 252,
+  "sha256": {
+    "tb.v": "cf553e8eedd0ce14827117fbf8d7349cac2293862b13c95de83f4a919fb5de1d",
+    "vectors.hex": "0a2bb79ce6d132b33e74675819cc1e18e8c9ca8ea4bf3635f41dc26ce4070659",
+    "spec.md": "a55e695a91550b1d5e789ad2b0917f58f7538c82cea5a2451ea84dfdaa1e73cf"
+  }
+}

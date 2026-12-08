@@ -1,0 +1,36 @@
+{
+  "id": "8cc3fbe527cea770",
+  "module": "cell_6ddcd1",
+  "family": "oneshot",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset_n",
+      "width": 1
+    },
+    {
+      "name": "start",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "active",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset_n",
+    "active": 0,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 198,
+  "sha256": {
+    "tb.v": "05ad57ce1626b117ab33e2ae4dab5e4d5d18199d7eadf3b998050453a3198817",
+    "vectors.hex": "5226b208f3098d745e0ea0b26feba1b15baad6bf372aa330bf543e11e38bbde5",
+    "spec.md": "b59cd272d7a5c4edf5ab13c3a7cc5ced9369d53951b48c24b0f612a0b6878d84"
+  }
+}

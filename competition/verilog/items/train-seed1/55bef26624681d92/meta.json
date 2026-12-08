@@ -1,0 +1,40 @@
+{
+  "id": "55bef26624681d92",
+  "module": "path_d736fa",
+  "family": "counter",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "reset",
+      "width": 1
+    },
+    {
+      "name": "enable",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "value",
+      "width": 4
+    },
+    {
+      "name": "tick",
+      "width": 1
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "reset",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 47,
+  "sha256": {
+    "tb.v": "6e33f6f522b509b550168008cc8727992d70fff101a39a90fa592780de7a1f86",
+    "vectors.hex": "8579fc3b30b849257b22891f85809cb22bb97b386aedf79833336eed8199d1a3",
+    "spec.md": "e04f48283747d84b9d350cd0aa337ca6bb5660ad961caef13b6f40b937a183c1"
+  }
+}

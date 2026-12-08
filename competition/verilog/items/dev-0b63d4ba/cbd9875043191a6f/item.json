@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "checks": 360,
+    "constant_ceiling": 0.5306,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "count_long",
+      "count_short",
+      "no_clear",
+      "pulse_edge",
+      "pulse_level",
+      "reset_keeps_count",
+      "reset_polarity",
+      "reset_value"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset",
+      "swap_q_edge_pulse"
+    ]
+  },
+  "family": "debounce",
+  "id": "cbd9875043191a6f",
+  "module": "unit_7ee17e",
+  "params": {
+    "edge": "fall",
+    "k": 8,
+    "reset_low": true,
+    "reset_value": 0
+  }
+}

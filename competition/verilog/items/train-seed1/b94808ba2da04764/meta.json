@@ -1,0 +1,39 @@
+{
+  "id": "b94808ba2da04764",
+  "module": "logic_129a10",
+  "family": "compare",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 6
+    },
+    {
+      "name": "y",
+      "width": 6
+    }
+  ],
+  "outputs": [
+    {
+      "name": "f_eq",
+      "width": 1
+    },
+    {
+      "name": "f_gt",
+      "width": 1
+    },
+    {
+      "name": "f_ge",
+      "width": 1
+    }
+  ],
+  "clock": null,
+  "checks": 749,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 290,
+  "sha256": {
+    "tb.v": "25e9217dfa62ebd62c9c8e1297c644c07281d007e7081f3540a167aadd7e69ab",
+    "vectors.hex": "c8314f6a1acd9279e684334c7a6cb1f56e17441937f448753a39380aab651e1e",
+    "spec.md": "08290c1c30a6d3aaf3fd71ccbc69bfb2c99bf7cae828bbd80f70e747645c4d5a"
+  }
+}

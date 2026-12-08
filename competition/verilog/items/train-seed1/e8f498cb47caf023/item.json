@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "checks": 64,
+    "constant_ceiling": 0.5,
+    "exhaustive": true,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "drop_top",
+      "flag_msb",
+      "off_by_one",
+      "skip_lsb",
+      "skip_msb",
+      "wrong_end",
+      "zero_value"
+    ],
+    "mutants_unproven": [],
+    "required_caught": []
+  },
+  "family": "zerocount",
+  "id": "e8f498cb47caf023",
+  "module": "block_66ab66",
+  "params": {
+    "flag": true,
+    "mode": "lsb_index",
+    "n": 6
+  }
+}

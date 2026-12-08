@@ -1,0 +1,31 @@
+{
+  "id": "07809910c8dd8476",
+  "module": "stage_dca71f",
+  "family": "crcstep",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "state",
+      "width": 5
+    },
+    {
+      "name": "din",
+      "width": 3
+    }
+  ],
+  "outputs": [
+    {
+      "name": "next_state",
+      "width": 5
+    }
+  ],
+  "clock": null,
+  "checks": 256,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 8,
+  "sha256": {
+    "tb.v": "9f481fafd97fadd35d87bacf0a616bb01064676826642767873cf47d49d958b4",
+    "vectors.hex": "7bc935c38471b26562411a1d14502a8c09141e3a1ba70f9e071e784882b88181",
+    "spec.md": "3ebe1128da29572b036c4edc54d86436bb3f2302d8dd327056d528c18bf236a1"
+  }
+}

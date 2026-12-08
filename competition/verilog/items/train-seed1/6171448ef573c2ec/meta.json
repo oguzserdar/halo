@@ -1,0 +1,40 @@
+{
+  "id": "6171448ef573c2ec",
+  "module": "stage_922eb2",
+  "family": "shiftreg",
+  "kind": "seq",
+  "inputs": [
+    {
+      "name": "clr",
+      "width": 1
+    },
+    {
+      "name": "ce",
+      "width": 1
+    },
+    {
+      "name": "ser_in",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "par_out",
+      "width": 7
+    }
+  ],
+  "clock": "clk",
+  "checks": 360,
+  "vectors_per_check": 1,
+  "reset": {
+    "port": "clr",
+    "active": 1,
+    "kind": "sync"
+  },
+  "constant_ceiling_checks": 39,
+  "sha256": {
+    "tb.v": "99139fb36b4ff8e0c6cf7ad5f464499b298ce07621124ab57c488ba0fb073b0d",
+    "vectors.hex": "e4dbfad580fe1b212345c03b1a5455b8ad374bd50b6ec6422a2eab1a8468bd06",
+    "spec.md": "4f2cca63c224f2c83cfb50a86dda066691af41427965f8afca6e234782f8bb63"
+  }
+}

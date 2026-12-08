@@ -1,0 +1,31 @@
+{
+  "id": "58e2b8efd7143e39",
+  "module": "engine_d53b11",
+  "family": "shifter",
+  "kind": "comb",
+  "inputs": [
+    {
+      "name": "x",
+      "width": 6
+    },
+    {
+      "name": "s",
+      "width": 3
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "width": 6
+    }
+  ],
+  "clock": null,
+  "checks": 512,
+  "vectors_per_check": 1,
+  "constant_ceiling_checks": 127,
+  "sha256": {
+    "tb.v": "34194d12706ac6661fa6950d8dcd7e91a5038d7a516a8f5a52a123a4be26b5eb",
+    "vectors.hex": "71ecc6e48cd3311135840bf1fe8d670d67d8272ee11e17bbd7f41c05c5851632",
+    "spec.md": "98464ac5cacd98bf42dd8035a6932360e3915609ea39537f8aeeba8ca8273952"
+  }
+}

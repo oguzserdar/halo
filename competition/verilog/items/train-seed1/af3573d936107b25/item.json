@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "checks": 360,
+    "constant_ceiling": 0.725,
+    "exhaustive": false,
+    "mutants_equivalent": [],
+    "mutants_killed": [
+      "late_output",
+      "next_first",
+      "next_last",
+      "out_flip",
+      "reset_polarity",
+      "reset_state",
+      "stay"
+    ],
+    "mutants_unproven": [],
+    "required_caught": [
+      "async_reset",
+      "fsm_edge:S0/0->S1",
+      "fsm_edge:S1/3->S3",
+      "fsm_edge:S3/2->S7",
+      "fsm_edge:S5/1->S10",
+      "fsm_edge:S7/1->S2",
+      "fsm_edge:S9/0->S6"
+    ]
+  },
+  "family": "vending",
+  "id": "af3573d936107b25",
+  "module": "core_037a2c",
+  "params": {
+    "coins": "125",
+    "excess": "change",
+    "price": 6,
+    "reset_low": false
+  }
+}
