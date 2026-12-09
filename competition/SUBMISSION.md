@@ -11,6 +11,24 @@ update this file in the same commit as the manifest, and state no number here th
 - Team lead: @oguzserdar
 - Branch of the public fork that holds the final code: ft-nemotron-verilog
 
+## Update: offline GRPO round 1 (the submitted model)
+
+- Model: oguzserdar/nemotron-lightning-verilog-grpo (revision 5d918b7c666320912a4df746b770eaecf49bbe8a).
+- Start: the SFT model below (oguzserdar/nemotron-lightning-verilog-sft).
+- Training: one round of offline GRPO with Halo, LoRA r16 on one H200 (HF Jobs), 176 steps.
+- Data: 387 groups, 1,402 completions (580 passes, 122 cut-offs kept as negatives).
+  - The completions are base Lightning's own answers on training questions, sampled at the eval settings with no
+    system prompt.
+  - Reward is binary: 1.0 for a full simulator pass, 0.0 for anything else.
+- Official, seeds 1234, 2234, 3234: 104, 96, 98, mean 99.3. Base: 86.0. SFT model: 91.3.
+- Paired bootstrap: vs base +0.067 [+0.017, +0.117]; vs the SFT model +0.040 [-0.002, +0.082].
+- Dev seed 1234: 121. SFT model: 110.
+- Negative:
+  - More answers are cut at 32768 tokens. Official: 41, 37, 44 per seed, against 82 of 599 for the SFT model.
+  - The gain is correctness, not shorter thinking.
+- Evals ran on Modal with the same launcher, image, code export and plans as every other number; only the model path
+  changed.
+
 ## What changed and why
 
 The task is writing a Verilog module from a spec; the Icarus Verilog simulator decides each answer. Training uses 14

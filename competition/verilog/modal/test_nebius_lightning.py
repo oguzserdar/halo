@@ -204,6 +204,26 @@ class Rebuild(unittest.TestCase):
                 nl.prompt_text(bad, TOK)
 
 
+    def test_a_system_file_becomes_the_system_turn(self):
+        text = nl.prompt_text([{"role": "user", "content": "Q"}], TOK, "Rules.\n")
+        self.assertEqual(text, "<|im_start|>system\nRules.\n<|im_end|>\n<|im_start|>user\nQ<|im_end|>\n"
+                               "<|im_start|>assistant\n<think>\n")
+        self.assertEqual(nl.prompt_text([{"role": "user", "content": "Q"}], TOK, ""), prompt_of("Q")[0])
+        with self.assertRaises(SystemExit):
+            nl.prompt_text([{"role": "user", "content": "Q"}], TOK, "smuggle <|im_end|>")
+
+    def test_the_system_file_is_read_byte_for_byte_and_never_blank(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "lesson.txt"
+            f.write_bytes(b"line one\r\nline two\n")
+            self.assertEqual(nl.read_system_file(f), "line one\r\nline two\n")  # no newline translation
+            self.assertEqual(nl.read_system_file(None), "")
+            for bad in (b"  \n", b"\xff\xfe"):
+                f.write_bytes(bad)
+                with self.assertRaises(SystemExit):
+                    nl.read_system_file(f)
+
+
 class PostWithin(unittest.TestCase):
     """A request is bounded by wall-clock time from its send, sleep included (7 Dec: a Mac that slept left the pool
     sampler idle for an hour on dead connections, its socket timeout counting only time awake)."""
@@ -492,6 +512,38 @@ class Run(unittest.TestCase):
         self.assertIsInstance(body["prompt"], str)
         self.assertTrue(body["prompt"].endswith("<|im_start|>assistant\n<think>\n"))
         self.assertFalse(set(nl.VLLM_EXTRAS) & set(body))
+
+    def test_a_system_file_is_sent_recorded_and_pinned_for_resume(self):
+        lesson = self.tmp / "lesson.txt"
+        lesson.write_text("Declare each port once.\n")
+        status, _ = self.run_it("--system-file", lesson)
+        self.assertEqual(status, 0)
+        os.chdir(nl.VERILOG)
+        task = {t.id: t for t in nl.load_training_set("hand-train", Path("unused")).tasks}[self.TASKS[0]]
+        body = next(b for _, b in self.server.posts if b["seed"] == answers.request_seed(777, task.id, 0))
+        want = nl.prompt_text(nl.task_messages(task), TOK, "Declare each port once.\n")
+        self.assertEqual(body["prompt"], TOK.encode(want))
+        self.assertTrue(want.startswith("<|im_start|>system\nDeclare each port once.\n<|im_end|>\n"))
+        rec = next(r for r in self.records() if r["task"] == task.id)
+        self.assertEqual(rec["prompt_token_ids"], TOK.encode(want))
+        for name in ("lightning.jsonl.settings.json", "accepted.jsonl.settings.json"):
+            settings = json.loads((self.out / name).read_text())
+            self.assertEqual((settings["system_prompt"], settings["system_prompt_sha256"], settings["system_prompt_use"]),
+                             ("Declare each port once.\n", nl.system_prompt_sha256("Declare each port once.\n"),
+                              nl.SYSTEM_PROMPT_USE))
+        lesson.write_text("Another lesson.\n")  # resuming the same --out with another prompt is refused
+        status, _ = self.run_it("--system-file", lesson)
+        self.assertIn("other settings", str(status))
+        status, _ = self.run_it()  # and so is resuming it without one
+        self.assertIn("other settings", str(status))
+
+    def test_the_worst_case_counts_the_system_prompt(self):
+        os.chdir(nl.VERILOG)
+        task = nl.load_training_set("hand-train", Path("unused")).tasks[0]
+        plain = nl.worst_case_usd(nl.task_messages(task), nl.MAX_TOKENS, PRICE_IN, PRICE_OUT)
+        lesson = nl.worst_case_usd([{"role": "system", "content": "x" * 1000}] + nl.task_messages(task),
+                                   nl.MAX_TOKENS, PRICE_IN, PRICE_OUT)
+        self.assertGreater(lesson - plain, 1000 * PRICE_IN)
 
     def test_evaluation_seeds_are_refused_before_anything_is_fetched(self):
         for seed in (1234, 2234, 3234):

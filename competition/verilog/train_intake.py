@@ -104,6 +104,43 @@ TEACHER_REFUSED_FIELDS = ("prompt_token_ids", "completion_token_ids")
 # The base model's own samples: vLLM on the pinned weights ("base"), or Nebius Token Factory's raw completions
 # endpoint ("base-nebius", chip/nebius_lightning.py: same tokenizer and prompt ids, weights not checkable).
 BASE_ORIGINS = ("base", "base-nebius")
+# Context distillation (owner, 8 Dec): a base-nebius run may be sampled with a system prompt (nebius_lightning.py
+# --system-file), recorded in its settings under these keys. The rows never carry it: build_sft_rows.py renders every
+# row from task_messages (the user turn alone), and the builder must be given the same text (--sampling-system-file),
+# or the file is refused. A settings file that records a system prompt is never read as a plain base run.
+SYSTEM_PROMPT_KEYS = ("system_prompt", "system_prompt_sha256", "system_prompt_use")
+SYSTEM_PROMPT_USE = "sampling only: stripped from training rows (context distillation)"
+
+
+def system_prompt_sha256(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def system_prompt_problem(settings: dict, sampling_system: str | None) -> str | None:
+    """Why a run's settings and the builder's --sampling-system-file disagree: a run sampled with a system prompt read
+    without the same text, the text given for a run sampled without one, a non-Nebius run with one, or recorded fields
+    that do not match each other. None when they agree (both absent included)."""
+    recorded = {k: settings[k] for k in SYSTEM_PROMPT_KEYS if k in settings}
+    if not recorded and sampling_system is None:
+        return None
+    if not recorded:
+        return "--sampling-system-file was given, but this run was sampled without a system prompt"
+    if sampling_system is None:
+        return ("this run was sampled with a system prompt (sha256 "
+                f"{recorded.get('system_prompt_sha256')}); give the same text with --sampling-system-file")
+    if settings.get("origin") != "base-nebius":
+        return f"only a base-nebius run may record a system prompt, not origin {settings.get('origin', 'base')!r}"
+    text = recorded.get("system_prompt")
+    if not isinstance(text, str) or not text.strip():
+        return "the recorded system_prompt is not a non-empty string"
+    if recorded.get("system_prompt_sha256") != system_prompt_sha256(text):
+        return "the recorded system_prompt_sha256 is not the sha256 of the recorded system_prompt"
+    if recorded.get("system_prompt_use") != SYSTEM_PROMPT_USE:
+        return f"system_prompt_use is {recorded.get('system_prompt_use')!r}, not {SYSTEM_PROMPT_USE!r}"
+    if text != sampling_system:
+        return (f"the run's system prompt (sha256 {recorded['system_prompt_sha256']}) is not the "
+                f"--sampling-system-file text (sha256 {system_prompt_sha256(sampling_system)})")
+    return None
 NEBIUS_MODEL = "nvidia/Nemotron-3_5-Lightning"  # the serving name Nebius records
 NEBIUS_TOKENIZER_SHA256 = "623c34567aebb18582765289fbe23d901c62704d6518d71866e0e58db892b5b7"  # step F's tokenizer.json
 NEBIUS_IM_END = 11  # <|im_end|>: an exact Nebius turn ends with it
@@ -295,7 +332,11 @@ def read_settings(completions_path: Path, settings_path: Path | None) -> tuple[d
     return (json.loads(path.read_text()) if path.is_file() else None), path
 
 
-def check_settings(settings: dict, path: Path, taskset: TaskSet, thinking: bool = False):
+def check_settings(settings: dict, path: Path, taskset: TaskSet, thinking: bool = False,
+                   sampling_system: str | None = None):
+    problem = system_prompt_problem(settings, sampling_system)
+    if problem:
+        raise SystemExit(f"{path}: {problem}")
     origin = settings.get("origin", "base")
     if origin not in BASE_ORIGINS:
         raise SystemExit(f"{path}: origin {settings.get('origin')!r}; this loader reads the base model's own samples "
@@ -404,9 +445,11 @@ def score_into(out: "Intake", n: int, task, kind: str, entry: dict, msg: dict, r
 
 
 def load(completions_path: Path, allow_fixture: bool, tasks: str = "hand-train", model_revision: str | None = None,
-         settings_path: Path | None = None, thinking: bool = False, keep_diagnostics: bool = False) -> Intake:
+         settings_path: Path | None = None, thinking: bool = False, keep_diagnostics: bool = False,
+         sampling_system: str | None = None) -> Intake:
     """The base intake (see the module docstring); ``keep_diagnostics`` (repair rows only) keeps each compile
-    failure's whole compiler log on its scored record as "diagnostic" (None when the log was cut)."""
+    failure's whole compiler log on its scored record as "diagnostic" (None when the log was cut);
+    ``sampling_system`` is the system prompt a base-nebius run was sampled with (system_prompt_problem)."""
     taskset = load_train_set(tasks)
     hand_heldout = set(hand_splits()["heldout"])
     held_families = heldout_families()
@@ -441,7 +484,7 @@ def load(completions_path: Path, allow_fixture: bool, tasks: str = "hand-train",
                 raise SystemExit(f"line {n}: model completions need the sampler's settings file {settings_file}; it "
                                  "binds them to one run (seed, model, task set, thinking off)")
             if not settings_checked:
-                check_settings(settings, settings_file, taskset, thinking)
+                check_settings(settings, settings_file, taskset, thinking, sampling_system)
                 settings_checked = True
                 out.origin = settings.get("origin", "base")
             if out.origin == "base" and ("provider" in c or "served_model" in c):
@@ -507,6 +550,8 @@ def load(completions_path: Path, allow_fixture: bool, tasks: str = "hand-train",
                          "sampler does not record it")
     if out.origin == "base" and settings is not None and settings.get("model_revision") not in (None, model_revision):
         raise SystemExit(f"--model-revision {model_revision} differs from the settings' {settings['model_revision']}")
+    if sampling_system is not None and not settings_checked:
+        raise SystemExit(f"{completions_path}: --sampling-system-file needs model completions with their settings")
     if settings_checked:
         out.requested = [(t, i) for t in settings["tasks"] for i in range(settings["n"])]
     else:
@@ -522,6 +567,10 @@ def load(completions_path: Path, allow_fixture: bool, tasks: str = "hand-train",
                         "run_seed": settings["seed"], "model": settings["model"], "n": settings["n"],
                         **{k: settings.get(k) for k in ("temperature", "top_p", "max_tokens", "chat_template_kwargs",
                                                         "taskset_digest", "prompt_version", "seed_derivation")}})
+        if sampling_system is not None:
+            out.run.update(sampling_system_prompt=sampling_system,
+                           sampling_system_prompt_sha256=system_prompt_sha256(sampling_system),
+                           sampling_system_prompt_use=SYSTEM_PROMPT_USE)
     return out
 
 

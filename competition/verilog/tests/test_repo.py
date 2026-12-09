@@ -31,10 +31,17 @@ class ConfigPaths(unittest.TestCase):
                 output = next(line.split()[1] for line in settings if line.startswith("output_dir:"))
                 if config.name.startswith("sft-"):
                     # SFT runs on Modal from the Halo checkout root, outputs on the volume (render_gate.config_problems)
-                    name = next((f"lightning_sft_thinking_{v}.jsonl" for v in ("v2", "v3", "v4", "v3full", "v3gptoss", "v5") if config.name.endswith(f"-{v}.yaml")),
-                                "lightning_sft.jsonl")
+                    rows = {"v6": "v3full"}  # v6 retrained v3full's rows at another learning rate
+                    name = next((f"lightning_sft_thinking_{rows.get(v, v)}.jsonl"
+                                 for v in ("v2", "v3", "v4", "v3full", "v3gptoss", "v5", "v6")
+                                 if config.name.endswith(f"-{v}.yaml")), "lightning_sft.jsonl")
                     self.assertEqual(Path(data), Path("competition", "verilog", "data", "train", name))
                     self.assertEqual(Path(output).parent, Path("/vol/runs"))
+                    continue
+                if config.name.endswith("-h200.yaml"):
+                    # HF Jobs / Brev from the Halo checkout root: thinking-on groups shipped beside the config
+                    self.assertEqual(Path(data), Path("competition", "verilog", "data", "grpo-r1", "train600.jsonl"))
+                    self.assertTrue(Path(output).is_absolute())
                     continue
                 subdir = "calibration" if "smoke" in config.name else "train"
                 self.assertEqual(Path(data), Path("data", subdir, "lightning_offline_grpo.jsonl"))

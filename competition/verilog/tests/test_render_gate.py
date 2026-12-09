@@ -28,7 +28,8 @@ import render_gate  # noqa: E402
 from fixtures.make_fixture import F  # noqa: E402
 from prompts import task_messages  # noqa: E402
 import train_intake  # noqa: E402
-from run_records import (REVISION, nebius_record, record, settings_for, teacher_record, write_nebius_run,  # noqa: E402
+from run_records import (REVISION, nebius_record, nebius_settings_for, record, settings_for, teacher_record,  # noqa: E402
+                         write_nebius_run,
                          write_run, write_teacher_run)
 from tasksets import load_taskset  # noqa: E402
 
@@ -476,7 +477,8 @@ class EndToEnd(unittest.TestCase):
         report = render_gate.run(ap.parse_args(base), path)
         self.assertTrue(report.ok, report.failures[:2])
         self.assertEqual(report.checked, {"sft_rows": 0, "sft_rows_by_text": 0, "sft_teacher_rows": 0,
-                                          "sft_repaired_rows": 0, "sft_nebius_rows": 0, "grpo_rows": 60,
+                                          "sft_repaired_rows": 0, "sft_nebius_rows": 0,
+                                      "sft_nebius_system_stripped": 0, "grpo_rows": 60,
                                           "completions": 120})
         self.assertIn("PASSED", render_gate.summary_lines(report)[-1])
         # SFT rows with a hand-made manifest (no rows_sha256, no sources) are not the builder's: refused.
@@ -848,16 +850,19 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("from halo.data.pipeline.prompt_completion import render_prompt_completions", text)
 
 
-def thinking_rows(path, tasks, answers, *, nebius=False, d=None, repair=False):
+def thinking_rows(path, tasks, answers, *, nebius=False, d=None, repair=False, system=None, sampled_system="same"):
     """Records for ``answers`` [(task, reasoning, answer)] sampled thinking on through the fake ``path`` (vLLM
     "base" records of the approved model, or a base-nebius accepted.jsonl), then build_sft_rows' main in-process.
-    Returns (completions file, rows, manifest)."""
+    ``system``: a base-nebius run sampled with that system prompt (context distillation), built with
+    --sampling-system-file; ``sampled_system`` the system text the record's prompt ids were actually rendered with
+    ("same" = ``system``). Returns (completions file, rows, manifest)."""
+    actual = system if sampled_system == "same" else sampled_system
     taskset = load_taskset(tasks)
     recs = []
     for k, (task, plan, answer) in enumerate(answers):
         user = task_messages(taskset.get(task))[0]["content"]
-        prompt = path.tok.encode(render([{"role": "user", "content": user}], add_generation_prompt=True,
-                                        thinking=True))
+        turns = ([{"role": "system", "content": actual}] if actual else []) + [{"role": "user", "content": user}]
+        prompt = path.tok.encode(render(turns, add_generation_prompt=True, thinking=True))
         ids = path.tok.encode(f"{plan}</think>{answer}") + [EOS]
         t = taskset.get(task)
         if nebius:
@@ -870,7 +875,10 @@ def thinking_rows(path, tasks, answers, *, nebius=False, d=None, repair=False):
                        emitted_canonical=True)
         recs.append(rec)
     if nebius:
-        completions = write_nebius_run(recs, tasks=tasks, n=len(recs))
+        settings = None if system is None else nebius_settings_for(
+            tasks, len(recs), system_prompt=system, system_prompt_sha256=train_intake.system_prompt_sha256(system),
+            system_prompt_use=train_intake.SYSTEM_PROMPT_USE)
+        completions = write_nebius_run(recs, tasks=tasks, n=len(recs), settings=settings)
     else:
         completions = write_run(recs, tasks=tasks, n=len(recs), settings=settings_for(
             tasks, len(recs), model=train_intake.REPAIR_MODEL, model_revision=train_intake.REPAIR_REVISION,
@@ -879,6 +887,9 @@ def thinking_rows(path, tasks, answers, *, nebius=False, d=None, repair=False):
     argv = ["build_sft_rows.py", "--completions", str(completions), "--model-revision", train_intake.REPAIR_REVISION,
             "--tasks", tasks, "--thinking", "on", "--per-prompt-cap", "0", "--out", str(d / "s.jsonl"),
             "--manifest", str(d / "s.json"), "--allow-under-one-step", *(["--repair-failed"] if repair else [])]
+    if system is not None:
+        (d / "lesson.txt").write_bytes(system.encode())
+        argv += ["--sampling-system-file", str(d / "lesson.txt")]
     # The fake tokenizer's end of turn stands for <|im_end|> (11 in Lightning's).
     with patch.object(sys, "argv", argv), patch.object(train_intake, "NEBIUS_IM_END", EOS), \
             patch("builtins.print"):
@@ -888,6 +899,55 @@ def thinking_rows(path, tasks, answers, *, nebius=False, d=None, repair=False):
 
 PC_RIGHT = F["popcount8"]["right"].rstrip()
 PC_REDECLARED = PC_RIGHT.replace("output reg [3:0] n);\n", "output [3:0] n);\n  reg [3:0] n;\n")
+
+
+LESSON = "Declare each port once.\n"
+
+
+class ContextDistillRows(unittest.TestCase):
+    """base-nebius rows sampled with a system prompt the rows never carry: the record's prompt ids must be the render
+    with that system turn, the row is checked against the render without it, and the system text is the one its
+    file's settings (pinned by the manifest) and the manifest's run both record."""
+
+    def gate(self, path, rows, manifest, *completions):
+        return EndToEnd.gate(self, path, rows, manifest, *completions)
+
+    def build(self, **kw):
+        path = FakePath(marker="<|im_start|>assistant\n", thinking=True)
+        return (path, *thinking_rows(path, "hand-train", [("popcount8", "count\n", "\n\n" + PC_RIGHT)], nebius=True,
+                                     system=LESSON, **kw))
+
+    def test_a_lesson_row_passes_against_the_stripped_render(self):
+        path, nebius, rows, man = self.build()
+        row = json.loads(rows.read_text().splitlines()[0])
+        self.assertEqual([m["role"] for m in row["prompt"]], ["user", "assistant"])
+        report = self.gate(path, rows, man, nebius)
+        self.assertTrue(report.ok, report.failures)
+        self.assertEqual((report.checked["sft_nebius_rows"], report.checked["sft_nebius_system_stripped"]), (1, 1))
+
+    def test_ids_sampled_without_the_recorded_lesson_fail(self):
+        for sampled in (None, "Another lesson.\n"):
+            with self.subTest(sampled=sampled):
+                path, nebius, rows, man = self.build(sampled_system=sampled)
+                self.assertIn("prompt", [f["kind"] for f in self.gate(path, rows, man, nebius).failures])
+
+    def test_a_changed_settings_file_or_manifest_fails(self):
+        path, nebius, rows, man = self.build()
+        sidecar = Path(str(nebius) + ".settings.json")
+        original = sidecar.read_text()
+        settings = json.loads(original)
+        settings.update(system_prompt="Other.\n", system_prompt_sha256=train_intake.system_prompt_sha256("Other.\n"))
+        sidecar.write_text(json.dumps(settings))
+        self.assertIn("origin", [f["kind"] for f in self.gate(path, rows, man, nebius).failures])
+        sidecar.write_text(original)
+        m = json.loads(man.read_text())
+        run = m["summary"]["sources"][0]["run"]
+        for key in ("sampling_system_prompt", "sampling_system_prompt_sha256"):
+            with self.subTest(dropped=key):
+                tampered = man.with_name(f"tampered-{key}.json")
+                tampered.write_text(json.dumps({**m, "summary": {**m["summary"], "sources": [
+                    {**m["summary"]["sources"][0], "run": {k: v for k, v in run.items() if k != key}}]}}))
+                self.assertIn("origin", [f["kind"] for f in self.gate(path, rows, tampered, nebius).failures])
 
 
 class NebiusRows(unittest.TestCase):

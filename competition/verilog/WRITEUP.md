@@ -1,4 +1,4 @@
-# Nemotron 3.5 Lightning writes a little more correct Verilog after LoRA SFT on its own simulator-checked traces
+# Nemotron 3.5 Lightning writes more correct Verilog after LoRA SFT on its own traces and one round of offline GRPO
 
 Track ft-nemotron. Model `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` (revision
 `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`), a hybrid Mamba and mixture-of-experts thinking model with 30B total and
@@ -6,6 +6,52 @@ about 3B active parameters. Trained with Halo (LoRA SFT, expert parallel 2, 2x H
 White Circle Halo Competition. Model: [oguzserdar/nemotron-lightning-verilog-sft](https://huggingface.co/oguzserdar/nemotron-lightning-verilog-sft).
 Code: [github.com/oguzserdar/halo, branch ft-nemotron-verilog](https://github.com/oguzserdar/halo/tree/ft-nemotron-verilog/competition/verilog).
 Team lead: @oguzserdar.
+
+## Update: one round of offline GRPO lifts the official score to 99.3
+
+The submitted model is now [oguzserdar/nemotron-lightning-verilog-grpo](https://huggingface.co/oguzserdar/nemotron-lightning-verilog-grpo)
+(revision `5d918b7c`). It is the SFT model described below after one round of offline GRPO with Halo.
+
+**Data.** 387 groups with 1,402 completions in total: 580 passes and 122 answers cut off at 32,768 tokens.
+- Every completion is base Lightning's own thinking-on answer to a training question, sampled on Nebius at the eval
+  settings with no system prompt, so the groups are off-policy for the SFT start.
+- Reward is binary: 1.0 for a full simulator pass, 0.0 for anything else. Cut-offs and loops stay in as negatives.
+- A pass longer than the 16,384-token cap is left out, so no pass is cut and still rewarded.
+- `check_grpo_thinking.py` checked that every completion trains exactly the model's sampled tokens under Halo's
+  tokenization.
+
+**Recipe.** Offline GRPO with LoRA:
+- LoRA r16 / alpha 32 on the attention, Mamba and expert projections, at expert parallel 1;
+- dapo loss with z-norm advantages, `min_log_prob` -3;
+- KL 0.015 to the adapter-off reference;
+- lr 1.5e-5, gradient accumulation 16, 2 epochs, 176 steps;
+- one H200 on Hugging Face Jobs, 5,317 s.
+
+The config is `configs/offline-grpo-lightning-verilog-lora-h200.yaml`, the groups are built by
+`build_grpo_thinking.py`, and the job scripts are in `modal/hf_grpo_job.sh` and `modal/hf_eval_job.sh`.
+
+**Evals.** They ran on Modal with the same launcher, vLLM image, code export and plans as every other number here;
+only the model path changed (`modal/plans/evals9`).
+
+| | official s1234 | s2234 | s3234 | mean | dev s1234 |
+|---|---|---|---|---|---|
+| base | 85 | 87 | 86 | 86.0 | 102 |
+| SFT (below) | 92 | 90 | 92 | 91.3 | 110 |
+| **GRPO round 1** | **104** | **96** | **98** | **99.3** | **121** |
+
+**Paired item-clustered bootstrap on official** (seed 0, 10,000 resamples; `results/rescore.py` reproduces all of it):
+- vs base: +0.067 [+0.017, +0.117]. Unlike the SFT model's official-only interval, this one excludes zero.
+- vs the SFT model: +0.040 [-0.002, +0.082].
+
+**What did not work.**
+- The gain is not shorter thinking: more answers hit the 32,768-token cap. On official that is 122 of 600, against 82
+  of 599 for the SFT model; on dev 44 against 20.
+- Prompt-only fixes worked on dev but could not be distilled. A system prompt with Verilog rules lifted base dev from
+  102 to 124. But in every passing training trace the model cited the prompt ("the rules say"), so that SFT route
+  was dropped.
+- New training families for window and edge skills were built after looking at dev failures, but they are not in this
+  model.
+- A second GRPO round was not run in time for this version.
 
 ## The result in one paragraph
 

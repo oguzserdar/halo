@@ -2,7 +2,13 @@
 
     VERILOG_DIR=<competition/verilog checkout> <python with tokenizers> nebius_lightning.py --tasks <train items folder>
         --env-file <.env> --tokenizer <tokenizer.json at a9904d24> --out <dir> --n 4 --seed <run seed> --cap-usd 5
-        [--task-ids <json with a "tasks" list>] [--shard i/k] [--estimate-only]
+        [--task-ids <json with a "tasks" list>] [--shard i/k] [--estimate-only] [--system-file <lesson.txt>]
+
+--system-file (context distillation, owner 8 Dec): the prompt carries that text as its system turn (the template's
+"<|im_start|>system\n" + text + "<|im_end|>\n", in place of the empty one), and the settings record the text, its
+sha256 and train_intake.SYSTEM_PROMPT_USE. build_sft_rows.py refuses such a run unless it is given the same text
+(--sampling-system-file) and writes rows without it; render_gate.py checks the sampled prompt ids against the render
+with the system turn and the row against the render without.
 
 Why the raw endpoint: Nebius's chat endpoint returns reasoning and content in two fields, and reasoning + "</think>" +
 content is not the emitted text (whitespace around </think> is lost). So this sampler builds the prompt itself, as
@@ -66,7 +72,7 @@ from bakeoff import (SETTINGS_UNCOMPARED, VERILOG, BillingStop, Budget, NotRecei
 from nebius_bakeoff import BASE_URL, MAX_CHARS_PER_TOKEN, official_prices  # noqa: E402
 from eval import answers, paid_requests  # noqa: E402
 from prompts import PROMPT_VERSION, task_messages  # noqa: E402
-from train_intake import THINK_OPEN  # noqa: E402
+from train_intake import SYSTEM_PROMPT_USE, THINK_OPEN, system_prompt_sha256  # noqa: E402
 
 MODEL = "nvidia/Nemotron-3_5-Lightning"  # Nebius's id
 HUB_MODEL = "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
@@ -117,15 +123,33 @@ class LightningTokenizer:
         return self.tokenizer.decode(list(ids), skip_special_tokens=False)
 
 
-def prompt_text(messages: list[dict], tokenizer) -> str:
-    """The served prompt of one user turn, thinking on; SystemExit for any other shape, or a user turn holding a
-    special token's text (the template would pass it through and the tokenizer read it as that token)."""
+def prompt_text(messages: list[dict], tokenizer, system: str = "") -> str:
+    """The served prompt of one user turn, thinking on, with ``system`` as the system turn's text (empty: the
+    template's empty system turn); SystemExit for any other shape, or a user turn or system text holding a special
+    token's text (the template would pass it through and the tokenizer read it as that token)."""
     if len(messages) != 1 or messages[0].get("role") != "user" or not isinstance(messages[0].get("content"), str):
         raise SystemExit("the prompt must be exactly one user turn with string content")
     content = messages[0]["content"]
     if any(s in content for s in tokenizer.special_strings):
         raise SystemExit("the user turn holds a special token's text")
-    return PROMPT_HEAD + content + PROMPT_TAIL
+    if not isinstance(system, str) or any(s in system for s in tokenizer.special_strings):
+        raise SystemExit("the system prompt must be text without a special token's text")
+    head = PROMPT_HEAD if not system else "<|im_start|>system\n" + system + "<|im_end|>\n<|im_start|>user\n"
+    return head + content + PROMPT_TAIL
+
+
+def read_system_file(path: Path | None) -> str:
+    """The --system-file text, its bytes decoded exactly (no newline translation); "" without one. Refused: not UTF-8,
+    or blank (give no --system-file instead)."""
+    if path is None:
+        return ""
+    try:
+        text = Path(path).read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise SystemExit(f"--system-file {path}: cannot be read as UTF-8 ({type(error).__name__})") from None
+    if not text.strip():
+        raise SystemExit(f"--system-file {path} is blank; leave the flag off for the empty system turn")
+    return text
 
 
 # Set at the first request that ran past its wall-clock timeout: its sender thread may still hold a connection, so
@@ -470,6 +494,8 @@ def main(argv=None) -> None:
     ap.add_argument("--prompt-form", choices=("ids", "text"), default="ids",
                     help="send the prompt as token ids (default) or as the rendered text")
     ap.add_argument("--plain", action="store_true", help="send no vLLM request extras (VLLM_EXTRAS)")
+    ap.add_argument("--system-file", type=Path, help="system prompt for every request (context distillation); recorded "
+                    "in the settings, never in the training rows")
     a = ap.parse_args(argv)
     if a.id_tag and not re.fullmatch(r"[A-Za-z0-9_-]+", a.id_tag):
         raise SystemExit("--id-tag holds only letters, digits, _ and -")
@@ -483,13 +509,14 @@ def main(argv=None) -> None:
     if not 1 <= a.concurrency <= CONCURRENCY:
         raise SystemExit(f"--concurrency must be 1 to {CONCURRENCY}")
     shard = parse_shard(a.shard) if a.shard is not None else None
-    for name in ("env_file", "tokenizer", "out", "task_ids", "isolation_report"):  # as given, from where it was run
+    for name in ("env_file", "tokenizer", "out", "task_ids", "isolation_report", "system_file"):  # as given, from where it was run
         if getattr(a, name) is not None:
             setattr(a, name, getattr(a, name).resolve())
     os.chdir(VERILOG)
     key = read_key(a.env_file, "NEBIUS_API_KEY")  # first, so every later print or write is scrubbed
     taskset = load_training_set(a.tasks, a.isolation_report, scrub(a.owner_waiver))
     tokenizer = LightningTokenizer(a.tokenizer)
+    system = read_system_file(a.system_file)
     if a.task_ids is not None:
         wanted = json.loads(a.task_ids.read_text())["tasks"]
         by_id = {t.id: t for t in taskset.tasks}
@@ -503,7 +530,7 @@ def main(argv=None) -> None:
         questions = questions[shard[0]::shard[1]]
     if not questions:
         raise SystemExit("no questions to ask")
-    prompts = {q.id: prompt_text(task_messages(q), tokenizer) for q in questions}
+    prompts = {q.id: prompt_text(task_messages(q), tokenizer, system) for q in questions}
     prompt_ids = {t: tokenizer.encode(p) for t, p in prompts.items()}
     listed = official_prices(BASE_URL, key, [MODEL])[MODEL]
     # Only validated scalars from /models are kept or written (no per_request_limits or other listing fields).
@@ -514,13 +541,16 @@ def main(argv=None) -> None:
     price = {"prompt": listed["prompt"], "completion": listed["completion"],
              "quantization": quantization if isinstance(quantization, str) and len(quantization) <= 32
              and re.fullmatch(r"[A-Za-z0-9_.-]*", quantization) else None}
-    worst = {q.id: worst_case_usd(task_messages(q), MAX_TOKENS, price["prompt"], price["completion"])
+    system_turn = [{"role": "system", "content": system}] if system else []
+    worst = {q.id: worst_case_usd(system_turn + task_messages(q), MAX_TOKENS, price["prompt"], price["completion"])
              for q in questions}
     print(scrub(json.dumps({"questions": len(questions), "n": a.n, "model": MODEL, "endpoint": "/v1/completions",
                             "price_per_M": [round(price["prompt"] * 1e6, 3), round(price["completion"] * 1e6, 3)],
                             "quantization": price.get("quantization"),
                             "worst_case_usd_if_every_answer_hits_max_tokens": round(a.n * sum(worst.values()), 4),
-                            "cap_usd": a.cap_usd}, indent=1)), flush=True)
+                            "cap_usd": a.cap_usd,
+                            **({"system_prompt_sha256": system_prompt_sha256(system)} if system else {})},
+                           indent=1)), flush=True)
     if a.estimate_only:
         return
     extras = {} if a.plain else VLLM_EXTRAS
@@ -544,14 +574,16 @@ def main(argv=None) -> None:
             "seed_derivation": answers.SEED_DERIVATION, "temperature": TEMPERATURE, "top_p": TOP_P,
             "max_tokens": MAX_TOKENS, "thinking": "on", "chat_template_kwargs": {"enable_thinking": True},
             "prompt_form": a.prompt_form, "request_extras": extras, "token_ids": "required for export",
-            "end_of_turn_ids": sorted(END_OF_TURN_IDS)})
+            "end_of_turn_ids": sorted(END_OF_TURN_IDS),
+            **({"system_prompt": system, "system_prompt_sha256": system_prompt_sha256(system),
+                "system_prompt_use": SYSTEM_PROMPT_USE} if system else {})})
         jobs, ledger = planned_jobs(path, MODEL, questions, a.n, a.seed, lambda q: worst[q.id])
         jobs = [dataclasses.replace(j, seed=answers.request_seed(a.seed, j.task.id, j.index)) for j in jobs]
         budget = Budget(a.cap_usd, spent=ledger_spend(ledger))
         stops = {}  # slot -> why its answer was a billing stop: that answer is never exported
 
         def ask(job):
-            if prompt_text(verified_messages(job.task), tokenizer) != prompts[job.task.id]:
+            if prompt_text(verified_messages(job.task), tokenizer, system) != prompts[job.task.id]:
                 raise RuntimeError(f"{job.task.id}: the prompt changed after planning")  # unreachable past the hash
             body = post_status_only(BASE_URL + "/completions", key, {
                 "model": MODEL, "prompt": prompt_ids[job.task.id] if a.prompt_form == "ids" else prompts[job.task.id],

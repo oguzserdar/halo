@@ -43,6 +43,11 @@ Selection, deterministic:
     the base model has no full pass as written in any sample, at most one teacher row each; a question passed only
     after a declaration repair keeps its repair rows and may also take one teacher row. Base and repair rows are
     unchanged. Recorded in the manifest's selection block.
+  * --sampling-system-file F (context distillation, owner 8 Dec): the base-nebius runs were sampled with the system
+    prompt in F (nebius_lightning.py --system-file); every base file must record exactly that text
+    (train_intake.system_prompt_problem). Rows are rendered from task_messages as always, so no row carries the
+    prompt; a passing answer whose reasoning or answer names the prompt (LESSON_MENTION) is not a candidate, and the
+    manifest counts those per file. Not with --repair-failed (a repair row's gate check reads the sampled prompt ids).
   * an explicit --per-prompt-cap N (N > 0) fills a prompt's slots from the base model's first N passing traces alone
     (shortest first with thinking on, duplicate designs allowed), then teacher passes fill only the slots left.
 
@@ -66,6 +71,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -81,6 +87,44 @@ MAX_TRACE_TOKENS = 32768  # the serving limit: a longer trace is one the served 
 KEEP_BY_RATE = ((0.25, 4), (0.5, 3), (1.0, 2))
 # The base samples were generated on Modal with vLLM (owner, 4 Dec); the served name in the settings is not the hub id.
 BASE_GENERATED_WITH = "modal: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+
+
+# An answer that talks about the prompt it was sampled with ("the system prompt says...") would teach the trained model,
+# which never sees that prompt, to refer to instructions that are not there. Such passes are skipped, never edited.
+LESSON_MENTION = re.compile(r"system (prompt|message)|the rules|rules (say|state)|instructions? (say|state|tell)|"
+                            r"as instructed|we('re| are) told|be brief|the guidance|per the (rules|instructions)", re.I)
+
+
+LESSON_RUN_WORDS = 8  # a reasoning that repeats this many consecutive words of the prompt quotes it (owner, 8 Dec)
+WORD = re.compile(r"[a-z0-9_\[\]:-]+")
+
+
+FENCE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+
+
+def prose_of(text: str) -> str:
+    """The prompt without its code (fenced blocks and inline spans): copying a code skeleton the prompt offers is the
+    behaviour wanted, quoting its prose is not."""
+    return FENCE.sub(" ", text)
+
+
+def word_runs(text: str, n: int = LESSON_RUN_WORDS) -> set:
+    words = WORD.findall(text.lower())
+    return {" ".join(words[i:i + n]) for i in range(len(words) - n + 1)}
+
+
+def lesson_hit(x: dict, lesson_runs: set | None = None) -> str | None:
+    """"reference" when the reasoning or answer talks about the prompt (LESSON_MENTION), "quote" when the reasoning
+    repeats LESSON_RUN_WORDS consecutive words of it, else None."""
+    if LESSON_MENTION.search(x.get("reasoning") or "") or LESSON_MENTION.search(x.get("answer") or ""):
+        return "reference"
+    if lesson_runs and word_runs(x.get("reasoning") or "") & lesson_runs:
+        return "quote"
+    return None
+
+
+def mentions_lesson(x: dict, lesson_runs: set | None = None) -> bool:
+    return lesson_hit(x, lesson_runs) is not None
 
 
 def row_answer(x: dict) -> str:
@@ -111,7 +155,7 @@ def completion_paths(completions_path) -> list:
 
 def load_sources(completions_path, allow_fixture: bool, tasks: str, model_revision: str | None,
                  settings_path: Path | None, teacher_paths, thinking: bool = False,
-                 keep_diagnostics: bool = False) -> list:
+                 keep_diagnostics: bool = False, sampling_system: str | None = None) -> list:
     """The base intakes (one per --completions file, vLLM "base" or "base-nebius", their order kept) first, then
     one intake per teacher file, in command-line order. Several base files must share the task set (one --tasks)
     and, for vLLM files, the settings' model (one --model-revision pins it); a base-nebius file's prompt ids must be
@@ -119,8 +163,8 @@ def load_sources(completions_path, allow_fixture: bool, tasks: str, model_revisi
     paths = completion_paths(completions_path)
     if settings_path is not None and len(paths) > 1:
         raise SystemExit("--settings names one file's sidecar; with several --completions each uses its own")
-    intakes = [train_intake.load(p, allow_fixture, tasks, model_revision, settings_path, thinking, keep_diagnostics)
-               for p in paths]
+    intakes = [train_intake.load(p, allow_fixture, tasks, model_revision, settings_path, thinking, keep_diagnostics,
+                                 sampling_system) for p in paths]
     slots = {}  # one sampled turn (model, question, slot, request seed) is in one base file only
     for p in paths:
         with open(p) as f:
@@ -139,7 +183,7 @@ def load_sources(completions_path, allow_fixture: bool, tasks: str, model_revisi
             for t, ids in i.prompt_ids.items():
                 vllm_prompts.setdefault(t, ids)
     for i in intakes:
-        if i.origin == "base-nebius":
+        if i.origin == "base-nebius" and sampling_system is None:  # with a system prompt the ids differ by design
             differ = sorted(t for t, ids in i.prompt_ids.items() if t in vllm_prompts and vllm_prompts[t] != ids)
             if differ:
                 raise SystemExit(f"{i.run['completions_file']}: prompt_token_ids of {differ[:3]} differ from the "
@@ -286,7 +330,7 @@ def build(completions_path: Path | None, allow_fixture: bool, tasks: str = "hand
           max_trace_tokens: int = MAX_TRACE_TOKENS, per_prompt_cap: int | None = None,
           shortest_first: bool = True, dedupe_designs: bool = True, teacher_families: set | None = None,
           max_teacher_share: float | None = None, repair_failed: bool = False,
-          teacher_only_unsolved: bool = False):
+          teacher_only_unsolved: bool = False, sampling_system: str | None = None):
     """per_prompt_cap None keeps up to keep_for(base pass rate) rows a prompt, 0 every one, N at most N;
     shortest_first (thinking on) orders a prompt's traces by length after its reserved base slot, else they keep
     source and file order; dedupe_designs False keeps every passing trace, a repeated design included;
@@ -294,8 +338,16 @@ def build(completions_path: Path | None, allow_fixture: bool, tasks: str = "hand
     repair_failed adds every repair row of the base source (train_intake.repair_failed), after the prompt's capped
     rows and outside the cap, shortest trace first, none deduplicated; thinking on, one over max_trace_tokens is
     dropped and its manifest entry says so."""
+    if sampling_system is not None and repair_failed:
+        raise SystemExit("--sampling-system-file with --repair-failed: a repair row is checked against the prompt ids "
+                         "it was sampled with, which hold the system prompt; build repairs from runs without one")
+    if sampling_system is not None and thinking and not shortest_first:
+        raise SystemExit("--sampling-system-file keeps the shortest passing answer per task: not with "
+                         "--no-shortest-first")
+    if sampling_system is not None and not completions_path:
+        raise SystemExit("--sampling-system-file needs the base-nebius runs it was used for (--completions)")
     intakes = load_sources(completions_path, allow_fixture, tasks, model_revision, settings_path, teacher_paths,
-                           thinking, keep_diagnostics=repair_failed)
+                           thinking, keep_diagnostics=repair_failed, sampling_system=sampling_system)
     taskset = intakes[0].taskset
     bases = [i for i in intakes if i.origin in train_intake.BASE_ORIGINS]
     base = bases[0] if bases else None
@@ -314,7 +366,17 @@ def build(completions_path: Path | None, allow_fixture: bool, tasks: str = "hand
             base_received[t] = base_received.get(t, 0) + 1
     passing = {}  # task -> one list per group of its full passes, file order
     for si, intake in enumerate(intakes):
+        lesson_runs = word_runs(prose_of(sampling_system)) if sampling_system is not None else None
+        if sampling_system is not None and id(intake) in base_ids:
+            hits = {x["completion_id"]: lesson_hit(x, lesson_runs) for x in intake.scored if x["reward"] == 1.0}
+            skipped = {k: v for k, v in hits.items() if v}
+            intake.run["lesson_mentions_skipped"] = {
+                "count": len(skipped), "of_passes": len(hits),
+                "by_kind": dict(Counter(skipped.values())), "completion_ids": sorted(skipped),
+                "pattern": LESSON_MENTION.pattern, "quote_run_words": LESSON_RUN_WORDS}
         for x in intake.scored:
+            if sampling_system is not None and id(intake) in base_ids and mentions_lesson(x, lesson_runs):
+                continue
             if x["reward"] == 1.0 and x["endmodule"] and not x.get("no_base_row") and (
                     id(intake) in base_ids or teacher_families is None or taskset.get(x["task"]).family in teacher_families):
                 passing.setdefault(x["task"], [[] for _ in range(groups)])[group_of[si]].append(
@@ -622,6 +684,9 @@ def main():
     ap.add_argument("--nebius-tokenizer", type=Path,
                     help="the pinned Lightning tokenizer.json: required with a base-nebius source (its answers' "
                          "canonicality is derived from their ids; run with a Python that has tokenizers)")
+    ap.add_argument("--sampling-system-file", type=Path,
+                    help="the system prompt the base-nebius runs were sampled with (context distillation); rows "
+                         "never carry it")
     ap.add_argument("--thinking", choices=("off", "on"), default="off",
                     help="on: the sources were sampled thinking on; rows keep the reasoning before the design")
     a = ap.parse_args()
@@ -631,14 +696,17 @@ def main():
             for p in (a.out, a.manifest, temporary(a.out), temporary(a.manifest))):
         raise SystemExit("--out/--manifest would overwrite the pinned --nebius-tokenizer")
     train_intake.verify_outputs_apart([a.out, a.manifest, temporary(a.out), temporary(a.manifest)],
-                                      [*(a.completions or []), a.settings, *a.teacher_completions])
+                                      [*(a.completions or []), a.settings, *a.teacher_completions,
+                                       *([a.sampling_system_file] if a.sampling_system_file else [])])
     completions = a.completions[0] if a.completions and len(a.completions) == 1 else a.completions
+    sampling_system = a.sampling_system_file.read_bytes().decode("utf-8") if a.sampling_system_file else None
     rows, picked, per_prompt, intakes = build(completions, a.allow_fixture, a.tasks, a.model_revision,
                                               a.max_family_share, a.settings, a.teacher_completions,
                                               a.thinking == "on", a.max_trace_tokens, a.per_prompt_cap,
                                               not a.no_shortest_first, not a.keep_duplicate_designs,
                                               set(a.teacher_families.split(",")) if a.teacher_families else None,
-                                              a.max_teacher_share, a.repair_failed, a.teacher_only_unsolved)
+                                              a.max_teacher_share, a.repair_failed, a.teacher_only_unsolved,
+                                              sampling_system)
     partial = {}
     for intake in intakes:
         if intake.origin == "teacher":

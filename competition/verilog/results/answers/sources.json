@@ -193,5 +193,25 @@
   "raw_file": "20261206-021034-7ef862/sft-hard157-think-n1-32k-s6206.jsonl",
   "raw_sha256": "56241c0606fb34d25739c28169947f2d0e3426c6d26bccbc77238d91ea5314a6",
   "answers": 157
+ },
+ "grpo176-dev-s1234": {
+  "raw_file": "grpo-r1/answers/grpo-r1-dev-s1234.jsonl",
+  "raw_sha256": "2771d63b59a98802471fc070e2a435b7657ff6a2fe81b5b1f3a5f297a3ae2b62",
+  "answers": 213
+ },
+ "grpo176-official-s1234": {
+  "raw_file": "grpo-r1/answers/grpo-r1-official-s1234.jsonl",
+  "raw_sha256": "3815f6b045226a7f68317ad59924d56d4c815c50ea40b18d271b511c97a5fb21",
+  "answers": 200
+ },
+ "grpo176-official-s2234": {
+  "raw_file": "grpo-r1/answers/grpo-r1-official-s2234.jsonl",
+  "raw_sha256": "e2f1fd20e7751dc1bdf3408968f3ba8ff2f181f0dcbdd009c3a6ecd6b37d35a1",
+  "answers": 200
+ },
+ "grpo176-official-s3234": {
+  "raw_file": "grpo-r1/answers/grpo-r1-official-s3234.jsonl",
+  "raw_sha256": "1a7c323da0018db5cdbb9cd2c990ede36ca1177fc33d95de5c8c5edfde28e1f9",
+  "answers": 200
  }
 }

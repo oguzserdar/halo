@@ -1542,6 +1542,101 @@ class NebiusCanonical(unittest.TestCase):
             REAL_NEBIUS_IDS_CANONICAL({"completion_token_ids": [1, 11]})
 
 
+LESSON = "You write Verilog.\nDeclare each port once.\n"
+
+
+def lesson_settings(n, text=LESSON, **over):
+    fields = {"system_prompt": text, "system_prompt_sha256": train_intake.system_prompt_sha256(text),
+              "system_prompt_use": train_intake.SYSTEM_PROMPT_USE, **over}
+    return nebius_settings_for(n=n, **fields)
+
+
+class ContextDistill(unittest.TestCase):
+    """A base-nebius run sampled with a system prompt (nebius_lightning.py --system-file, owner 8 Dec): read only with
+    the same text (--sampling-system-file), every other pairing refused; rows never carry the prompt; with
+    --per-prompt-cap 1 the shortest passing answer is kept; an answer that names the prompt is skipped."""
+
+    def record(self, answer, index, length, plan="Plan.\n"):
+        return nebius_record(PC, plan, "\n\n" + answer, [5, 6, 7], list(range(40, 40 + length)) + [11], index)
+
+    def run_of(self, records, settings=None):
+        return write_nebius_run(records, n=len(records), settings=settings or lesson_settings(len(records)))
+
+    def test_shortest_passing_answer_is_kept_and_the_row_has_no_system_turn(self):
+        path = self.run_of([self.record(PC_RIGHT, 0, 30), self.record(PC_RIGHT, 1, 12),
+                            self.record(PC_REDECLARED, 2, 5)])
+        rows, picked, _, intakes = build_sft_rows.build(path, False, thinking=True, per_prompt_cap=1,
+                                                        sampling_system=LESSON)
+        self.assertEqual([(x["completion_id"], x["trace_tokens"]) for x in picked], [(f"{PC}/{train_intake.NEBIUS_MODEL}/s1", 13)])
+        self.assertEqual([m["role"] for m in rows[0]["prompt"]], ["user", "assistant"])
+        self.assertEqual(rows[0]["prompt"][:1], task_messages(load_taskset("hand-train").get(PC)))
+        self.assertNotIn(LESSON.strip(), json.dumps(rows))
+        run = intakes[0].run
+        self.assertEqual((run["sampling_system_prompt"], run["sampling_system_prompt_sha256"],
+                          run["sampling_system_prompt_use"]),
+                         (LESSON, train_intake.system_prompt_sha256(LESSON), train_intake.SYSTEM_PROMPT_USE))
+        self.assertEqual(run["lesson_mentions_skipped"]["count"], 0)
+
+    def test_every_mismatched_pairing_is_refused(self):
+        lesson_run = self.run_of([self.record(PC_RIGHT, 0, 10)])
+        plain_run = write_nebius_run([self.record(PC_RIGHT, 0, 10)], n=1)
+        cases = [(lesson_run, None, "sampled with a system prompt"),
+                 (plain_run, LESSON, "sampled without a system prompt"),
+                 (lesson_run, LESSON + "x", "is not the --sampling-system-file text")]
+        for path, given, message in cases:
+            with self.subTest(message=message), self.assertRaisesRegex(SystemExit, message):
+                build_sft_rows.build(path, False, thinking=True, per_prompt_cap=1, sampling_system=given)
+
+    def test_recorded_fields_must_agree_with_each_other(self):
+        bad = [lesson_settings(1, system_prompt="other text"),  # text changed, sha kept
+               lesson_settings(1, system_prompt_use="anything"),
+               lesson_settings(1, system_prompt=""),
+               {k: v for k, v in lesson_settings(1).items() if k != "system_prompt"},  # sha alone
+               lesson_settings(1, origin="base")]
+        for settings in bad:
+            with self.subTest(settings={k: settings.get(k) for k in train_intake.SYSTEM_PROMPT_KEYS + ("origin",)}):
+                path = self.run_of([self.record(PC_RIGHT, 0, 10)], settings)
+                with self.assertRaises(SystemExit):
+                    build_sft_rows.build(path, False, thinking=True, per_prompt_cap=1, sampling_system=LESSON)
+
+    def test_not_with_repair_rows(self):
+        path = self.run_of([self.record(PC_REDECLARED, 0, 10)])
+        with self.assertRaisesRegex(SystemExit, "--repair-failed"):
+            build_sft_rows.build(path, False, thinking=True, per_prompt_cap=1, repair_failed=True,
+                                 sampling_system=LESSON)
+
+    def test_an_answer_that_names_the_prompt_is_skipped_for_the_next_pass(self):
+        path = self.run_of([self.record(PC_RIGHT, 0, 8, plan="The system prompt says declare once.\n"),
+                            self.record(PC_RIGHT, 1, 20)])
+        _, picked, _, intakes = build_sft_rows.build(path, False, thinking=True, per_prompt_cap=1,
+                                                     sampling_system=LESSON)
+        self.assertEqual([x["sample_index"] if "sample_index" in x else x["completion_id"][-2:] for x in picked],
+                         ["s1"])
+        skipped = intakes[0].run["lesson_mentions_skipped"]
+        self.assertEqual((skipped["count"], skipped["completion_ids"]), (1, [f"{PC}/{train_intake.NEBIUS_MODEL}/s0"]))
+        for text, hit in (("as instructed, one port list", True), ("We are told to be brief", True),
+                          ("the transition table first", False), ("declare each port once", False)):
+            self.assertEqual(build_sft_rows.mentions_lesson({"reasoning": text}), hit, text)
+
+    def test_a_reasoning_that_quotes_eight_words_of_the_prompt_is_skipped(self):
+        lesson = "Inside the clocked block every right hand side reads the values from before this edge.\n"
+        quoted = "Remember: every right hand side reads the values from before this edge, so use next.\n"
+        near = "Every right hand side reads old values here.\n"  # seven words in a row at most: kept
+        path = self.run_of([self.record(PC_RIGHT, 0, 6, plan=quoted), self.record(PC_RIGHT, 1, 9, plan=near),
+                            self.record(PC_RIGHT, 2, 30)], lesson_settings(3, text=lesson))
+        _, picked, _, intakes = build_sft_rows.build(path, False, thinking=True, per_prompt_cap=1,
+                                                     sampling_system=lesson)
+        self.assertEqual([x["completion_id"][-2:] for x in picked], ["s1"])
+        skipped = intakes[0].run["lesson_mentions_skipped"]
+        self.assertEqual((skipped["count"], skipped["of_passes"], skipped["by_kind"]), (1, 3, {"quote": 1}))
+
+    def test_a_plain_run_still_builds_without_the_flag(self):
+        path = write_nebius_run([self.record(PC_RIGHT, 0, 10)], n=1)
+        _, picked, _, intakes = build_sft_rows.build(path, False, thinking=True, per_prompt_cap=1)
+        self.assertEqual(len(picked), 1)
+        self.assertNotIn("sampling_system_prompt", intakes[0].run)
+
+
 REAL_NEBIUS_IDS_CANONICAL = train_intake.nebius_ids_canonical
 _CANONICAL = patch.object(train_intake, "nebius_ids_canonical", lambda record: record["emitted_canonical"] is True)
 

@@ -109,7 +109,8 @@ COMPLETION_FIELD = "completion_token_ids"
 @dataclass
 class Report:
     checked: dict = field(default_factory=lambda: {"sft_rows": 0, "sft_rows_by_text": 0, "sft_teacher_rows": 0,
-                                                   "sft_repaired_rows": 0, "sft_nebius_rows": 0, "grpo_rows": 0,
+                                                   "sft_repaired_rows": 0, "sft_nebius_rows": 0,
+                                                   "sft_nebius_system_stripped": 0, "grpo_rows": 0,
                                                    "completions": 0})
     failures: list = field(default_factory=list)
     suffixes: dict = field(default_factory=dict)  # allowed suffix description -> count
@@ -299,12 +300,14 @@ def check_sft_text(report, where, row, P, path, thinking=False, sampled=None, ch
 
 
 def check_sft(report, rows, row_records, path, fields=(PROMPT_FIELD, COMPLETION_FIELD), origins=None, thinking=False,
-              checks=None):
+              checks=None, systems=None):
     """rows: (index, row); row_records: index -> record; origins: index -> the manifest's "origin" ("base" when
     origins is None, as in a base-only call). A row's answer is the fenced design the builder extracted (thinking
     on: after the reasoning as emitted), not the sampled text, so both origins check it by the round trip; a base
     row's prompt is checked against the prompt ids vLLM recorded, a teacher row's against the served generation
-    prompt."""
+    prompt. ``systems``: index -> the system prompt a base-nebius row's run was sampled with (context distillation;
+    its file's settings, pinned by the manifest and checked in file_origin_problem): the record's prompt ids must be
+    the render with that system turn, and the row, which never holds it, is checked against the render without."""
     for i, row in rows:
         origin = "base" if origins is None else origins.get(i)
         rec = row_records.get(i)
@@ -345,13 +348,23 @@ def check_sft(report, rows, row_records, path, fields=(PROMPT_FIELD, COMPLETION_
                 report.fail("nebius", where, f"not an exact Nebius turn: {problem}")
                 continue
             # Nebius was sent prompt ids built off vLLM: they must be the prompt vLLM serves, rendered here.
-            served = path.generation_prompt_ids((row.get("prompt") or [])[:-1])
+            turns = (row.get("prompt") or [])[:-1]
+            system = (systems or {}).get(i)
+            if system is not None and (not isinstance(system, str) or any(m.get("role") == "system" for m in turns)):
+                report.fail("system", where, "a system prompt that is not text, or a row that holds a system turn")
+                continue
+            sampled = [{"role": "system", "content": system}] + turns if system is not None else turns
+            served = path.generation_prompt_ids(sampled)
             if list(ids[0]) != list(served):
                 report.fail("prompt", where, "the base-nebius record's prompt_token_ids are not the vLLM-rendered "
-                                             "prompt: " + diff_message(path.decode, list(served), list(ids[0]),
-                                                                       "served", "record"))
+                                             "prompt" + (" with its run's system prompt" if system is not None else "")
+                                             + ": " + diff_message(path.decode, list(served), list(ids[0]),
+                                                                   "served", "record"))
                 continue
             report.checked["sft_nebius_rows"] += 1
+            if system is not None:  # the row trains the prompt without the system turn: check it against that render
+                report.checked["sft_nebius_system_stripped"] += 1
+                ids = (path.generation_prompt_ids(turns), ids[1])
         report.checked["sft_rows"] += 1
         check_sft_text(report, where, row, ids[0], path, thinking, ids[1], (checks or {}).get(i))
 
@@ -527,7 +540,32 @@ def file_origin_problem(file, origin, run) -> str | None:
         return f"{sidecar}: a Nebius source's settings must be pinned by the manifest (settings_sha256)"
     if origin == "base-nebius" and settings.get("prompt_form") != "ids":
         return f"{sidecar}: a Nebius run must have sent prompt ids (prompt_form ids), not {settings.get('prompt_form')!r}"
+    recorded = any(k in settings for k in train_intake.SYSTEM_PROMPT_KEYS)
+    if recorded or run.get("sampling_system_prompt") is not None:
+        problem = train_intake.system_prompt_problem(settings, run.get("sampling_system_prompt"))
+        if problem:
+            return f"{sidecar}: {problem}"
+        if run.get("sampling_system_prompt_sha256") != settings.get("system_prompt_sha256"):
+            return f"{sidecar}: the manifest's sampling_system_prompt_sha256 is not the settings' system_prompt_sha256"
     return None
+
+
+def row_systems(manifest_rows, files) -> dict:
+    """Row -> the system prompt its source run was sampled with, from the file's settings sidecar (rows whose run had
+    none are absent). check_sources has pinned each sidecar to the manifest (file_origin_problem)."""
+    out, cache = {}, {}
+    for m in manifest_rows:
+        file = files.get(m["completion_id"])
+        if file is None:
+            continue
+        if file not in cache:
+            sidecar = Path(str(file) + ".settings.json")
+            settings = json.loads(sidecar.read_text()) if sidecar.is_file() else {}
+            cache[file] = settings.get("system_prompt") if any(
+                k in settings for k in train_intake.SYSTEM_PROMPT_KEYS) else None
+        if cache[file] is not None:
+            out[m["row"]] = cache[file]
+    return out
 
 
 def packing_problems(cfg: dict) -> list[str]:
@@ -711,6 +749,8 @@ def summary_lines(report) -> list[str]:
              f"{report.checked['sft_teacher_rows']} teacher SFT rows by render / re-tokenize round trip, "
              f"{report.checked['sft_repaired_rows']} repaired SFT rows by round trip after their vLLM prompt ids, "
              f"{report.checked['sft_nebius_rows']} of the base rows from Nebius (prompt checked against the render), "
+             f"{report.checked['sft_nebius_system_stripped']} of those sampled with a system prompt the row does not "
+             "carry, "
              f"{report.checked['grpo_rows']} GRPO rows ({report.checked['completions']} completions)",
              "allowed suffixes seen: " + (json.dumps(report.suffixes) if report.suffixes else "none")]
     kinds = {}
@@ -834,7 +874,8 @@ def run(args, path) -> Report:
                 check_part_isolation(report, (part.get("summary") or {}).get("taskset"), isolation_report)
         by_row = {m["row"]: records.get(m["completion_id"]) for m in manifest_rows}
         checks = {m["row"]: m.get("token_check") for m in manifest_rows}
-        check_sft(report, [(i, rows[i]) for i in idx], by_row, path, fields, origins, thinking, checks)
+        check_sft(report, [(i, rows[i]) for i in idx], by_row, path, fields, origins, thinking, checks,
+                  row_systems(manifest_rows, files))
         if not (report.checked["sft_rows"] or report.checked["sft_teacher_rows"]
                 or report.checked["sft_repaired_rows"]) and not report.failures:
             report.fail("empty", args.sft_rows, "no SFT row checked")

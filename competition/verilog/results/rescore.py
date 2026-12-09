@@ -108,6 +108,18 @@ def main():
                     block[name][f"{model}_mean_pass"] = round(statistics.fmean(
                         sum(v[key] for v in r.values()) for r in runs(model, splits[0])), 2)
         report[f"v3full158_vs_base_{key}"] = {"label": label, **block}
+    # GRPO round 1 (offline GRPO on v3full checkpoint 158, checkpoint 176): official 3 seeds and dev seed 1234
+    grpo = {}
+    for ref in ("base", "v3full158"):
+        diffs = [statistics.fmean(m[t]["pass"] - b[t]["pass"] for m, b in zip(runs("grpo176", "official"),
+                                                                             runs(ref, "official")))
+                 for t in fam["official"]]
+        grpo[f"official_vs_{ref}"] = {"tasks": len(diffs), **bootstrap(diffs)}
+    grpo["official_per_seed"] = [sum(v["pass"] for v in r.values()) for r in runs("grpo176", "official")]
+    grpo["official_mean_pass"] = round(statistics.fmean(grpo["official_per_seed"]), 2)
+    grpo["official_cut_at_max_tokens"] = [sum(v["cut"] for v in r.values()) for r in runs("grpo176", "official")]
+    grpo["dev_s1234_pass"] = sum(v["pass"] for v in res["grpo176-dev-s1234"].values())
+    report["grpo176"] = grpo
     per_family = {}
     for split in ("dev", "official"):
         for f in sorted(set(fam[split].values())):

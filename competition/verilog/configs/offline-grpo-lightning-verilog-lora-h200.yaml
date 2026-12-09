@@ -1,0 +1,74 @@
+# Offline GRPO, LoRA, one H200 (owner recipe, 8 Dec): aimed at overthinking. Groups are Lightning's own thinking-on
+# answers on training questions (build_grpo_thinking.py): strict binary reward, cut-offs and loops kept as 0.0
+# negatives. Round 2 starts from round 1's merged save, its groups sampled from it.
+# Launch inside public.ecr.aws/whitecircle/halo:hopper-1.3.0 on the Brev box (chip/brev_grpo.py), from the Halo root:
+#   python scripts/training/grpo/offline.py competition/verilog/configs/offline-grpo-lightning-verilog-lora-h200.yaml \
+#     --output_dir=<run dir>
+# Measurement run: add --max_steps=3 --save_strategy=no.
+# Round 1 starts from the submitted model (v3full checkpoint 158, public on the Hub): it already beats base, so GRPO
+# gains count from 91.3 official. Its tokenizer and chat template are the release's. The groups were sampled from the
+# base release, so they are off-policy for this start; min_log_prob floors the negative tokens it finds unlikely.
+model_name_or_path: oguzserdar/nemotron-lightning-verilog-sft
+model_revision: 5ea3102abfde411be53b4f60b0f454cea706cd61
+moe_balancing: none                    # recipes' setting: a policy-gradient loss adds no router aux term
+expert_parallel_size: 1                # one GPU, every expert resident
+
+dataset:
+- competition/verilog/data/grpo-r1/train600.jsonl
+- competition/verilog/data/grpo-r1/pool.jsonl
+
+# --- Objective ---
+loss_type: dapo
+advantage_method: z_norm
+min_log_prob: -3.0                     # floors negative-advantage log-probs only
+kl_beta: 0.015                         # PEFT: reference = the same model with adapters disabled, no second copy
+drop_degenerate_groups: true
+use_chunked_grpo_logprobs: true
+
+# --- Schedule ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16        # 16 completion rows an optimizer step
+num_train_epochs: 2
+learning_rate: 1.5e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 6                        # Halo has no warmup_ratio; ~5% of ~138 steps
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Lengths ---
+max_prompt_length: 1024                # prompts are under 1,024 tokens
+max_completion_length: 16384           # a longer completion is cut with no EOS; passes that would not fit whole are left out
+
+# --- LoRA ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- in_proj
+- out_proj
+- up_proj
+- down_proj
+merge_expert_lora_on_save: true        # Nemotron-H expert LoRA folds only at save: each save is a servable model
+
+# --- Saving and logging ---
+output_dir: /scratch/grpo-r1
+save_strategy: epoch
+save_total_limit: 2
+save_only_model: true
+eval_strategy: "no"
+generate_eval_examples: false
+logging_steps: 1
+logging_first_step: true
+report_to: []
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+pad_token: <unk>

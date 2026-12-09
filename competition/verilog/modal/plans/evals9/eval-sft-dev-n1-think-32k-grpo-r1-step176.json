@@ -1,0 +1,42 @@
+{
+ "serve": {
+  "model": "/g/runs/grpo-r1-20261209-023853/sft/checkpoint-176",
+  "revision": "/g/runs/grpo-r1-20261209-023853/sft/checkpoint-176",
+  "served_name": "lightning-sft"
+ },
+ "steps": [
+  [
+   "sft-dev-s1234",
+   "sample",
+   [
+    "--model-revision",
+    "/g/runs/grpo-r1-20261209-023853/sft/checkpoint-176",
+    "--tasks",
+    "items/dev-0b63d4ba",
+    "--n",
+    "1",
+    "--seed",
+    "1234",
+    "--thinking",
+    "on",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--stop-file",
+    "{out}/sft-dev-s1234.stop",
+    "--max-tokens",
+    "32768",
+    "--max-requests",
+    "213",
+    "--out",
+    "{out}/sft-dev-s1234.jsonl"
+   ]
+  ]
+ ],
+ "max_model_len": 36434,
+ "stop_if_length_share": {
+  "after": 40,
+  "share": 0.25
+ }
+}
