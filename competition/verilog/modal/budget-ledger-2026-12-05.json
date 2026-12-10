@@ -184,7 +184,7 @@
    "app_id": "ap-xDVkTfksZ6TAOWgXySmkD8",
    "charged_basis": "billed",
    "hold_evidence": {
-    "source": "~/Documents/halo-entry/chip/G-results/20261205-063946-603463/spend.json",
+    "source": "chip/G-results/20261205-063946-603463/spend.json",
     "ended_utc": "2026-12-05T13:57:20.611224+00:00"
    },
    "billed_evidence": "billed app ap-xDVkTfksZ6TAOWgXySmkD8",
@@ -226,7 +226,7 @@
    "cap_usd": "11.04",
    "charged_usd": "1.93",
    "pair": "678da88e",
-   "plan": "~/Documents/halo-entry/chip/sft2-evals-run2/eval-sft2-dev-n1-think-32k-20261205-063946-603463-step38.json",
+   "plan": "chip/sft2-evals-run2/eval-sft2-dev-n1-think-32k-20261205-063946-603463-step38.json",
    "claimed_by": "20261205-070359-1f8d52",
    "launched_utc": "2026-12-05T14:03:47.333511+00:00",
    "ended_utc": "2026-12-05T14:17:15.665364+00:00",
@@ -245,7 +245,7 @@
    "cap_usd": "11.04",
    "charged_usd": "2.08",
    "pair": "678da88e",
-   "plan": "~/Documents/halo-entry/chip/sft2-evals-run2/eval-sft2-dev-n1-think-32k-20261205-063946-603463-step76.json",
+   "plan": "chip/sft2-evals-run2/eval-sft2-dev-n1-think-32k-20261205-063946-603463-step76.json",
    "claimed_by": "20261205-070358-74fde3",
    "launched_utc": "2026-12-05T14:03:47.333514+00:00",
    "ended_utc": "2026-12-05T14:18:19.989511+00:00",
@@ -264,7 +264,7 @@
    "cap_usd": "11.04",
    "charged_usd": "1.80",
    "pair": "678da88e",
-   "plan": "~/Documents/halo-entry/chip/sft2-evals-run2/eval-sft2-dev-n1-think-32k-20261205-063946-603463-step114.json",
+   "plan": "chip/sft2-evals-run2/eval-sft2-dev-n1-think-32k-20261205-063946-603463-step114.json",
    "claimed_by": "20261205-070358-4508ce",
    "launched_utc": "2026-12-05T14:03:47.333514+00:00",
    "ended_utc": "2026-12-05T14:16:25.554603+00:00",
@@ -325,7 +325,7 @@
    "app_id": "ap-QUrDTlq0swEzAUG78qC9j8",
    "charged_basis": "billed",
    "hold_evidence": {
-    "source": "~/Documents/halo-entry/chip/G-results/20261205-073937-db7549/spend.json",
+    "source": "chip/G-results/20261205-073937-db7549/spend.json",
     "ended_utc": "2026-12-05T14:49:45.903268+00:00"
    },
    "billed_evidence": "billed app ap-QUrDTlq0swEzAUG78qC9j8",
@@ -337,7 +337,7 @@
    "cap_usd": "11.04",
    "charged_usd": "2.76",
    "pair": "1490cee3",
-   "plan": "~/Documents/halo-entry/chip/sft3-evals/eval-sft-dev-n1-think-32k-20261205-073937-db7549-step19.json",
+   "plan": "chip/sft3-evals/eval-sft-dev-n1-think-32k-20261205-073937-db7549-step19.json",
    "claimed_by": "20261205-075312-0b9a9c",
    "launched_utc": "2026-12-05T14:53:02.205580+00:00",
    "ended_utc": "2026-12-05T15:12:21.982735+00:00",
@@ -356,7 +356,7 @@
    "cap_usd": "11.04",
    "charged_usd": "2.71",
    "pair": "1490cee3",
-   "plan": "~/Documents/halo-entry/chip/sft3-evals/eval-sft-dev-n1-think-32k-20261205-073937-db7549-step38.json",
+   "plan": "chip/sft3-evals/eval-sft-dev-n1-think-32k-20261205-073937-db7549-step38.json",
    "claimed_by": "20261205-075312-85801b",
    "launched_utc": "2026-12-05T14:53:02.205577+00:00",
    "ended_utc": "2026-12-05T15:11:59.272483+00:00",
@@ -379,7 +379,7 @@
    "app_id": "ap-dwD6XsGWheNi5Lhns2l8gp",
    "charged_basis": "billed",
    "hold_evidence": {
-    "source": "~/Documents/halo-entry/chip/G-results/20261205-081311-a9049d/spend.json",
+    "source": "chip/G-results/20261205-081311-a9049d/spend.json",
     "ended_utc": "2026-12-05T15:25:40.683790+00:00"
    },
    "billed_evidence": "billed app ap-dwD6XsGWheNi5Lhns2l8gp",
@@ -391,7 +391,7 @@
    "cap_usd": "11.04",
    "charged_usd": "2.39",
    "pair": "1914e650",
-   "plan": "~/Documents/halo-entry/chip/sft4-evals/eval-sft-dev-n1-think-32k-20261205-081311-a9049d-step26.json",
+   "plan": "chip/sft4-evals/eval-sft-dev-n1-think-32k-20261205-081311-a9049d-step26.json",
    "claimed_by": "20261205-082928-bb939f",
    "launched_utc": "2026-12-05T15:29:18.222573+00:00",
    "ended_utc": "2026-12-05T15:46:04.862948+00:00",
@@ -410,7 +410,7 @@
    "cap_usd": "11.04",
    "charged_usd": "2.16",
    "pair": "1914e650",
-   "plan": "~/Documents/halo-entry/chip/sft4-evals/eval-sft-dev-n1-think-32k-20261205-081311-a9049d-step52.json",
+   "plan": "chip/sft4-evals/eval-sft-dev-n1-think-32k-20261205-081311-a9049d-step52.json",
    "claimed_by": "20261205-082928-f5d8da",
    "launched_utc": "2026-12-05T15:29:18.222575+00:00",
    "ended_utc": "2026-12-05T15:44:24.039592+00:00",
@@ -585,7 +585,7 @@
    "app_id": "ap-PgoiFoN5o2GeHNhkxBEjTx",
    "charged_basis": "billed",
    "hold_evidence": {
-    "source": "~/Documents/halo-entry/chip/G-results/20261205-101949-2251de/spend.json",
+    "source": "chip/G-results/20261205-101949-2251de/spend.json",
     "ended_utc": "2026-12-05T17:37:11.831739+00:00"
    },
    "billed_evidence": "billed app ap-PgoiFoN5o2GeHNhkxBEjTx",
@@ -602,7 +602,7 @@
    "app_id": "ap-ebu2PYwP4z7QS6jBhz7OIG",
    "charged_basis": "billed",
    "hold_evidence": {
-    "source": "~/Documents/halo-entry/chip/G-results/20261205-193526-7ee1f3/spend.json",
+    "source": "chip/G-results/20261205-193526-7ee1f3/spend.json",
     "ended_utc": "2026-12-06T03:01:53.679712+00:00"
    },
    "billed_evidence": "billed app ap-ebu2PYwP4z7QS6jBhz7OIG",
@@ -829,7 +829,7 @@
    "app_id": "ap-4Dla7ZEku9mhhbUUsvHXDZ",
    "charged_basis": "upper_bound",
    "hold_evidence": {
-    "source": "~/Documents/halo-entry/chip/G-results/20261206-002817-5cd71f/spend.json",
+    "source": "chip/G-results/20261206-002817-5cd71f/spend.json",
     "ended_utc": "2026-12-06T07:50:39.056466+00:00"
    }
   },
@@ -930,7 +930,7 @@
    "app_id": "ap-AuZ5OsdPnDikwYg4sho0YO",
    "charged_basis": "billed",
    "hold_evidence": {
-    "source": "~/Documents/halo-entry/chip/G-results/20261207-163023-838647/spend.json",
+    "source": "chip/G-results/20261207-163023-838647/spend.json",
     "ended_utc": "2026-12-08T00:18:36.990408+00:00"
    },
    "settle_note": "settled 8 Dec from modal billing report, app total"
@@ -1082,6 +1082,76 @@
    "ended_utc": "2026-12-08T06:51:53.952421+00:00",
    "charged_basis": "billed",
    "settle_note": "settled 8 Dec from modal billing report (billing/hourly-2026-12-08.json); halo-chip-e 06 UTC $5.79 split by sandbox seconds"
+  },
+  {
+   "run": "single-0cec6559",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "3.20",
+   "pair": "0cec6559",
+   "plan": "evals9/eval-sft-dev-n1-think-32k-grpo-r1-step176.json",
+   "claimed_by": "20261209-043133-2493c2",
+   "launched_utc": "2026-12-09T11:31:21.706134+00:00",
+   "ended_utc": "2026-12-09T11:52:11.504196+00:00",
+   "charged_basis": "billed"
+  },
+  {
+   "run": "single-e045c50f",
+   "kind": "eval",
+   "cap_usd": "10.69",
+   "charged_usd": "0",
+   "pair": "e045c50f",
+   "plan": "evals9/official-grpo-r1-s1234.json",
+   "charged_basis": "released",
+   "released": "launch exit 1 before renting anything"
+  },
+  {
+   "run": "single-a4213924",
+   "kind": "eval",
+   "cap_usd": "10.69",
+   "charged_usd": "3.14",
+   "pair": "a4213924",
+   "plan": "evals9/official-grpo-r1-s1234.json",
+   "claimed_by": "20261209-045620-966d87",
+   "launched_utc": "2026-12-09T11:56:09.794754+00:00",
+   "ended_utc": "2026-12-09T12:15:13.392843+00:00",
+   "charged_basis": "billed"
+  },
+  {
+   "run": "single-e9e003da",
+   "kind": "eval",
+   "cap_usd": "10.69",
+   "charged_usd": "3.12",
+   "pair": "e9e003da",
+   "plan": "evals9/official-grpo-r1-s2234.json",
+   "claimed_by": "20261209-052038-4b99b4",
+   "launched_utc": "2026-12-09T12:20:27.763842+00:00",
+   "ended_utc": "2026-12-09T12:39:25.687888+00:00",
+   "charged_basis": "billed"
+  },
+  {
+   "run": "single-b586db69",
+   "kind": "eval",
+   "cap_usd": "10.69",
+   "charged_usd": "3.15",
+   "pair": "b586db69",
+   "plan": "evals9/official-grpo-r1-s3234.json",
+   "claimed_by": "20261209-054450-66e2d8",
+   "launched_utc": "2026-12-09T12:44:39.635698+00:00",
+   "ended_utc": "2026-12-09T13:03:43.007063+00:00",
+   "charged_basis": "billed"
+  },
+  {
+   "run": "single-e968fa2a",
+   "kind": "eval",
+   "cap_usd": "11.04",
+   "charged_usd": "6.40",
+   "pair": "e968fa2a",
+   "plan": "evals9/eval-sft-dev-grpo-r2-step60.json",
+   "claimed_by": "20261209-125616-a5cce0",
+   "launched_utc": "2026-12-09T19:56:05.336374+00:00",
+   "ended_utc": "2026-12-09T20:34:28.907787+00:00",
+   "charged_basis": "billed"
   }
  ],
  "ceiling_usd": "220",

@@ -213,5 +213,15 @@
   "raw_file": "grpo-r1/answers/grpo-r1-official-s3234.jsonl",
   "raw_sha256": "1a7c323da0018db5cdbb9cd2c990ede36ca1177fc33d95de5c8c5edfde28e1f9",
   "answers": 200
+ },
+ "indist312-dev-s1234": {
+  "raw_file": "trials/answers/indist312-dev-s1234.jsonl",
+  "raw_sha256": "115f65e913ac701cbec4ef6631e2b84cee5febba661be7eb953ba9e03f0cac7b",
+  "answers": 213
+ },
+ "grpor2step60-dev-s1234": {
+  "raw_file": "trials/answers/grpor2step60-dev-s1234.jsonl",
+  "raw_sha256": "fae0e2e78e32167b62ffcdd87825a18e924a87df4377b5f1c4c654d10f767371",
+  "answers": 213
  }
 }

@@ -1,13 +1,23 @@
 # Nemotron 3.5 Lightning writes more correct Verilog after LoRA SFT on its own traces and one round of offline GRPO
 
-Track ft-nemotron. Model `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` (revision
-`a9904d24bcc1d289a1950fa9d2b978c47cf903b9`), a hybrid Mamba and mixture-of-experts thinking model with 30B total and
-about 3B active parameters. Trained with Halo (LoRA SFT, expert parallel 2, 2x H200 on Modal). An entry in the
-White Circle Halo Competition. Model: [oguzserdar/nemotron-lightning-verilog-sft](https://huggingface.co/oguzserdar/nemotron-lightning-verilog-sft).
-Code: [github.com/oguzserdar/halo, branch ft-nemotron-verilog](https://github.com/oguzserdar/halo/tree/ft-nemotron-verilog/competition/verilog).
-Team lead: @oguzserdar.
+**Official test: base 86.0 → 99.3** (seeds 104 / 96 / 98; 200 simulator-judged tasks from 6 circuit families the model
+never trained on).
 
-## Update: one round of offline GRPO lifts the official score to 99.3
+- **Model:** [oguzserdar/nemotron-lightning-verilog-grpo](https://huggingface.co/oguzserdar/nemotron-lightning-verilog-grpo)
+  (revision `5d918b7c`). It is `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` (revision `a9904d24`), a hybrid
+  Mamba and mixture-of-experts thinking model (30B total, about 3B active), after LoRA SFT on its own verified traces
+  and one round of offline GRPO with a simulator reward, both trained with Halo.
+- **Data:** [oguzserdar/nemotron-lightning-verilog-sft-data](https://huggingface.co/datasets/oguzserdar/nemotron-lightning-verilog-sft-data):
+  - the SFT rows;
+  - the GRPO groups (`grpo-r1/`);
+  - every scored answer.
+- **Code:** [github.com/oguzserdar/halo, branch ft-nemotron-verilog](https://github.com/oguzserdar/halo/tree/ft-nemotron-verilog/competition/verilog).
+
+Track ft-nemotron, White Circle Halo Competition. Team lead: @oguzserdar. The earlier SFT-only model
+([oguzserdar/nemotron-lightning-verilog-sft](https://huggingface.co/oguzserdar/nemotron-lightning-verilog-sft),
+official 91.3) is the starting point of the GRPO step; its story follows below as history.
+
+## The submitted model: one round of offline GRPO on top of SFT
 
 The submitted model is now [oguzserdar/nemotron-lightning-verilog-grpo](https://huggingface.co/oguzserdar/nemotron-lightning-verilog-grpo)
 (revision `5d918b7c`). It is the SFT model described below after one round of offline GRPO with Halo.
@@ -46,12 +56,32 @@ only the model path changed (`modal/plans/evals9`).
 **What did not work.**
 - The gain is not shorter thinking: more answers hit the 32,768-token cap. On official that is 122 of 600, against 82
   of 599 for the SFT model; on dev 44 against 20.
-- Prompt-only fixes worked on dev but could not be distilled. A system prompt with Verilog rules lifted base dev from
-  102 to 124. But in every passing training trace the model cited the prompt ("the rules say"), so that SFT route
-  was dropped.
-- New training families for window and edge skills were built after looking at dev failures, but they are not in this
-  model.
-- A second GRPO round was not run in time for this version.
+- Distilling a system prompt of Verilog rules was dropped: in every passing training trace the model cited the prompt
+  ("the rules say"), so the traces could not be trained without it.
+- **GRPO round 2** (round-1 model's own answers on training tasks, 60 steps) scored 115 on dev seed 1234, below round
+  1's 121: seqdetect rose from 7 to 14 of 49, but debounce (7 to 3), gray, hamming and randfsm each fell by 3. No
+  official run. Answers: `results/answers/grpor2step60-dev-s1234.jsonl`, scored by `results/rescore.py`
+  (`trials_dev_s1234`).
+- **An in-distribution model was tried and lost.** It is reported here as a negative result.
+  - **Data:**
+    - fresh-seed training items of the test task types (seqdetect, randfsm, and an extended debounce family with long
+      or asymmetric thresholds and an optional enable), with every dev or official functional match removed
+      (funcdedupe; 0 matches left);
+    - the window and edge families (built after looking at dev failures);
+    - round-2 training-family groups.
+  - **Shaping:** a Kimi k1.5-style length term in each group (shorter passes score higher, cut-offs -0.5); verified
+    passes longer than 16,384 tokens kept as budget-truncated copies (thinking cut at a paragraph break 8-12k tokens
+    in, own answer kept); 787 groups (part counts in the dataset's `trials/indist/mix.manifest.json`), 312 GRPO steps
+    from round 1.
+  - **Dev seed 1234: 89** (round 1: 121; base: 102), with **0** answers cut at 32k: absdiff 13/16, debounce 2/38,
+    gray 31/37, hamming 6/19, randfsm 35/54, seqdetect 2/49. It stopped running out of tokens but got fewer answers
+    right; the length term and the truncated passes are the likely cause, untested on their own. No official run.
+    Answers: `results/answers/indist312-dev-s1234.jsonl` (`results/rescore.py`, `trials_dev_s1234`).
+  - **Engine:** this dev ran on one H200 in the same Halo vLLM image (tensor parallel 1 instead of 2).
+- **Rationalization (STaR) rows were not used.** The round-1 model wrote its own reasoning with a verified module as a
+  hint: either a pass of Nemotron 3 Super or Ultra (Nebius, OpenRouter) or the item's reference module. Its passes
+  referred to the hint ("the reference module", "the provided code"), so none could be trained as its own reasoning
+  (row manifest: the dataset's `trials/star/`).
 
 ## The result in one paragraph
 
@@ -106,7 +136,9 @@ that are close.
   traffic, vending, zerocount. Every generated item is checked by the simulator against a reference design and a
   bench that catches planted bugs. No task text comes from VerilogEval or any other benchmark.
 - **Held out.** Dev (items/dev-0b63d4ba, 213 tasks), official (items/eval-seed5, 200 tasks) and val
-  (items/val-seed4, 100 tasks: bitfield, constdiv, oneshot) use families absent from training. `isolation.py`
+  (items/val-seed4, 100 tasks: bitfield, constdiv, oneshot) use families absent from training. Disclosure: 141 of the
+  213 dev tasks were items of an earlier official set (eval-seed2), retired when the sets were regenerated
+  (`row_sources` in items/dev-0b63d4ba/manifest.jsonl); eval-seed5, the official set used here, was generated then. `isolation.py`
   checks every held-out set against training text, function and state machine (reports in
   data/isolation-report.json and data/isolation-report-pool.json).
 - **Answers.** The base model, thinking on, 32,768 max tokens, temperature 1.0, top_p 0.95, served by vLLM 0.32.0 on
@@ -272,8 +304,9 @@ wrong-but-compiling designs rose: the model learned to stop thinking.
 
 ## Cost
 
-Modal, all spend ever: $194.99 of the $220 limit, settled to Modal's billing report apart from five early holds booked
-at their upper bound ($18.68 of it).
+Modal, all spend ever: $214.00 of the $220 limit (`modal/budget-ledger-2026-12-05.json`), settled to Modal's billing
+report apart from five early holds booked at their upper bound ($18.68 of it). The table splits the first $194.99,
+spent by the SFT submission; the $19.01 after it are the GRPO evals and CPU merge jobs.
 
 | Item | Modal |
 |---|---|
@@ -283,10 +316,14 @@ at their upper bound ($18.68 of it).
 
 The submitted run's training cost $4.88. Nebius Token Factory, summed from each run's own billing summary: $50.63
 (Kimi-K3.1-Pro teacher runs and probes $20.91, the teacher bake-off $1.54, Lightning resampling for v5 $24.64,
-gpt-oss-120b $3.54; a few unanswered requests are booked at their worst case). None of the Nebius output is in
-the submitted model's data.
+gpt-oss-120b $3.54; a few unanswered requests are booked at their worst case). None of that output is in the
+submitted model's data. Later Nebius use (the round-1 GRPO groups, the Super hints) is not totalled here.
 
-## Why not RL, and what comes next
+Hugging Face Jobs: $136.04 in credits over 21 jobs (`results/costs/hf-jobs.json`): GRPO round 1 $7.38, round 2 $2.54,
+the in-distribution run $14.71, the rest sampling and short test jobs. Brev: about $91 in credits (`results/costs/brev-ledger.md`,
+an estimate from box times).
+
+## Why RL came second, and what comes next
 
 The plan was offline GRPO with the simulator as reward, SFT first. Three facts in Halo at base commit `2e91de0e`
 decided it:
@@ -304,8 +341,9 @@ decided it:
   2,400 graded training answers (1,193) are longer than 6,144 tokens and 263 reach 32,768, and the budget did not
   cover measuring the recipe at our lengths on our 2 GPUs.
 
-The data for it already exists: thousands of answers with a pass or fail from the testbench, which is what offline
-GRPO trains on. The next step is offline GRPO with the Icarus reward once the tooling covers 10k to 32k-token
+Update: offline GRPO did run, with LoRA on one H200 and a 16,384-token completion cap, and it is the submitted model
+(above). The data for it already existed: thousands of answers with a pass or fail from the testbench, which is what
+offline GRPO trains on. The next step is offline GRPO with the Icarus reward once the tooling covers 10k to 32k-token
 thinking traces, and a reward term or data filter aimed at the declaration habit above.
 
 ## Limits
@@ -328,11 +366,53 @@ thinking traces, and a reward term or data filter aimed at the declaration habit
 
 ## Platforms used
 
-- **White Circle Halo**: the trainer for every SFT run (LoRA, expert parallel 2, packing, the render gate's token checks).
-- **Modal**: all training (2x H200, Halo's hopper image) and all sampling and evals (vLLM 0.32.0 sandboxes on 2x H100);
-  $194.99 in all (see Cost).
-- **Nebius Token Factory**: Kimi-K3.1-Pro teacher traces (SFT v1, v2, v4), gpt-oss-120b answers (v3gptoss, v5) and
-  Lightning resampling (v5); $50.63. None of it is in the submitted model's data.
+Costs come from files: Modal from `modal/budget-ledger-2026-12-05.json` (settled from Modal's billing report), Hugging
+Face Jobs from `results/costs/hf-jobs.json` (running time × flavor price), Brev from `results/costs/brev-ledger.md`
+(estimated from box start and stop times).
+
+**White Circle Halo.** The trainer for every SFT and GRPO run (LoRA, expert parallel, the render gate's token checks,
+offline GRPO with merged expert LoRA on save).
+
+**Modal: SFT training and every reported number of the submitted model.**
+- SFT on 2x H200 in Halo's hopper image.
+- Every dev, val and official number of the submitted model and the base model, in Halo's own vLLM 0.32.0 image on 2x
+  H100.
+- CPU jobs: checkpoint copies from the Hub and the GRPO adapter merges.
+- Every paid launch is refused before anything is rented if the frozen settings are not committed, the code export
+  differs from the commit, or its worst case does not fit the budget ledger. That guard refused the last trial's dev
+  eval, so it ran on Brev.
+- Merging the expert LoRA: Halo's streaming merge names expert tensors by module path (`model.layers…`), while every
+  Nemotron-H checkpoint stores them as `backbone.layers…`. The merge job (`modal/modal_merge_adapter.py`) renames the
+  base, runs Halo's merge unchanged and renames back, so later rounds saved only their adapter.
+- Spend: $214.00 in the ledger.
+
+**Hugging Face Jobs: GRPO training and on-policy sampling.**
+- GRPO on 1x H200; sampling on 2x H200 with stock vLLM 0.32.0 (`modal/hf_sample_job.sh`).
+- The Halo vLLM image could not be pulled there (Amazon ECR Public, HTTP 429), so sampling used the stock image. That
+  needed `COPYFILE_DISABLE=1 --no-mac-metadata` (macOS `._*` files changed the isolation checker's hash) and a `git`
+  install for the scorer. Stock-vLLM numbers are never compared with Modal numbers: round 1 scored lower on dev there.
+- Spend: $136.04 of $150 in credits, 21 jobs.
+
+**Nebius Token Factory.**
+- Round 1's GRPO groups: base Lightning's own thinking-on answers on training tasks, with sampled token ids returned;
+  only answers whose ids are the canonical encoding of the text became rows, each re-rendered and checked token for
+  token (`check_grpo_thinking.py`).
+- Earlier: the teacher arms (Kimi-K3.1-Pro, gpt-oss-120b) and Lightning resampling, none in the submitted model.
+- Later: Nemotron 3 Super answers and probes of Super and Ultra, used only as hints for the rationalization trial.
+
+**Brev: in-distribution sampling and its dev eval.**
+- Nebius-provider 1x H200 boxes running Halo's vLLM image (tensor parallel 1; `modal/brev_sample.sh`): debounce
+  sampling, the rationalization runs and the in-distribution model's dev eval.
+- What went wrong: two providers failed to provision, Docker 29 rejects one-character container names, a 600 s
+  request timeout is too short for a 32k answer on one GPU, stale stop timers stopped boxes mid-run, and restarted
+  boxes came back unhealthy.
+- Spend: about $91 of $100 in credits (estimate).
+
+**Hugging Face Hub.**
+- The public model was copied server-side from the private save repo, shard by shard, and size-checked before going
+  public.
+- The dataset holds the SFT rows, the round-1 groups, every scored answer (pinned by sha256 in
+  `results/answers/sources.json`) and the trial manifests.
 
 ## Third-party materials
 

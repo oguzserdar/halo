@@ -36,12 +36,15 @@ def renderer(template_path: Path):
 
 def records(runs):
     out = {}
-    for run in runs:
-        for name in ("accepted.jsonl", "lightning.jsonl"):
-            with open(run / name) as f:
+    for run in runs:  # a Nebius sampler folder, or one annotated vLLM sample_completions file
+        for name in ((run,) if run.is_file() else (run / "accepted.jsonl", run / "lightning.jsonl")):
+            with open(name) as f:
                 for line in f:
                     c = json.loads(line)
                     out.setdefault(c["completion_id"], c)
+                    if run.is_file():  # one n=1 run per try (build_grpo_indist.py): ids carry the run seed
+                        seed = json.loads(Path(str(run) + ".settings.json").read_text())["seed"]
+                        out.setdefault(f"{c['completion_id']}@seed{seed}", c)
     return out
 
 
@@ -66,22 +69,45 @@ def main():
     rows = [json.loads(line) for line in a.rows.read_text().splitlines()]
     if hashlib.sha256(a.rows.read_bytes()).hexdigest() != manifest["summary"]["rows_sha256"]:
         sys.exit("rows sha256 is not the manifest's")
-    taskset = load_taskset(manifest["summary"]["taskset"])
+    tasksets = {}  # one task set for the whole file, or one per row (build_grpo_indist.py)
+
+    def taskset_of(line):
+        name = line.get("taskset") or manifest["summary"]["taskset"]
+        return tasksets.setdefault(name, load_taskset(name))
     recs = records(a.run)
     header = tok.encode(HEADER, add_special_tokens=False).ids
     bad, checked = [], 0
     for row, line in zip(rows, manifest["rows"], strict=True):
-        if row["prompt"] != task_messages(taskset.get(line["task_id"])):
+        if row["prompt"] != task_messages(taskset_of(line).get(line["task_id"])):
             bad.append((line["row"], "prompt is not the task's"))
             continue
-        if any(r not in (0.0, 1.0) for r in row["rewards"]) or row["rewards"] != line["rewards"]:
-            bad.append((line["row"], "rewards not binary or not the manifest's"))
+        binary = line.get("binary", row["rewards"])
+        if any(r not in (0.0, 1.0) for r in binary) or row["rewards"] != line["rewards"]:
+            bad.append((line["row"], "verdicts not binary or rewards not the manifest's"))
+        elif "binary" in line:  # round 3 length term, recomputed here on its own
+            lo, hi = min(line["tokens"]), max(line["tokens"])
+            want = []
+            for t, b, d in zip(line["tokens"], binary, line["decl"], strict=True):
+                lam = 0.5 - (t - lo) / (hi - lo) if hi > lo else 0.0
+                want.append(round(1.0 + lam, 4) if b == 1.0 else (-0.5 if d else round(min(0.0, lam), 4)))
+            if want != row["rewards"]:
+                bad.append((line["row"], "shaped rewards do not follow the length term"))
         prompt_text = render(row["prompt"])
         prompt_ids = tok.encode(prompt_text, add_special_tokens=False).ids
         checks = line.get("token_checks") or ["ids"] * len(line["completion_ids"])
-        for comp, cid, reward, how in zip(row["completions"], line["completion_ids"], row["rewards"], checks, strict=True):
-            c = recs.get(cid)
-            if c is None or comp[0]["content"] != "<think>\n" + c["emitted_text"]:
+        for comp, cid, reward, how in zip(row["completions"], line["completion_ids"], binary, checks, strict=True):
+            c = recs.get(cid.split("#")[0])
+            text = comp[0]["content"][len("<think>\n"):] if comp[0]["content"].startswith("<think>\n") else None
+            if how == "truncated":  # budget-truncated pass: a prefix of the record's own thinking + its own answer
+                if c is None or text is None or "</think>" not in text or "</think>" not in c["emitted_text"]:
+                    bad.append((cid, "truncated pass without its record"))
+                    continue
+                t_think, t_tail = text.split("</think>", 1)
+                r_think, r_tail = c["emitted_text"].split("</think>", 1)
+                if t_tail != r_tail or not r_think.startswith(t_think.rstrip("\n")) or len(t_think) >= len(r_think):
+                    bad.append((cid, "truncated pass is not a prefix of its record's thinking plus its answer"))
+                    continue
+            elif c is None or comp[0]["content"] != "<think>\n" + c["emitted_text"]:
                 bad.append((cid, "completion is not its record's emitted text"))
                 continue
             full = render(row["prompt"] + comp)
@@ -98,7 +124,9 @@ def main():
                 continue
             got = whole[:a.max_completion_length]
             sampled = list(c["completion_token_ids"])
-            if how == "text":  # a non-canonical turn: Halo trains its text's canonical encoding (+ <|im_end|> if closed)
+            if how == "truncated":
+                sampled = tok.encode(text, add_special_tokens=False).ids + sampled[len(sampled) - 1:]
+            elif how == "text":  # a non-canonical turn: Halo trains its text's canonical encoding (+ <|im_end|> if closed)
                 sampled = tok.encode(c["emitted_text"], add_special_tokens=False).ids + sampled[len(sampled) - 1:] \
                     if c.get("finish_reason") == "stop" else tok.encode(c["emitted_text"], add_special_tokens=False).ids
             want = (header + sampled)[:a.max_completion_length]

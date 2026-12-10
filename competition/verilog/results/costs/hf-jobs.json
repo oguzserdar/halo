@@ -1,0 +1,195 @@
+{
+ "source": "hf jobs ps -a (Hugging Face Jobs API), 10 Dec 2026; usd = running_secs x flavor list price",
+ "jobs": [
+  {
+   "job": "6b19095f6c85904311538cb3",
+   "created_at": "2026-12-09T07:55:11.502000+00:00",
+   "flavor": "h200",
+   "status": "ERROR",
+   "running_secs": 1197,
+   "usd_per_hour": 5.0,
+   "usd": 1.66
+  },
+  {
+   "job": "6b190ea96c85904311539788",
+   "created_at": "2026-12-09T08:17:45.062000+00:00",
+   "flavor": "h200",
+   "status": "COMPLETED",
+   "running_secs": 19,
+   "usd_per_hour": 5.0,
+   "usd": 0.03
+  },
+  {
+   "job": "6b190ef9126924c4c8527e9f",
+   "created_at": "2026-12-09T08:19:05.826000+00:00",
+   "flavor": "h200",
+   "status": "COMPLETED",
+   "running_secs": 268,
+   "usd_per_hour": 5.0,
+   "usd": 0.37
+  },
+  {
+   "job": "6b1921c7126924c4c85290e3",
+   "created_at": "2026-12-09T09:39:19.195000+00:00",
+   "flavor": "h200",
+   "status": "COMPLETED",
+   "running_secs": 5317,
+   "usd_per_hour": 5.0,
+   "usd": 7.38
+  },
+  {
+   "job": "6b1937086c8590431153bdd0",
+   "created_at": "2026-12-09T11:10:00.837000+00:00",
+   "flavor": "h200x2",
+   "status": "ERROR",
+   "running_secs": 0,
+   "usd_per_hour": 10.0,
+   "usd": 0.0
+  },
+  {
+   "job": "6b193789126924c4c8529f9c",
+   "created_at": "2026-12-09T11:12:09.196000+00:00",
+   "flavor": "h200x2",
+   "status": "ERROR",
+   "running_secs": 0,
+   "usd_per_hour": 10.0,
+   "usd": 0.0
+  },
+  {
+   "job": "6b19942227757469b9702168",
+   "created_at": "2026-12-09T17:47:14.603000+00:00",
+   "flavor": "h200x2",
+   "status": "ERROR",
+   "running_secs": 41,
+   "usd_per_hour": 10.0,
+   "usd": 0.11
+  },
+  {
+   "job": "6b1994e227757469b97021f4",
+   "created_at": "2026-12-09T17:50:26.345000+00:00",
+   "flavor": "cpu-basic",
+   "status": "COMPLETED",
+   "running_secs": 14,
+   "usd_per_hour": null,
+   "usd": 0.0
+  },
+  {
+   "job": "6b19955c27757469b970224c",
+   "created_at": "2026-12-09T17:52:28.072000+00:00",
+   "flavor": "h200x2",
+   "status": "ERROR",
+   "running_secs": 57,
+   "usd_per_hour": 10.0,
+   "usd": 0.16
+  },
+  {
+   "job": "6b1995d227757469b97022cb",
+   "created_at": "2026-12-09T17:54:26.766000+00:00",
+   "flavor": "h200x2",
+   "status": "COMPLETED",
+   "running_secs": 435,
+   "usd_per_hour": 10.0,
+   "usd": 1.21
+  },
+  {
+   "job": "6b1997ca521aa6716e04a506",
+   "created_at": "2026-12-09T18:02:50.907000+00:00",
+   "flavor": "h200x2",
+   "status": "COMPLETED",
+   "running_secs": 3666,
+   "usd_per_hour": 10.0,
+   "usd": 10.18
+  },
+  {
+   "job": "6b19a8a5521aa6716e04bc5d",
+   "created_at": "2026-12-09T19:14:45.757000+00:00",
+   "flavor": "h200",
+   "status": "COMPLETED",
+   "running_secs": 1830,
+   "usd_per_hour": 5.0,
+   "usd": 2.54
+  },
+  {
+   "job": "6b19b1b5521aa6716e04d908",
+   "created_at": "2026-12-09T19:53:25.922000+00:00",
+   "flavor": "h200x2",
+   "status": "ERROR",
+   "running_secs": 361,
+   "usd_per_hour": 10.0,
+   "usd": 1.0
+  },
+  {
+   "job": "6b19b579521aa6716e04e16e",
+   "created_at": "2026-12-09T20:09:29.033000+00:00",
+   "flavor": "h200x2",
+   "status": "COMPLETED",
+   "running_secs": 3602,
+   "usd_per_hour": 10.0,
+   "usd": 10.01
+  },
+  {
+   "job": "6b19b90827757469b970634e",
+   "created_at": "2026-12-09T20:24:40.344000+00:00",
+   "flavor": "h200x2",
+   "status": "ERROR",
+   "running_secs": 12094,
+   "usd_per_hour": 10.0,
+   "usd": 33.59
+  },
+  {
+   "job": "6b19b90927757469b9706350",
+   "created_at": "2026-12-09T20:24:41.331000+00:00",
+   "flavor": "h200x2",
+   "status": "COMPLETED",
+   "running_secs": 3517,
+   "usd_per_hour": 10.0,
+   "usd": 9.77
+  },
+  {
+   "job": "6b19bd62521aa6716e04f4dc",
+   "created_at": "2026-12-09T20:43:14.715000+00:00",
+   "flavor": "h200x2",
+   "status": "COMPLETED",
+   "running_secs": 920,
+   "usd_per_hour": 10.0,
+   "usd": 2.56
+  },
+  {
+   "job": "6b19d9ec521aa6716e054105",
+   "created_at": "2026-12-09T22:45:00.804000+00:00",
+   "flavor": "h200x2",
+   "status": "ERROR",
+   "running_secs": 3158,
+   "usd_per_hour": 10.0,
+   "usd": 8.77
+  },
+  {
+   "job": "6b19d9ed521aa6716e054109",
+   "created_at": "2026-12-09T22:45:01.680000+00:00",
+   "flavor": "h200x2",
+   "status": "ERROR",
+   "running_secs": 5760,
+   "usd_per_hour": 10.0,
+   "usd": 16.0
+  },
+  {
+   "job": "6b19d9ee521aa6716e05410e",
+   "created_at": "2026-12-09T22:45:02.754000+00:00",
+   "flavor": "h200x2",
+   "status": "ERROR",
+   "running_secs": 5758,
+   "usd_per_hour": 10.0,
+   "usd": 15.99
+  },
+  {
+   "job": "6b1a9529521aa6716e079ee9",
+   "created_at": "2026-12-10T12:03:53.858000+00:00",
+   "flavor": "h200",
+   "status": "COMPLETED",
+   "running_secs": 10591,
+   "usd_per_hour": 5.0,
+   "usd": 14.71
+  }
+ ],
+ "total_usd": 136.04
+}

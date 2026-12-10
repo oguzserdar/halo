@@ -1,0 +1,219 @@
+"""Debouncer, extended space (owner, 9 Dec; in-distribution training items only): the output takes the input's value
+once the input has been stable for K samples, with a press threshold K_rise (to 1) and a release threshold K_fall
+(to 0) that are either equal and long (9 to 16) or differ (2 to 8 each), and optionally an enable input: an edge with
+the enable low takes no sample, so it neither counts nor breaks a run. Optionally a one-cycle pulse when the output
+rises, falls or changes. No parameter set here is a plain debounce item (K_rise = K_fall <= 8 without enable), so
+none repeats a dev or official function by construction; funcdedupe still checks every item. Held out: never
+generated for the family-transfer training.
+"""
+
+from vgen.items import STATE_OUTPUTS, Item, identity
+
+NAME = "debouncex"
+HELDOUT = True
+EDGES = ("none", "rise", "fall", "both")
+
+
+def draw(rng, region):
+    if rng.choice([False, True]):
+        k = rng.randrange(9, 17)
+        kr = kf = k
+    else:
+        kr, kf = rng.sample(range(2, 9), 2)
+    return {"k_rise": kr, "k_fall": kf, "enable": rng.choice([False, True]), "reset_value": rng.choice([0, 1]),
+            "reset_low": rng.choice([False, True]), "edge": rng.choice(EDGES)}
+
+
+def _fires(edge, old, new):
+    return int(old != new and (edge == "both" or (edge == "rise") == (new == 1)))
+
+
+def golden_run(p, plan):
+    """plan: [(reset_active, enable, sample)] -> [(q, pulse)] after each clock edge."""
+    q, pulse, hist, out = p["reset_value"], 0, [], []
+    kmax = max(p["k_rise"], p["k_fall"])
+    for reset, en, x in plan:
+        if reset:
+            q, pulse, hist = p["reset_value"], 0, []
+        elif p["enable"] and not en:
+            pulse = 0
+        else:
+            hist = (hist + [x])[-kmax:]
+            k = p["k_rise"] if x == 1 else p["k_fall"]
+            new = x if len(hist) >= k and all(h == x for h in hist[-k:]) else q
+            pulse = _fires(p["edge"], q, new) if p["edge"] != "none" else 0
+            q = new
+        out.append((q, pulse))
+    return out
+
+
+def rtl(p, module, ports, bug=None):
+    rst, x, q, pl, en = ports
+    kr, kf = p["k_rise"], p["k_fall"]
+    if bug == "swap_k":
+        kr, kf = kf, kr
+    cw = max(kr, kf).bit_length()
+    delta = {"count_long": 1, "count_short": -1}.get(bug, 0)
+    lim_r, lim_f = kr - 1 + delta, kf - 1 + delta
+    active = f"!{rst}" if p["reset_low"] != (bug == "reset_polarity") else rst
+    rv = p["reset_value"] ^ (bug == "reset_value")
+    clear_cnt = "" if bug == "reset_keeps_count" else f" cnt <= {cw}'d0;"
+    same = "" if bug == "no_clear" else f"cnt <= {cw}'d0;"
+    edge = p["edge"]
+    has_pulse = edge != "none"
+    if bug == "pulse_edge":
+        edge = {"rise": "fall", "fall": "rise", "both": "rise"}[edge]
+    fire = {"rise": f"{x}", "fall": f"!{x}", "both": "1'b1"}.get(edge, "")
+    pulse_rst = f" {pl} <= 1'b0;" if has_pulse else ""
+    pulse_idle = f"      {pl} <= 1'b0;\n" if has_pulse else ""
+    pulse_set = f" {pl} <= {fire};" if has_pulse else ""
+    if bug == "pulse_level":
+        pulse_rst, pulse_idle, pulse_set = "", "", ""
+    gate = p["enable"] and bug != "ignore_enable"
+    body = [
+        pulse_idle + f"      if ({x} == {q}) begin {same} end",
+        f"      else if (cnt == ({x} ? {cw}'d{lim_r} : {cw}'d{lim_f})) begin {q} <= {x}; cnt <= {cw}'d0;{pulse_set} end",
+        "      else cnt <= cnt + 1'b1;",
+    ]
+    if gate:
+        off = f"cnt <= {cw}'d0;" if bug == "enable_breaks_run" else ""
+        idle = f" {pl} <= 1'b0;" if has_pulse and bug != "pulse_level" else ""
+        body = [f"      if (!{en}) begin{idle} {off} end", "      else begin"] + ["  " + b for b in body] + ["      end"]
+    lines = [f"  reg [{cw - 1}:0] cnt;", "  always @(posedge clk) begin",
+             f"    if ({active}) begin {q} <= 1'b{rv};{clear_cnt}{pulse_rst} end", "    else begin", *body,
+             "    end", "  end"]
+    if bug == "pulse_level":
+        lines.append(f"  always @* {pl} = {'!' if edge == 'fall' else ''}{q};")
+    ins = f"    input {rst},\n" + (f"    input {en},\n" if p["enable"] else "") + f"    input {x},\n"
+    outs = f"    output reg {q}" + (f",\n    output reg {pl}" if has_pulse else "")
+    return f"module {module} (\n    input clk,\n{ins}{outs}\n);\n" + "\n".join(lines) + "\nendmodule\n"
+
+
+def bugs(p):
+    out = ["count_long", "count_short", "no_clear", "reset_value", "reset_polarity", "reset_keeps_count"]
+    if p["k_rise"] != p["k_fall"]:
+        out.append("swap_k")
+    if p["enable"]:
+        out += ["ignore_enable", "enable_breaks_run"]
+    return out + (["pulse_edge", "pulse_level"] if p["edge"] != "none" else [])
+
+
+PULSE = {"rise": "goes from 0 to 1", "fall": "goes from 1 to 0", "both": "changes value (in either direction)"}
+
+
+def _thresholds(p, q):
+    if p["k_rise"] == p["k_fall"]:
+        return f"{p['k_rise']} consecutive samples"
+    return (f"{p['k_rise']} consecutive samples of 1 to switch `{q}` to 1 and {p['k_fall']} consecutive samples of 0 "
+            f"to switch it to 0")
+
+
+PHRASES = (
+    "Behaviour: `{x}` is a noisy input sampled on rising edges of `clk`{en_take}. The registered output `{q}` changes "
+    "to a value v only on a sampling edge at which the last samples, this one included and all since the last reset, "
+    "are v for {thr}, while `{q}` was not v; otherwise `{q}` keeps its value. Shorter runs (glitches) are "
+    "ignored.{en_rule}{pulse} `{rst}` is a synchronous reset, active {lvl}: on a rising edge where it is active, `{q}` "
+    "becomes {rv}{pulse_rst} and every sample taken before is forgotten.",
+    "Build a debouncer with thresholds of {thr}. On each rising edge of `clk`{en_take} the circuit samples `{x}`. "
+    "Output `{q}` (a register) takes the sampled value v at the sampling edge where the most recent samples since "
+    "reset, including the current one, are all v for that many samples; at every other edge it holds.{en_rule}"
+    "{pulse} Reset `{rst}` is synchronous and active {lvl}; it sets `{q}` to {rv}{pulse_rst} and clears the sample "
+    "history.",
+    "Sequential circuit, rising edge of `clk`. `{q}` is a filtered copy of `{x}`: it only switches after the input "
+    "has held the new value for {thr} (the switching sample counts as the last one; samples before the last reset "
+    "do not count).{en_rule}{pulse} `{rst}` (synchronous, active {lvl}) forces `{q}` to {rv}{pulse_rst} and discards "
+    "the samples seen so far.",
+)
+
+
+def _example(p, rng):
+    """From reset: a glitch, a run long enough to switch, then a run back (with an enable-low gap when enabled)."""
+    rv = p["reset_value"]
+    k_away = p["k_rise"] if rv == 0 else p["k_fall"]
+    k_back = p["k_fall"] if rv == 0 else p["k_rise"]
+    steps = [(1, 1 - rv)] * (k_away - 1) + [(1, rv)] + [(1, 1 - rv)] * (k_away - 1)
+    if p["enable"]:
+        steps += [(0, rv)]  # enable low: ignored
+    steps += [(1, 1 - rv)] * 2 + [(1, rv)] * (k_back + 1)
+    outs = golden_run(p, [(1, 1, rng.getrandbits(1))] + [(0, e, x) for e, x in steps])
+    return steps, outs[1:]
+
+
+def _plan(p, rng, cycles, reset_on):
+    kr, kf = p["k_rise"], p["k_fall"]
+
+    def en():
+        return 0 if p["enable"] and rng.random() < 0.15 else 1
+
+    other = 1 - p["reset_value"]
+    k_other = kr if other == 1 else kf
+
+    def interrupted():
+        return ([(1, 1, other)] + [(0, 1, other)] * rng.randrange(1, k_other) + [(1, 1, other)]
+                + [(0, 1, other)] * (k_other + 1))
+
+    plan = [(1, 1, rng.getrandbits(1)), (1, 1, rng.getrandbits(1))]
+    plan += [(0, en(), rng.getrandbits(1)) for _ in range(rng.randrange(2, 6))] + interrupted()
+    v = rng.getrandbits(1)
+    while len(plan) < cycles:
+        r = rng.random()
+        if r < 0.03:
+            plan.append((1, 1, rng.getrandbits(1)))
+            continue
+        if r < 0.08:
+            plan += interrupted()
+            continue
+        v = 1 - v if rng.random() < 0.8 else v
+        k = kr if v == 1 else kf
+        if r < 0.4:
+            run = rng.randrange(1, k)
+        elif r < 0.65:
+            run = k + rng.choice([-1, 0, 0, 1])
+        else:
+            run = rng.randrange(k, 2 * k + 3)
+        plan += [(0, en(), v) for _ in range(run)]
+    return [(reset, e, x, reset_on if reset else 1 - reset_on) for reset, e, x in plan[:cycles]]
+
+
+def build(p, surface, stimulus, module_name):
+    ports = surface.choice([("rst", "din", "q", "edge_pulse", "en"), ("reset", "raw", "clean", "changed", "enable"),
+                            ("clr", "sig_in", "sig_out", "evt", "ce")])
+    rst, x, q, pl, en = ports
+    if p["reset_low"]:
+        rst = rst + "_n"
+        ports = (rst, x, q, pl, en)
+    module = module_name(surface, identity(NAME, p))
+    has_pulse = p["edge"] != "none"
+    pulse = (f" A second registered output `{pl}` is updated on the same edges: it becomes 1 on an edge at which `{q}` "
+             f"{PULSE[p['edge']]} and 0 on every other edge, so it is high for one cycle, together with the new `{q}`."
+             if has_pulse else "")
+    en_take = f" where `{en}` is 1" if p["enable"] else ""
+    en_rule = (f" An edge where `{en}` is 0 takes no sample: it does not count towards a run and does not break one, "
+               f"and `{q}` holds." + (f" `{pl}` is 0 on such an edge." if has_pulse else "")) if p["enable"] else ""
+    steps, outs = _example(p, stimulus)
+    trace = ("Example (starting right after a reset edge): on successive edges "
+             + (f"`{en}`,`{x}` = " + " ".join(f"{e},{xv}" for e, xv in steps) if p["enable"]
+                else f"`{x}` = " + " ".join(str(xv) for _, xv in steps))
+             + f" gives `{q}` after each of those edges = " + " ".join(str(o[0]) for o in outs)
+             + (f" and `{pl}` = " + " ".join(str(o[1]) for o in outs) if has_pulse else "") + ".")
+    spec = (f"Write a synthesizable Verilog module named `{module}`.\n\nPorts:\n- input        clk\n"
+            f"- input        {rst}\n" + (f"- input        {en}\n" if p["enable"] else "")
+            + f"- input        {x}\n- output       {q}\n" + (f"- output       {pl}\n" if has_pulse else "") + "\n"
+            + surface.choice(PHRASES).format(x=x, q=q, rst=rst, thr=_thresholds(p, q), rv=p["reset_value"],
+                                             lvl="low" if p["reset_low"] else "high", pulse=pulse, en_take=en_take,
+                                             en_rule=en_rule, pulse_rst=f" and `{pl}` to 0" if has_pulse else "")
+            + "\n\n" + trace + "\n\n" + STATE_OUTPUTS + "\n")
+    reset_on = 0 if p["reset_low"] else 1
+
+    def cycles(n):
+        plan = _plan(p, stimulus, n, reset_on)
+        res = golden_run(p, [(reset, e, xv) for reset, e, xv, _ in plan])
+        return [({rst: level, **({en: e} if p["enable"] else {}), x: xv},
+                 {q: qv, **({pl: pv} if has_pulse else {})})
+                for (_, e, xv, level), (qv, pv) in zip(plan, res, strict=True)]
+
+    return Item(family=NAME, params=p, kind="seq", reset=(rst, reset_on, "sync"), module=module,
+                inputs=[(rst, 1)] + ([(en, 1)] if p["enable"] else []) + [(x, 1)],
+                outputs=[(q, 1)] + ([(pl, 1)] if has_pulse else []), vectors=cycles(360), spec=spec,
+                ref=rtl(p, module, ports), mutants={b: rtl(p, module, ports, b) for b in bugs(p)},
+                big_vectors=cycles(3000), moore=True)

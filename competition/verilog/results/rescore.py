@@ -120,6 +120,10 @@ def main():
     grpo["official_cut_at_max_tokens"] = [sum(v["cut"] for v in r.values()) for r in runs("grpo176", "official")]
     grpo["dev_s1234_pass"] = sum(v["pass"] for v in res["grpo176-dev-s1234"].values())
     report["grpo176"] = grpo
+    # Trials after round 1, not submitted (dev seed 1234 only): GRPO round 2 checkpoint 60, in-distribution checkpoint 312
+    report["trials_dev_s1234"] = {m: {"pass": sum(v["pass"] for v in res[f"{m}-dev-s1234"].values()),
+                                      "cut_at_max_tokens": sum(v["cut"] for v in res[f"{m}-dev-s1234"].values())}
+                                  for m in ("grpor2step60", "indist312")}
     per_family = {}
     for split in ("dev", "official"):
         for f in sorted(set(fam[split].values())):
