@@ -1,7 +1,13 @@
 # One-pass tokenize and pack for raw-text bakes
 
-This entry makes Halo tokenize and pack a raw-text dataset in one pass instead of two. On the reference row, on a B200
-node, the base bakes 4,120.7 rows/s and the change bakes 7,720.2 rows/s, 1.87x.
+**One-pass bake: 1.87x over Halo base, full launch 41.8 s to 30.6 s.**
+
+On the reference row, on a B200 node, Halo's base bakes 4,120.7 rows/s and this change bakes 7,720.2 rows/s (3
+interleaved repeats per side; launch times are medians). Halo tokenizes and packs a raw-text dataset in one pass
+instead of two, with the same TRL packer.
+
+The change is small: 3 source files in `halo/` (+428/−4), one docs page (+30/−1) and a 646-line CPU test
+(`git diff --numstat 2e91de0e HEAD -- . ':!competition'`).
 
 Team lead: @oguzserdar. Track opt-gpt-oss, reference row `gpt-oss-20b-data-processing-cpu16`, Halo base `2e91de0e3aab`,
 branch `opt-gpt-oss-fused-bake`.
