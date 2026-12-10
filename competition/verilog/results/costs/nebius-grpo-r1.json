@@ -1,0 +1,31 @@
+{
+ "source": "Nebius Token Factory per-run billing records of the base-model Lightning runs behind the round-1 GRPO groups (archived on the Modal volume halo-chip-g:/archive/chip-local/nebius-grpo-sources)",
+ "runs": {
+  "lightning-train600-n4": {
+   "usd": 6.1946,
+   "source": "lightning-train600-n4/summary.json total_usd"
+  },
+  "lightning-train600-extra4": {
+   "usd": 0.8453,
+   "source": "lightning-train600-extra4/summary.json total_usd"
+  },
+  "lightning-pool720-n4": {
+   "usd": 12.9153,
+   "source": "lightning-pool720-n4/summary.json total_usd"
+  },
+  "lightning-pool720-extra4": {
+   "usd": 4.6825,
+   "source": "lightning-pool720-extra4/summary.json total_usd"
+  },
+  "long7-train600-n4": {
+   "usd": 3.0173,
+   "source": "long7-train600-n4/summary.json total_usd"
+  },
+  "long7-pool-n4": {
+   "usd": 8.4092,
+   "source": "long7-pool-n4/lightning.jsonl.ledger.jsonl, sum of charged"
+  }
+ },
+ "lightning_resampling_usd": 24.64,
+ "long_family_usd": 11.43
+}

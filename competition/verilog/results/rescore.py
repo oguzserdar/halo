@@ -43,11 +43,13 @@ def families(split: str) -> dict:
 def judge(answer: dict) -> dict:
     content = answer.get("content") or ""
     cut = answer.get("finish_reason") == "length"
-    out = {"cut": cut, "tokens": answer.get("completion_tokens"), "pass": False, "fixed_pass": False}
+    out = {"cut": cut, "tokens": answer.get("completion_tokens"), "pass": False, "fixed_pass": False,
+           "compile_fail": False}
     if cut or not content:
         return out
     verdict = score.score(answer["task_dir"], content)
     out["pass"] = out["fixed_pass"] = verdict.get("reward") == 1.0
+    out["compile_fail"] = verdict.get("status") == "compile_fail"
     if verdict.get("status") == "compile_fail":
         full = score.score(answer["task_dir"], content, full_log=True)
         fixed, _, _ = train_intake.repaired_answer(content, full["module"], full.get("compile_log") or full.get("reason") or "")
@@ -65,7 +67,7 @@ def load(name: str, split: str, fam: dict) -> dict:
         out[answer["task"]] = judge(answer)
     if split == "train":  # a probe of chosen training questions: only the tasks it asked
         return out
-    missing = {"cut": False, "tokens": None, "pass": False, "fixed_pass": False, "missing": True}
+    missing = {"cut": False, "tokens": None, "pass": False, "fixed_pass": False, "compile_fail": False, "missing": True}
     return {task: out.get(task, missing) for task in fam}
 
 
@@ -91,7 +93,13 @@ def main():
         report["runs"][name] = {"tasks": len(r), "answers": sum(not v.get("missing") for v in r.values()),
                                 "pass": sum(v["pass"] for v in r.values()),
                                 "pass_with_declaration_fix": sum(v["fixed_pass"] for v in r.values()),
-                                "cut_at_max_tokens": sum(v["cut"] for v in r.values())}
+                                "cut_at_max_tokens": sum(v["cut"] for v in r.values()),
+                                "compile_fail": sum(v["compile_fail"] for v in r.values()),
+                                "compiles_but_fails": sum(not v["pass"] and not v["cut"] and not v["compile_fail"]
+                                                          and not v.get("missing") and v["tokens"] is not None
+                                                          for v in r.values()),
+                                "median_completion_tokens": statistics.median(
+                                    v["tokens"] for v in r.values() if v["tokens"] is not None)}
 
     def runs(model, split):
         return [res[f"{model}-{split}-s{s}"] for s in SEEDS[split]]
@@ -119,6 +127,20 @@ def main():
     grpo["official_mean_pass"] = round(statistics.fmean(grpo["official_per_seed"]), 2)
     grpo["official_cut_at_max_tokens"] = [sum(v["cut"] for v in r.values()) for r in runs("grpo176", "official")]
     grpo["dev_s1234_pass"] = sum(v["pass"] for v in res["grpo176-dev-s1234"].values())
+    # Same mechanical declaration repair on every model (measurement only, not the eval)
+    for ref in ("base", "v3full158"):
+        diffs = [statistics.fmean(m[t]["fixed_pass"] - b[t]["fixed_pass"] for m, b in zip(runs("grpo176", "official"),
+                                                                                         runs(ref, "official")))
+                 for t in fam["official"]]
+        grpo[f"repaired_official_vs_{ref}"] = {"tasks": len(diffs), **bootstrap(diffs)}
+    grpo["repaired_official_mean_pass"] = {m: round(statistics.fmean(sum(v["fixed_pass"] for v in r.values())
+                                                                    for r in runs(m, "official")), 2)
+                                           for m in ("base", "v3full158", "grpo176")}
+    grpo["official_per_family_3_seeds"] = {
+        f: {"answers": 3 * sum(x == f for x in fam["official"].values()),
+            **{m: sum(r[t]["pass"] for r in runs(m, "official") for t, x in fam["official"].items() if x == f)
+               for m in ("base", "v3full158", "grpo176")}}
+        for f in sorted(set(fam["official"].values()))}
     report["grpo176"] = grpo
     # Trials after round 1, not submitted (dev seed 1234 only): GRPO round 2 checkpoint 60, in-distribution checkpoint 312, part B
     report["trials_dev_s1234"] = {m: {"pass": sum(v["pass"] for v in res[f"{m}-dev-s1234"].values()),

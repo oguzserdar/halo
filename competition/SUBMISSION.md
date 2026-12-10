@@ -50,7 +50,7 @@ transfer. Two stages:
 
 ## Result
 
-Official set (200 tasks; base and the chosen model only), seeds 1234, 2234, 3234: base 85, 87, 86 (mean 86.0),
+Official set (200 tasks; scored only on base, the SFT model and the submitted model, each after it was chosen on dev), seeds 1234, 2234, 3234: base 85, 87, 86 (mean 86.0),
 submitted model 104, 96, 98 (mean 99.3); paired bootstrap per task +0.067 [+0.017, +0.117]. Dev (213 tasks, used for
 choosing) seed 1234: base 102, submitted model 121. Thinking on, temperature 1.0, top_p 0.95, 32768 max tokens, one
 answer per task, frozen in `eval/FROZEN_SETTINGS.json`.
@@ -96,7 +96,8 @@ The tasks, generator, benches and grader are our own; no task text comes from an
 
 ## Limits
 
-GRPO raised the share of answers cut at 32768 tokens (official 122 of 600, against 82 of 599 for the SFT model): the
+With the same declaration repair applied to every model (a measurement, not the eval), base scores 98.0, the SFT
+model 107.3 and the submitted model 105.7: the GRPO step gains nothing over SFT beyond that habit. GRPO raised the share of answers cut at 32768 tokens (official 122 of 600, against 82 of 599 for the SFT model): the
 gain is correctness, not shorter thinking. Against the SFT model alone the official interval touches zero (+0.040
 [-0.002, +0.082]). Dev chose among arms that each ran once. The general-ability check ran on the base model only. Two
 later trials (GRPO round 2, an in-distribution model) lost on dev and are not submitted. The writeup
