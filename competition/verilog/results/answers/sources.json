@@ -223,5 +223,10 @@
   "raw_file": "trials/answers/grpor2step60-dev-s1234.jsonl",
   "raw_sha256": "fae0e2e78e32167b62ffcdd87825a18e924a87df4377b5f1c4c654d10f767371",
   "answers": 213
+ },
+ "partb-dev-s1234": {
+  "raw_file": "trials/answers/partb-dev-s1234.jsonl",
+  "raw_sha256": "b06ba66bbd3b19c7aa62e29aaf9f3f5e650e4b962ba9150a5a8a43060ebda053",
+  "answers": 213
  }
 }

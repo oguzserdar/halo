@@ -1,5 +1,5 @@
 {
- "source": "hf jobs ps -a (Hugging Face Jobs API), 10 Dec 2026; usd = running_secs x flavor list price",
+ "source": "hf jobs ps -a (Hugging Face Jobs API), 10 Dec 2026; usd = running_secs x flavor list price; part B job added from hf jobs inspect",
  "jobs": [
   {
    "job": "6b19095f6c85904311538cb3",
@@ -189,7 +189,16 @@
    "running_secs": 10591,
    "usd_per_hour": 5.0,
    "usd": 14.71
+  },
+  {
+   "job": "6b1ae70f7e960a4a63339a1c",
+   "created_at": "2026-12-10T17:53:00+00:00",
+   "flavor": "h200",
+   "status": "COMPLETED",
+   "running_secs": 5917,
+   "usd_per_hour": 5.0,
+   "usd": 8.22
   }
  ],
- "total_usd": 136.04
+ "total_usd": 144.26
 }

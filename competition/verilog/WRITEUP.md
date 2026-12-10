@@ -13,9 +13,16 @@ never trained on).
   - every scored answer.
 - **Code:** [github.com/oguzserdar/halo, branch ft-nemotron-verilog](https://github.com/oguzserdar/halo/tree/ft-nemotron-verilog/competition/verilog).
 
-Track ft-nemotron, White Circle Halo Competition. Team lead: @oguzserdar. The earlier SFT-only model
+Team lead: @oguzserdar · track ft-nemotron
+
+Every dev and official task comes from a circuit family the model never trained on, and every answer is judged by the
+Icarus Verilog simulator against a bench that each task had to earn: its reference design passes, a constant output
+cannot pass, and a set of planted bugs must fail it (`vgen/items.py`). A task counts only if every check passes.
+
+The earlier SFT-only model
 ([oguzserdar/nemotron-lightning-verilog-sft](https://huggingface.co/oguzserdar/nemotron-lightning-verilog-sft),
-official 91.3) is the starting point of the GRPO step; its story follows below as history.
+official 91.3) is the starting point of the GRPO step. Three later trials did not beat the submitted model on dev;
+they are reported in full in *Trials after the submitted model*.
 
 ## The submitted model: one round of offline GRPO on top of SFT
 
@@ -53,51 +60,73 @@ only the model path changed (`modal/plans/evals9`).
 - vs base: +0.067 [+0.017, +0.117]. Unlike the SFT model's official-only interval, this one excludes zero.
 - vs the SFT model: +0.040 [-0.002, +0.082].
 
-**What did not work.**
-- The gain is not shorter thinking: more answers hit the 32,768-token cap. On official that is 122 of 600, against 82
-  of 599 for the SFT model; on dev 44 against 20.
+**Two notes on the submitted model.**
+- Its gain is not shorter thinking: more answers hit the 32,768-token cap (official 122 of 600, against 82 of 599 for
+  the SFT model; dev 44 against 20).
 - Distilling a system prompt of Verilog rules was dropped: in every passing training trace the model cited the prompt
   ("the rules say"), so the traces could not be trained without it.
-- **GRPO round 2** (round-1 model's own answers on training tasks, 60 steps) scored 115 on dev seed 1234, below round
-  1's 121: seqdetect rose from 7 to 14 of 49, but debounce (7 to 3), gray, hamming and randfsm each fell by 3. No
-  official run. Answers: `results/answers/grpor2step60-dev-s1234.jsonl`, scored by `results/rescore.py`
-  (`trials_dev_s1234`).
-- **An in-distribution model was tried and lost.** It is reported here as a negative result.
-  - **Data:**
-    - fresh-seed training items of the test task types (seqdetect, randfsm, and an extended debounce family with long
-      or asymmetric thresholds and an optional enable), with every dev or official functional match removed
-      (funcdedupe; 0 matches left);
-    - the window and edge families (built after looking at dev failures);
-    - round-2 training-family groups.
-  - **Shaping:** a Kimi k1.5-style length term in each group (shorter passes score higher, cut-offs -0.5); verified
-    passes longer than 16,384 tokens kept as budget-truncated copies (thinking cut at a paragraph break 8-12k tokens
-    in, own answer kept); 787 groups (part counts in the dataset's `trials/indist/mix.manifest.json`), 312 GRPO steps
-    from round 1.
-  - **Dev seed 1234: 89** (round 1: 121; base: 102), with **0** answers cut at 32k: absdiff 13/16, debounce 2/38,
-    gray 31/37, hamming 6/19, randfsm 35/54, seqdetect 2/49. It stopped running out of tokens but got fewer answers
-    right; the length term and the truncated passes are the likely cause, untested on their own. No official run.
-    Answers: `results/answers/indist312-dev-s1234.jsonl` (`results/rescore.py`, `trials_dev_s1234`).
-  - **Engine:** this dev ran on one H200 in the same Halo vLLM image (tensor parallel 1 instead of 2).
-- **Rationalization (STaR) rows were not used.** The round-1 model wrote its own reasoning with a verified module as a
-  hint: either a pass of Nemotron 3 Super or Ultra (Nebius, OpenRouter) or the item's reference module. Its passes
-  referred to the hint ("the reference module", "the provided code"), so none could be trained as its own reasoning
-  (row manifest: the dataset's `trials/star/`).
+
+## Trials after the submitted model
+
+Three trials tried to go further. None beat the submitted model on dev, so none got an official run, but each showed
+something specific. Dev seed 1234, tasks passed by family; answers in `results/answers/`, scored by
+`results/rescore.py` (`trials_dev_s1234`):
+
+| | absdiff /16 | debounce /38 | gray /37 | hamming /19 | randfsm /54 | seqdetect /49 | total /213 | cut at 32k |
+|---|---|---|---|---|---|---|---|---|
+| base | 14 | 2 | 32 | 12 | 35 | 7 | 102 | 31 |
+| SFT | 15 | 8 | 32 | 15 | 31 | 9 | 110 | 20 |
+| **submitted (GRPO round 1)** | 14 | 7 | 34 | 18 | 41 | 7 | **121** | 44 |
+| GRPO round 2 | 14 | 3 | 31 | 15 | 38 | 14 | 115 | 42 |
+| in-distribution GRPO | 13 | 2 | 31 | 6 | 35 | 2 | 89 | 0 |
+| part B: teacher SFT + GRPO | 13 | 13 | 31 | 11 | 34 | 11 | 113 | 13 |
+
+- **GRPO round 2** trained the submitted model on its own answers to training questions (60 steps). seqdetect rose
+  from 7 to 14.
+- **In-distribution GRPO** added fresh training items of the test task types (every dev or official functional match
+  removed by funcdedupe), a length term that scores shorter passes higher, and passes truncated to fit the 16k cap:
+  787 groups (dataset `trials/indist/`), 312 steps. Cut-offs fell to 0 and accuracy fell with them, to 89. The
+  length term over all answers is the likely cause; it was not tested on its own.
+- **Part B** first ran SFT (199 steps) on 1,958 verified correct thinking traces for training items of the test task
+  types: the model's own passes plus passes of Nemotron 3 Super (Nebius) and Nemotron 3 Ultra (OpenRouter), each
+  checked by the simulator (verdicts: dataset `trials/partb/teacher-verdicts.json`). Then it ran GRPO in which only
+  passes earn a length bonus and failures score 0 (285 groups, 138 steps; dataset `trials/partb/`). The model is
+  public as a trial:
+  [oguzserdar/nemotron-lightning-verilog-partb](https://huggingface.co/oguzserdar/nemotron-lightning-verilog-partb).
+  Unlike the submitted model, its data includes another model's traces.
+
+**What the trials found.** Counting task by task against the submitted model (tasks gained / lost), beside how much
+the same model moves between two seeds:
+- Verified rows for one family work. Part B's debounce went from 7 to 13 (10 gained, 4 lost), beyond seed noise.
+- Families with no rows in a mix drift down. hamming had no rows in any trial and only fell: 0 gained and 7 lost in
+  part B, 0 / 12 in the in-distribution trial, 1 / 4 in round 2.
+- Most other differences are within noise. Between two seeds of the same model, about 14 randfsm tasks flip each way,
+  and dev totals move by 3 to 5.
+
+**How they were judged.** Each trial was compared on one dev seed against 121, itself the best of several candidates
+on one seed. By that bar 89 is a clear loss; 115 and 113 are not clear either way. The trials' devs ran on one H200
+in the same Halo vLLM image (tensor parallel 1; the submitted model's on two H100s, tensor parallel 2).
+
+**Rationalization rows** were also tried. The submitted model wrote its own reasoning given a verified module as a
+hint, but its passes referred to the hint ("the reference module"), so none were trained as its own reasoning
+(dataset `trials/star/`).
 
 ## The result in one paragraph
 
-The task is writing a Verilog module from a spec, and the Icarus Verilog simulator decides every answer. Training
-used 14 circuit families; every dev and official score here comes from 6 other families the model never trained on
-(gray, randfsm, seqdetect, debounce, hamming, absdiff), and val from 3 more, so any gain is transfer to new kinds of
-circuit. The base model answered 600
-training questions 4 times each with thinking on, the simulator kept the 1,491 answers that pass, and one epoch of
-LoRA SFT on those whole traces (reasoning included) is the submitted model. On the 200-task official set, scored on the
-chosen model only, the base passes 85, 87 and 86 tasks at seeds 1234, 2234 and 3234 and the trained model
-92, 90 and 92: means 86.0 and 91.3, +2.7 points per 100 tasks, 95% interval [-1.67, +6.83]. Every seed went up. On the
-213-task dev set used for choosing, 3 seeds, the base averages 104.0 and the trained model 112.3: +3.9 points
-[+0.16, +7.67]. Pooled over the 413 tasks of both sets the gain is +3.3 points [+0.48, +6.13]; 1.0% of bootstrap
-resamples are at or below zero, though the pool includes dev, the set used for choosing. The gain is small and
-consistent in sign on every seed of both sets; the official set alone does not exclude zero. A mechanical fix for one declaration habit lifts both models by more than training did,
-and the trained model still has the habit.
+The task is writing a Verilog module from a spec, and the Icarus Verilog simulator decides every answer. Training used
+14 circuit families; every dev and official score comes from 6 other families the model never trained on (gray,
+randfsm, seqdetect, debounce, hamming, absdiff), and val from 3 more, so any gain is transfer to new kinds of circuit.
+The submitted model was built in two steps, both from the base model's own verified answers:
+
+- **SFT.** The base model answered 600 training questions 4 times each with thinking on; the 1,491 answers the
+  simulator passed were trained whole, reasoning included, for one epoch. Official 92, 90, 92 (mean 91.3).
+- **Offline GRPO, one round.** 387 groups of base answers to training questions, reward 1 for a full pass and 0
+  otherwise. Official **104, 96, 98 (mean 99.3)**, against the base model's 85, 87, 86 (mean 86.0).
+
+On official the GRPO model gains +6.7 tasks per 100 over base, 95% interval [+1.7, +11.7]: every seed is higher and
+the interval excludes zero. Over the SFT model alone it gains +4.0 [-0.2, +8.2], so that second step is likely but
+not established. The gain is correctness, not shorter answers: more answers reach the 32,768-token cap (122 of 600
+official, against 82 of 599 for the SFT model). The chart below shows the SFT step.
 
 ![Base vs trained, tasks passed per seed, official and dev](charts/per-seed.png)
 
@@ -124,10 +153,18 @@ reasoning paths from several models helped; in our runs no mix with another mode
 alone (the Kimi-K3.1-Pro mixes scored clearly lower, the gpt-oss-120b mixes within seed noise), so on that point our
 setting does not show the pooling gain.
 
-What this entry adds is a measured case of it: a 30B-total, 3B-active hybrid Mamba-MoE thinking model; Verilog judged
-by a simulator; scores on circuit families held out from training; and every arm scored with the same frozen
-grader. Each arm ran once. Nothing here separates seed noise inside one arm from a real difference between two arms
-that are close.
+What this entry adds is a measured case of it, in a setting built to be hard to fool:
+- a 30B-total, 3B-active hybrid Mamba-MoE thinking model;
+- every scored task from a circuit family absent from training, checked against training text, function and state
+  machine (`isolation.py`);
+- a grader that each task had to earn (reference passes, constants fail, planted bugs fail), with credit only for a
+  full pass;
+- eval settings frozen before the official set was first scored, and run seeds fixed in advance;
+- every answer published, so every number re-scores on a CPU in about two minutes.
+
+The trials add one finding beyond the submitted model: verified rows for a family lift that family on held-out tasks
+of the same type, while families left out of the mix drift down. Each arm ran once, and most comparisons rest on one
+dev seed.
 
 ## Data card
 
@@ -319,11 +356,12 @@ The submitted run's training cost $4.88. Nebius Token Factory, summed from each 
 gpt-oss-120b $3.54; a few unanswered requests are booked at their worst case). None of that output is in the
 submitted model's data. Later Nebius use (the round-1 GRPO groups, the Super hints) is not totalled here.
 
-Hugging Face Jobs: $136.04 in credits over 21 jobs (`results/costs/hf-jobs.json`): GRPO round 1 $7.38, round 2 $2.54,
-the in-distribution run $14.71, the rest sampling and short test jobs. Brev: about $91 in credits (`results/costs/brev-ledger.md`,
-an estimate from box times).
+Hugging Face Jobs: $144.26 in credits over 22 jobs (`results/costs/hf-jobs.json`): GRPO round 1 $7.38, round 2 $2.54,
+the in-distribution run $14.71, part B's SFT and GRPO in one job $8.22, the rest sampling and short test jobs. Brev:
+about $97 in credits (`results/costs/brev-ledger.md`, an estimate from box times). OpenRouter: $11.67 for the Nemotron
+3 Ultra answers of part B, as billed to the team lead's account.
 
-## Why RL came second, and what comes next
+## Why RL came second
 
 The plan was offline GRPO with the simulator as reward, SFT first. Three facts in Halo at base commit `2e91de0e`
 decided it:
@@ -341,14 +379,25 @@ decided it:
   2,400 graded training answers (1,193) are longer than 6,144 tokens and 263 reach 32,768, and the budget did not
   cover measuring the recipe at our lengths on our 2 GPUs.
 
-Update: offline GRPO did run, with LoRA on one H200 and a 16,384-token completion cap, and it is the submitted model
-(above). The data for it already existed: thousands of answers with a pass or fail from the testbench, which is what
-offline GRPO trains on. The next step is offline GRPO with the Icarus reward once the tooling covers 10k to 32k-token
-thinking traces, and a reward term or data filter aimed at the declaration habit above.
+Offline GRPO then ran with LoRA on one H200 and a 16,384-token completion cap, and it is the submitted model. The data
+for it already existed: thousands of answers with a pass or fail from the testbench.
+
+## Still open
+
+- **Length and accuracy together.** The submitted model's gain came with more cut-offs. Rewarding shorter answers
+  among all answers removed the cut-offs but cost accuracy (in-distribution trial, 89); rewarding length among passes
+  only kept more accuracy (part B, 113, with 13 cut-offs). A recipe that improves both is not found yet.
+- **A mixed recipe that holds every family.** A family with no rows drifts down (hamming). The next try would give
+  every test family rows and judge on three dev seeds.
+- **The declaration habit** described in Results is still there.
+- **GRPO over SFT.** The second step's official gain over the SFT model alone, [-0.2, +8.2], does not exclude zero.
 
 ## Limits
 
-- One training run per arm; most arm comparisons on dev use one seed (v3 ckpt 19 and v3full ckpt 79 have three).
+- One training run per arm; most arm comparisons on dev use one seed (v3 ckpt 19 and v3full ckpt 79 have three),
+  including every trial after the submitted model.
+- The trials' devs ran on one H200 (tensor parallel 1), the submitted model's on two H100s (tensor parallel 2), in the
+  same Halo vLLM image and settings.
 - The general-ability check (IFEval, MMLU-Pro, GSM8K, BFCL) ran on the base model only, not on the trained model.
 - The hand-written held-out tasks and the eval-params split (training families at held-out sizes) were not scored.
 - One 32k thinking-on eval seed takes about 17 to 25 minutes on 2x H100.
@@ -367,52 +416,70 @@ thinking traces, and a reward term or data filter aimed at the declaration habit
 ## Platforms used
 
 Costs come from files: Modal from `modal/budget-ledger-2026-12-05.json` (settled from Modal's billing report), Hugging
-Face Jobs from `results/costs/hf-jobs.json` (running time × flavor price), Brev from `results/costs/brev-ledger.md`
-(estimated from box start and stop times).
+Face Jobs from `results/costs/hf-jobs.json`, Brev from `results/costs/brev-ledger.md` (an estimate from box times),
+Nebius from each run's billing summary.
 
-**White Circle Halo.** The trainer for every SFT and GRPO run (LoRA, expert parallel, the render gate's token checks,
-offline GRPO with merged expert LoRA on save).
+**White Circle Halo.** The trainer for every SFT and GRPO run: LoRA, expert parallel, the render gate's token checks,
+and offline GRPO with merged expert LoRA on save.
+
+**Nebius Token Factory: choosing a teacher, and the data of the submitted GRPO step.**
+- **Teacher bake-off** (`results/bakeoff-nebius.json`, $1.55): six open models answered the same 100 training
+  questions, scored by the simulator. Kimi-K3.1-Pro and Kimi-K3 passed 95, DeepSeek-V4-Pro 86, Nemotron 3 Ultra 82,
+  Nemotron 3.5 Super-VL 67, GLM-5.3 57.
+- **What it showed.** The top teacher by pass rate did not make the best training data for this model. SFT arms with
+  Kimi-K3.1-Pro traces scored 74 to 93 on dev seed 1234, below base (102), while the model's own traces scored 110
+  (*Every training run*). The submitted model therefore uses only its own answers.
+- **The submitted GRPO step's data.** Base Lightning's own thinking-on answers to training questions, with the sampled
+  token ids returned, became the 387 groups. Only answers whose ids are the canonical encoding of the text became
+  rows, each re-rendered and checked token for token (`check_grpo_thinking.py`).
+- **Nemotron 3 Super for part B.** 1,378 answers on training items of the test task types, 303 simulator passes, 294
+  kept as SFT rows (dataset `trials/partb/teacher-verdicts.json`).
+- **Spend.** $50.63 through the SFT submission (Kimi-K3.1-Pro runs and probes $20.91, the bake-off $1.54, Lightning
+  resampling $24.64, gpt-oss-120b $3.54); later use (the GRPO groups, Super) is not totalled here.
+
+**OpenRouter: Nemotron 3 Ultra as a verified teacher for part B.**
+- Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b`) answered 1,519 training items of the test task types once
+  each, at the frozen eval settings, with its full reasoning kept. Every item was cleared against the dev and official
+  sets by functional dedupe.
+- The simulator passed 986 of them (65%). 930 passes became SFT rows, each fitting 16,384 tokens and surviving a
+  Lightning-tokenizer round trip: debounce 387, seqdetect 308, randfsm 235 (dataset
+  `trials/partb/teacher-verdicts.json`).
+- **What it enabled.** Ultra supplied 387 debounce rows, about half of part B's debounce rows, and part B's debounce on dev went from 7 to 13
+  of 38 (10 gained, 4 lost against the submitted model). This is the clearest family-level gain in the entry, though
+  part B as a whole did not beat the submitted model (*Trials after the submitted model*).
+- **Spend.** $11.67.
 
 **Modal: SFT training and every reported number of the submitted model.**
-- SFT on 2x H200 in Halo's hopper image.
+- SFT on 2x H200 in Halo's hopper image: 10 launches including render gates, $35.49; the submitted SFT run trained in
+  17.1 minutes for $4.88.
 - Every dev, val and official number of the submitted model and the base model, in Halo's own vLLM 0.32.0 image on 2x
-  H100.
-- CPU jobs: checkpoint copies from the Hub and the GRPO adapter merges.
+  H100: sampling and evals $131.27 through the SFT submission.
+- CPU jobs: checkpoint copies from the Hub, the GRPO adapter merges and the part B upload.
 - Every paid launch is refused before anything is rented if the frozen settings are not committed, the code export
-  differs from the commit, or its worst case does not fit the budget ledger. That guard refused the last trial's dev
-  eval, so it ran on Brev.
-- Merging the expert LoRA: Halo's streaming merge names expert tensors by module path (`model.layers…`), while every
-  Nemotron-H checkpoint stores them as `backbone.layers…`. The merge job (`modal/modal_merge_adapter.py`) renames the
-  base, runs Halo's merge unchanged and renames back, so later rounds saved only their adapter.
-- Spend: $214.00 in the ledger.
+  differs from the commit, or its worst case does not fit the budget ledger.
+- **A workaround we found.** Halo's streaming merge names expert tensors by module path (`model.layers…`), while every
+  Nemotron-H checkpoint stores them as `backbone.layers…`, so expert LoRA did not merge. The merge job
+  (`modal/modal_merge_adapter.py`) renames the base, runs Halo's merge unchanged and renames back. With it, every
+  later round saved only its adapter (about 0.9 GB) and was merged on CPU.
+- **Spend.** $214.00 in the ledger.
 
 **Hugging Face Jobs: GRPO training and on-policy sampling.**
-- GRPO on 1x H200; sampling on 2x H200 with stock vLLM 0.32.0 (`modal/hf_sample_job.sh`).
-- The Halo vLLM image could not be pulled there (Amazon ECR Public, HTTP 429), so sampling used the stock image. That
-  needed `COPYFILE_DISABLE=1 --no-mac-metadata` (macOS `._*` files changed the isolation checker's hash) and a `git`
-  install for the scorer. Stock-vLLM numbers are never compared with Modal numbers: round 1 scored lower on dev there.
-- Spend: $136.04 of $150 in credits, 21 jobs.
+- GRPO on 1x H200 (round 1, round 2, the in-distribution trial, part B's SFT and GRPO in one job); sampling on 2x H200
+  with stock vLLM 0.32.0 (`modal/hf_sample_job.sh`).
+- The Halo vLLM image could not be pulled there (Amazon ECR Public, HTTP 429), so sampling used the stock image, with
+  `COPYFILE_DISABLE=1 --no-mac-metadata` (macOS `._*` files changed the isolation checker's hash) and a `git` install
+  for the scorer. Stock-vLLM numbers are never compared with Modal numbers.
+- **Spend.** $144.26 of $150 in credits, 22 jobs.
 
-**Nebius Token Factory.**
-- Round 1's GRPO groups: base Lightning's own thinking-on answers on training tasks, with sampled token ids returned;
-  only answers whose ids are the canonical encoding of the text became rows, each re-rendered and checked token for
-  token (`check_grpo_thinking.py`).
-- Earlier: the teacher arms (Kimi-K3.1-Pro, gpt-oss-120b) and Lightning resampling, none in the submitted model.
-- Later: Nemotron 3 Super answers and probes of Super and Ultra, used only as hints for the rationalization trial.
-
-**Brev: in-distribution sampling and its dev eval.**
+**Brev: trial sampling and trial dev evals.**
 - Nebius-provider 1x H200 boxes running Halo's vLLM image (tensor parallel 1; `modal/brev_sample.sh`): debounce
-  sampling, the rationalization runs and the in-distribution model's dev eval.
-- What went wrong: two providers failed to provision, Docker 29 rejects one-character container names, a 600 s
-  request timeout is too short for a 32k answer on one GPU, stale stop timers stopped boxes mid-run, and restarted
-  boxes came back unhealthy.
-- Spend: about $91 of $100 in credits (estimate).
+  sampling, the rationalization runs, and the dev evals of two trials.
+- **Spend.** About $97 of $100 in credits (estimate).
 
 **Hugging Face Hub.**
-- The public model was copied server-side from the private save repo, shard by shard, and size-checked before going
-  public.
+- The public model was copied server-side from the private save repo and size-checked before going public.
 - The dataset holds the SFT rows, the round-1 groups, every scored answer (pinned by sha256 in
-  `results/answers/sources.json`) and the trial manifests.
+  `results/answers/sources.json`) and the trial manifests and verdicts.
 
 ## Third-party materials
 

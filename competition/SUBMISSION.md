@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-nemotron
 - Model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (revision a9904d24bcc1d289a1950fa9d2b978c47cf903b9)
-- Best-use tracks: modal, nebius
+- Best-use tracks: modal, nebius, openrouter
 - Team lead: @oguzserdar
 - Branch of the public fork that holds the final code: ft-nemotron-verilog
 
@@ -30,7 +30,9 @@ update this file in the same commit as the manifest, and state no number here th
   were regenerated.
 - Evals ran on Modal with the same launcher, image, code export and plans as every other number; only the model path
   changed.
-- Not submitted: GRPO round 2 (dev 115) and an in-distribution model (dev 89, 0 cut-offs); details in the writeup.
+- Not submitted: GRPO round 2 (dev 115), an in-distribution model (dev 89, 0 cut-offs) and part B, SFT on
+  simulator-verified traces including Nemotron 3 Ultra passes, then GRPO (dev 113, debounce 7 to 13 of 38); details
+  in the writeup.
 
 ## What changed and why
 

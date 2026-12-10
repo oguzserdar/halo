@@ -15,4 +15,5 @@ Rate: Nebius-provider `gpu-h200-sxm.1gpu-16vcpu-200gb`, $6.48/h. Credits: $100. 
 | halo-sample-175232 | restart, came back unhealthy, stopped | ~22:55 | ~23:05 | ~10 | ~1.08 |
 | halo-sample-081428 | created, ssh not ready, deleted | 08:14 | 08:21 | 7 | 0.76 |
 | halo-sample-082136 | in-distribution dev eval (official killed) | 08:22 | 09:17 | 55 | 5.94 |
-| **total** | | | | | **~90.8** |
+| halo-sample-140331 | part B dev eval (copy back retried, then stopped) | 14:03 | 15:04 | 61 | 6.59 |
+| **total** | | | | | **~97.4** |
