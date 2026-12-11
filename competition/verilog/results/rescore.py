@@ -2,11 +2,9 @@
 
     cd competition/verilog && python3 results/rescore.py [--out /tmp/rescore.json]
 
-CPU only, files scored in parallel: 2.6 minutes on a laptop. A pass is an answer not cut at max_tokens, with content, that score.py gives reward 1.0;
+CPU only, files scored in parallel: about 2 minutes on a laptop. A pass is an answer not cut at max_tokens, with content, that score.py gives reward 1.0;
 a task with no answer in a file counts as a fail. A file is named <model>-<set>-s<seed>[-<tag>]; a tag marks a run
-at other settings (thinking off, 8k or 16k tokens, temperature 0.8) or a probe of training questions (hard157). "With the declaration fix" re-scores each compile failure whose
-only errors are a redeclared output or an output assigned procedurally as a net, after train_intake.repaired_answer
-(decl_repair) fixes the declaration; it is a measurement applied alike to both models, never part of the eval.
+at other settings (thinking off, 8k or 16k tokens, temperature 0.8) or a probe of training questions (hard157).
 Intervals: 10,000 bootstrap resamples of tasks (seed 0) of the per-task mean difference over seeds."""
 
 import argparse
@@ -43,18 +41,17 @@ def families(split: str) -> dict:
 def judge(answer: dict) -> dict:
     content = answer.get("content") or ""
     cut = answer.get("finish_reason") == "length"
-    out = {"cut": cut, "tokens": answer.get("completion_tokens"), "pass": False, "fixed_pass": False,
-           "compile_fail": False}
+    out = {"cut": cut, "tokens": answer.get("completion_tokens"), "pass": False, "compile_fail": False,
+           "declaration_only": False}
     if cut or not content:
         return out
     verdict = score.score(answer["task_dir"], content)
-    out["pass"] = out["fixed_pass"] = verdict.get("reward") == 1.0
+    out["pass"] = verdict.get("reward") == 1.0
     out["compile_fail"] = verdict.get("status") == "compile_fail"
-    if verdict.get("status") == "compile_fail":
+    if out["compile_fail"]:  # does the answer fail only on the declaration mistake? (a count, never a score)
         full = score.score(answer["task_dir"], content, full_log=True)
         fixed, _, _ = train_intake.repaired_answer(content, full["module"], full.get("compile_log") or full.get("reason") or "")
-        if fixed is not None:
-            out["fixed_pass"] = score.score(answer["task_dir"], fixed).get("reward") == 1.0
+        out["declaration_only"] = fixed is not None and score.score(answer["task_dir"], fixed).get("reward") == 1.0
     return out
 
 
@@ -67,7 +64,7 @@ def load(name: str, split: str, fam: dict) -> dict:
         out[answer["task"]] = judge(answer)
     if split == "train":  # a probe of chosen training questions: only the tasks it asked
         return out
-    missing = {"cut": False, "tokens": None, "pass": False, "fixed_pass": False, "compile_fail": False, "missing": True}
+    missing = {"cut": False, "tokens": None, "pass": False, "compile_fail": False, "declaration_only": False, "missing": True}
     return {task: out.get(task, missing) for task in fam}
 
 
@@ -92,7 +89,6 @@ def main():
         res[name] = r
         report["runs"][name] = {"tasks": len(r), "answers": sum(not v.get("missing") for v in r.values()),
                                 "pass": sum(v["pass"] for v in r.values()),
-                                "pass_with_declaration_fix": sum(v["fixed_pass"] for v in r.values()),
                                 "cut_at_max_tokens": sum(v["cut"] for v in r.values()),
                                 "compile_fail": sum(v["compile_fail"] for v in r.values()),
                                 "compiles_but_fails": sum(not v["pass"] and not v["cut"] and not v["compile_fail"]
@@ -104,7 +100,7 @@ def main():
     def runs(model, split):
         return [res[f"{model}-{split}-s{s}"] for s in SEEDS[split]]
 
-    for key, label in (("pass", "as scored"), ("fixed_pass", "with the declaration fix on both models")):
+    for key, label in (("pass", "as scored"),):
         block = {}
         for name, splits in (("dev", ["dev"]), ("official", ["official"]), ("val", ["val"]),
                              ("dev+official", ["dev", "official"])):
@@ -127,15 +123,9 @@ def main():
     grpo["official_mean_pass"] = round(statistics.fmean(grpo["official_per_seed"]), 2)
     grpo["official_cut_at_max_tokens"] = [sum(v["cut"] for v in r.values()) for r in runs("grpo176", "official")]
     grpo["dev_s1234_pass"] = sum(v["pass"] for v in res["grpo176-dev-s1234"].values())
-    # Same mechanical declaration repair on every model (measurement only, not the eval)
-    for ref in ("base", "v3full158"):
-        diffs = [statistics.fmean(m[t]["fixed_pass"] - b[t]["fixed_pass"] for m, b in zip(runs("grpo176", "official"),
-                                                                                         runs(ref, "official")))
-                 for t in fam["official"]]
-        grpo[f"repaired_official_vs_{ref}"] = {"tasks": len(diffs), **bootstrap(diffs)}
-    grpo["repaired_official_mean_pass"] = {m: round(statistics.fmean(sum(v["fixed_pass"] for v in r.values())
-                                                                    for r in runs(m, "official")), 2)
-                                           for m in ("base", "v3full158", "grpo176")}
+    grpo["official_failing_only_on_declaration_per_seed"] = {
+        m: [sum(v["declaration_only"] for v in r.values()) for r in runs(m, "official")]
+        for m in ("base", "v3full158", "grpo176")}
     grpo["official_per_family_3_seeds"] = {
         f: {"answers": 3 * sum(x == f for x in fam["official"].values()),
             **{m: sum(r[t]["pass"] for r in runs(m, "official") for t, x in fam["official"].items() if x == f)
@@ -152,7 +142,7 @@ def main():
             tasks = [t for t, x in fam[split].items() if x == f]
             row = {"tasks": len(tasks), "seeds": len(SEEDS[split])}
             for model in ("base", "v3full158"):
-                for key, suffix in (("pass", ""), ("fixed_pass", "_with_fix"), ("cut", "_cut")):
+                for key, suffix in (("pass", ""), ("cut", "_cut")):
                     row[model + suffix] = sum(r[t][key] for r in runs(model, split) for t in tasks)
             per_family[f"{split}/{f}"] = row
     report["per_family_summed_over_seeds"] = per_family

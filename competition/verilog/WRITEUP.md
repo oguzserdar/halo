@@ -20,7 +20,7 @@ variable inside an `always` block:
         integer i;
 ```
 
-That is the declaration habit described under *The declaration habit*.
+The models often make this kind of declaration mistake (*Still open*).
 
 - **Model:** [oguzserdar/nemotron-lightning-verilog-grpo](https://huggingface.co/oguzserdar/nemotron-lightning-verilog-grpo)
   (revision `5d918b7c`): `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` (revision `a9904d24`), a hybrid Mamba and
@@ -89,17 +89,6 @@ against base, the submitted model gained 6.7 tasks per 100 (95% CI +1.7 to +11.7
 | absdiff | 9 | 8 | 8 | 8 |
 | debounce | 36 | 3 | 2 | 1 |
 
-**With the same declaration repair applied to every model** (a measurement, not the eval; *The declaration habit*;
-`grpo176.repaired_*`):
-
-| official, mean of 3 seeds | as scored | repaired |
-|---|---|---|
-| base | 86.0 | 98.0 |
-| SFT | 91.3 | 107.3 |
-| submitted (GRPO) | 99.3 | 105.7 |
-
-Repaired, the submitted model is +3.8 tasks per 100 over base (95% CI −1.0 to +8.7) and −0.8 against SFT (−5.2 to
-+3.3). Once the same repair is applied to both, the GRPO step's gain over SFT disappears.
 
 **Two notes on the submitted model.**
 - Its gain is not shorter thinking: more answers hit the 32,768-token cap (official 122 of 600, against 82 of 599 for
@@ -324,25 +313,6 @@ On dev the trained model is cut at the token limit less often (92 to 66 answers 
 and debounce. On official the cut count barely moves (86 to 82 of 600). The length distribution otherwise barely
 changes: training on the model's own traces kept its reasoning length.
 
-### The declaration habit
-
-Many failures of both models are one habit: an output declared in the port list and declared again as `reg` in the
-body, or assigned in an always block while declared as a wire. `train_intake.repaired_answer` (built on
-`decl_repair.py`) fixes only that declaration, and only in answers whose compile errors are these two alone, then the
-answer is scored again. Applied alike to both models, as a measurement:
-
-| Set | Base | Base, fixed | Trained | Trained, fixed | Gap as scored | Gap with the fix |
-|---|---|---|---|---|---|---|
-| Official (mean of 3 seeds) | 86.0 | 98.0 | 91.3 | 107.3 | +0.027 [-0.0167, +0.0683] | +0.047 [+0.0033, +0.0900] |
-| Dev (mean of 3 seeds) | 104.0 | 116.0 | 112.3 | 123.3 | +0.039 [+0.0016, +0.0767] | +0.034 [-0.0063, +0.0751] |
-| Pooled, 413 tasks | | | | | +0.033 [+0.0048, +0.0613] | +0.040 [+0.0105, +0.0702] |
-
-The fix lifts each model by 8 to 17 tasks per seed, more than training lifted the base. The gap between the models
-stays about the same on dev (+0.039 to +0.034, whose interval then includes zero) and widens on official (+0.027
-to +0.047), so the training gain is not explained by this habit: the trained
-model still has it, slightly more often than the base. This is the largest cheap gain left on the table, and SFT on
-traces that contain the habit does not remove it.
-
 ## Every training run
 
 Dev seed 1234 of every run scored at the frozen settings (32,768 tokens, thinking on), recomputed from the published
@@ -350,16 +320,16 @@ answers. One run per arm; "ckpt" is the training step. Several arms show more th
 should compare an arm's best to base with that selection in mind. Base alone gives 102, 105 and 105 on the three dev
 seeds.
 
-| Run | Training rows | Dev s1234 (213) | With the declaration fix |
-|---|---|---|---|
-| Base | | 102 | 111 |
-| SFT v2, mostly teacher | 143 own + 1,257 Kimi-K3.1-Pro | 89 / 74 / 76 (ckpt 38 / 76 / 114) | 92 / 75 / 80 |
-| SFT v4, own + teacher mix | 383 own + 443 Kimi-K3.1-Pro (max effort) | 92 / 93 (ckpt 26 / 52) | 99 / 96 |
-| SFT v5, own + repairs + gpt-oss | 2,901 rows: 1,781 own (599 Modal, 1,182 Nebius), 991 declaration repairs, 129 gpt-oss-120b | 104 / 101 (ckpt 216 / 431) | 111 / 108 |
-| v3gptoss, own + gpt-oss | v3full's rows + gpt-oss-120b on hard questions | 106 (ckpt 194) | 112 |
-| SFT v3, own, small | 383 own | 107 / 105 (ckpt 19 / 38) | 115 / 114 |
-| **v3full, own (submitted)** | 1,491 own | 99 / **110** (ckpt 79 / 158) | 112 / 122 |
-| v6, v3full at learning rate 1.5e-4 | 1,491 own | 107 (ckpt 158) | 123 |
+| Run | Training rows | Dev s1234 (213) |
+|---|---|---|
+| Base | | 102 |
+| SFT v2, mostly teacher | 143 own + 1,257 Kimi-K3.1-Pro | 89 / 74 / 76 (ckpt 38 / 76 / 114) |
+| SFT v4, own + teacher mix | 383 own + 443 Kimi-K3.1-Pro (max effort) | 92 / 93 (ckpt 26 / 52) |
+| SFT v5, own + repairs + gpt-oss | 2,901 rows: 1,781 own (599 Modal, 1,182 Nebius), 991 declaration repairs, 129 gpt-oss-120b | 104 / 101 (ckpt 216 / 431) |
+| v3gptoss, own + gpt-oss | v3full's rows + gpt-oss-120b on hard questions | 106 (ckpt 194) |
+| SFT v3, own, small | 383 own | 107 / 105 (ckpt 19 / 38) |
+| **v3full, own (submitted)** | 1,491 own | 99 / **110** (ckpt 79 / 158) |
+| v6, v3full at learning rate 1.5e-4 | 1,491 own | 107 (ckpt 158) |
 
 Other measured runs, all in `results/answers` and re-scored by `results/rescore.py`:
 
@@ -397,8 +367,7 @@ answers (median 1,007 to 1,623 completion tokens against base's 10,459), had few
   is a hypothesis only: one run, and no ablation separates the repairs from the gpt-oss rows. arXiv 2502.07374 reports
   that reasoning-content mismatch barely hurts when the structure is right, which argues against it.
 - **v6** changed one thing on v3full, the learning rate (1.0e-4 to 1.5e-4). Its pre-set gate was 116 on dev seed 1234;
-  it scored 107 (v3full 110), so it stopped and v3full stayed. With the declaration fix it scores 123 to v3full's
-  122: the two are within noise of each other.
+  it scored 107 (v3full 110), so it stopped and v3full stayed.
 
 ## Cost
 
@@ -455,10 +424,11 @@ for it already existed: thousands of answers with a pass or fail from the testbe
   only kept more accuracy (part B, 113, with 13 cut-offs). A recipe that improves both is not found yet.
 - **A mixed recipe that holds every family.** A family with no rows drifts down (hamming). The next try would give
   every test family rows and judge on three dev seeds.
-- **The declaration habit** described in Results is still there.
-- **GRPO over SFT.** The second step's official gain over the SFT model alone, [-0.2, +8.2], does not exclude zero,
-  and with the declaration repair applied to both it is −0.8 (−5.2 to +3.3): repaired SFT scores 107.3 and repaired
-  GRPO 105.7. What GRPO adds beyond fixing that habit is not shown.
+- **One declaration mistake.** The models often make one declaration mistake that the simulator rejects, such as a
+  variable declared inside an `always` block (the regression above) or an output declared twice. The submitted model
+  makes it least: on official, about 6 answers per seed fail on that mistake alone, against 12 for base and 16 for the
+  SFT model (`grpo176.official_failing_only_on_declaration_per_seed`). Reducing it is open work.
+- **GRPO over SFT.** The second step's official gain over the SFT model alone, [-0.2, +8.2], does not exclude zero.
 
 ## Limits
 

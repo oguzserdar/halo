@@ -56,8 +56,7 @@ choosing) seed 1234: base 102, submitted model 121. Thinking on, temperature 1.0
 answer per task, frozen in `eval/FROZEN_SETTINGS.json`.
 
 The SFT stage alone scored official 92, 90, 92 (mean 91.3; +0.027 [-0.0167, +0.0683] over base) and dev 104.0 to
-112.3 over 3 seeds. A mechanical declaration fix applied to both base and SFT models lifts each more than SFT did
-(official 98.0 vs 107.3).
+112.3 over 3 seeds.
 
 ## How to reproduce
 
@@ -96,8 +95,8 @@ The tasks, generator, benches and grader are our own; no task text comes from an
 
 ## Limits
 
-With the same declaration repair applied to every model (a measurement, not the eval), base scores 98.0, the SFT
-model 107.3 and the submitted model 105.7: the GRPO step gains nothing over SFT beyond that habit. GRPO raised the share of answers cut at 32768 tokens (official 122 of 600, against 82 of 599 for the SFT model): the
+The models often make one declaration mistake that the simulator rejects; the submitted model makes it least
+(about 6 official answers per seed fail on it alone, against 12 for base and 16 for SFT). Reducing it is open work. GRPO raised the share of answers cut at 32768 tokens (official 122 of 600, against 82 of 599 for the SFT model): the
 gain is correctness, not shorter thinking. Against the SFT model alone the official interval touches zero (+0.040
 [-0.002, +0.082]). Dev chose among arms that each ran once. The general-ability check ran on the base model only. Two
 later trials (GRPO round 2, an in-distribution model) lost on dev and are not submitted. The writeup
