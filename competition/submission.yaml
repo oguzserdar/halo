@@ -128,7 +128,7 @@ finetune:
   generated_with: ["modal: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16", "nebius: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"]  # models that generated the data, each as "<service>: <model>"
   eval_command: "cd competition/verilog && python3 -m eval.run_eval --model $MODEL --model-revision $REVISION --tasks items/eval-seed5 --seed $SEED --n 1 --thinking on --temperature 1.0 --top-p 0.95 --max-tokens 32768 --max-requests 200 --used-for official"  # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "competition/verilog/items/eval-seed5 (official, 200 tasks, scored only on base, the SFT model and the submitted model; the result block), competition/verilog/items/dev-0b63d4ba (dev, 213 tasks, used for choosing) and competition/verilog/items/val-seed4 (val, 100 tasks, 3 more held-out families). Dev and official use 6 circuit families absent from training."  # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/OguzSerdar/status/2131533596452356474"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
